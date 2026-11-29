@@ -20,11 +20,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Blender
+      - name: Install Blender 4.2.3
         run: |
-          sudo apt-get update
-          sudo apt-get install -y blender
-          blender --version
+          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz -O /tmp/blender.tar.xz
+          mkdir -p "$HOME/blender"
+          tar -xf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
+          "$HOME/blender/blender" --version
+          echo "$HOME/blender" >> "$GITHUB_PATH"
 
       - name: Verify source assets
         run: |
