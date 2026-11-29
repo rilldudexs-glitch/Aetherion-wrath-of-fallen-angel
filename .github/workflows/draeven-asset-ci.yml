@@ -38,6 +38,7 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/draeven-model-test
           cp assets/characters/draeven/draeven_Apose.glb /tmp/draeven-model-test/draeven_Apose.glb
+          cp scripts/player/draeven_visual.gd /tmp/draeven-model-test/draeven_visual.gd
           cp tests/draeven_model_smoke.gd /tmp/draeven-model-test/draeven_model_smoke.gd
           cat > /tmp/draeven-model-test/project.godot <<'EOF'
           config_version=5
