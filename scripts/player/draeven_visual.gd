@@ -279,7 +279,10 @@ func play_victory() -> void:
 		_play_model_animation("victory")
 
 func play_run() -> void:
-	if model_is_dead or not using_skinned_model:
+	if model_is_dead:
+		return
+	if not using_skinned_model:
+		play_move(true)
 		return
 	if action_name in [&"attack", &"dodge", &"weapon_switch", &"hit_reaction"]:
 		return
