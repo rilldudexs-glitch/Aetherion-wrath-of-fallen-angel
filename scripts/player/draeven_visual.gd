@@ -3,7 +3,7 @@ class_name DraevenVisual
 
 @export var animation_blend_speed: float = 12.0
 @export_file("*.glb") var skinned_model_path: String = "res://assets/characters/draeven/draeven_Apose.glb"
-@export var weapon_bone_candidates: PackedStringArray = PackedStringArray(["RightHand", "R_Hand", "RightHand_End", "R_Hand_End"])
+@export var weapon_bone_candidates: PackedStringArray = PackedStringArray(["Sword", "RightHand", "R_Hand", "RightHand_End", "R_Hand_End"])
 
 var body: Node3D
 var chest: Node3D
