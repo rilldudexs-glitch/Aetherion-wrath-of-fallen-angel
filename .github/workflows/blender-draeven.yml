@@ -1,0 +1,50 @@
+name: Blender Draeven Pipeline
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "assets/source/draeven_Apose.glb"
+      - "assets/reference/vergil_V_1_0_0.blend"
+      - "tools/blender/**"
+      - ".github/workflows/blender-draeven.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  process-draeven:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+
+      - name: Verify source assets
+        run: |
+          test -s assets/source/draeven_Apose.glb
+          test -s assets/reference/vergil_V_1_0_0.blend
+
+      - name: Inspect and export Draeven GLB
+        run: |
+          mkdir -p build/draeven
+          blender --background --factory-startup --python tools/blender/process_draeven.py -- \
+            --input assets/source/draeven_Apose.glb \
+            --reference assets/reference/vergil_V_1_0_0.blend \
+            --output build/draeven/draeven_pipeline.glb
+
+      - name: Upload Blender output and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: draeven-blender-output
+          path: |
+            build/draeven/draeven_pipeline.glb
+            build/draeven/report.txt
+          if-no-files-found: error
+          retention-days: 14
