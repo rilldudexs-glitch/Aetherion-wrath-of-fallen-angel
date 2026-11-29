@@ -78,6 +78,8 @@ jobs:
           git add -f assets/characters/draeven/draeven_Apose.glb
           if ! git diff --cached --quiet; then
             git commit -m "Publish processed Draeven runtime model"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           else
             echo "Processed Draeven runtime model is already current."
