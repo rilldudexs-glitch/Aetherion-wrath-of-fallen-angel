@@ -29,6 +29,7 @@ var weapon_switch_tween: Tween
 var skinned_model: Node3D
 var model_animation_player: AnimationPlayer
 var using_skinned_model: bool = false
+var model_is_dead: bool = false
 
 var mat_coat: StandardMaterial3D
 var mat_coat_inner: StandardMaterial3D
@@ -88,8 +89,10 @@ func _process(delta: float) -> void:
 		pass
 
 func play_move(moving: bool) -> void:
+	if model_is_dead:
+		return
 	if using_skinned_model:
-		if action_name in [&"attack", &"dodge"]:
+		if action_name in [&"attack", &"dodge", &"weapon_switch", &"hit_reaction", &"victory"]:
 			return
 		var model_action: StringName = &"walk" if moving else &"idle"
 		if action_name != model_action:
@@ -107,9 +110,11 @@ func play_move(moving: bool) -> void:
 		_reset_limb_pose()
 
 func play_attack(combo_index: int, heavy: bool, form: int = 0) -> void:
+	if model_is_dead:
+		return
 	if using_skinned_model:
 		action_name = &"attack"
-		var clip := "attack_heavy" if heavy else ("attack_light" if combo_index <= 1 else "combo")
+		var clip := "attack_heavy" if heavy else ("finisher" if combo_index >= 3 else ("attack_light" if combo_index <= 1 else "combo"))
 		_play_model_animation(clip)
 		return
 	action_name = &"attack"
@@ -157,6 +162,8 @@ func play_attack(combo_index: int, heavy: bool, form: int = 0) -> void:
 	active_tween.tween_callback(_return_to_idle)
 
 func play_dodge(direction: Vector3) -> void:
+	if model_is_dead:
+		return
 	if using_skinned_model:
 		action_name = &"dodge"
 		_play_model_animation("dodge")
@@ -183,7 +190,10 @@ func get_weapon_socket() -> Marker3D:
 
 func set_weapon_form(next_form: int) -> void:
 	weapon_form = posmod(next_form, 4)
+	if model_is_dead:
+		return
 	if using_skinned_model:
+		action_name = &"weapon_switch"
 		_play_model_animation("weapon_switch")
 	if not is_instance_valid(weapon_socket):
 		return
@@ -240,7 +250,46 @@ func _build_soul_swords(parent: Node3D) -> void:
 		_add_box(pivot, "SoulSwordBlade", Vector3(0.075, 0.58, 0.028), Vector3(0, -0.47, 0), mat_silver)
 		_add_box(pivot, "SoulSwordCore", Vector3(0.018, 0.52, 0.012), Vector3(0, -0.47, -0.022), mat_eye)
 
+func play_hit_reaction() -> void:
+	if model_is_dead:
+		return
+	if using_skinned_model:
+		action_name = &"hit_reaction"
+		_play_model_animation("hit_reaction")
+		return
+
+func play_death() -> void:
+	if model_is_dead:
+		return
+	model_is_dead = true
+	if using_skinned_model:
+		action_name = &"death"
+		_play_model_animation("death")
+		return
+	if active_tween and active_tween.is_running():
+		active_tween.kill()
+	var fall := create_tween()
+	fall.tween_property(self, "rotation:z", -PI * 0.42, 0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
+func play_victory() -> void:
+	if model_is_dead:
+		return
+	if using_skinned_model:
+		action_name = &"victory"
+		_play_model_animation("victory")
+
+func play_run() -> void:
+	if model_is_dead or not using_skinned_model:
+		return
+	if action_name in [&"attack", &"dodge", &"weapon_switch", &"hit_reaction"]:
+		return
+	if action_name != &"run":
+		action_name = &"run"
+		_play_model_animation("run-loop")
+
 func _return_to_idle() -> void:
+	if model_is_dead:
+		return
 	action_name = &"idle"
 	if using_skinned_model:
 		_play_model_animation("idle-loop")
@@ -266,10 +315,21 @@ func _reset_limb_pose() -> void:
 
 
 func _try_load_skinned_model() -> bool:
-	if skinned_model_path.is_empty() or not ResourceLoader.exists(skinned_model_path):
-		push_warning("Draeven skinned model is not installed at %s; using the procedural fallback." % skinned_model_path)
+	var candidates: Array[String] = []
+	if not skinned_model_path.is_empty():
+		candidates.append(skinned_model_path)
+	var packaged_source := "res://assets/source/draeven_Apose.glb"
+	if not candidates.has(packaged_source):
+		candidates.append(packaged_source)
+	var resolved_path := ""
+	for candidate in candidates:
+		if ResourceLoader.exists(candidate):
+			resolved_path = candidate
+			break
+	if resolved_path.is_empty():
+		push_warning("Draeven GLB not found in configured paths: %s; using the procedural fallback." % ", ".join(candidates))
 		return false
-	var packed_model := load(skinned_model_path) as PackedScene
+	var packed_model := load(resolved_path) as PackedScene
 	if packed_model == null:
 		push_warning("Draeven model could not be imported as a PackedScene: %s" % skinned_model_path)
 		return false
@@ -346,7 +406,9 @@ func _play_model_animation(clip_name: String) -> void:
 		model_animation_player.play("idle-loop")
 
 func _on_model_animation_finished(clip_name: StringName) -> void:
-	if clip_name != &"idle-loop" and clip_name != &"walk-loop" and clip_name != &"run-loop":
+	if model_is_dead or clip_name == &"death":
+		return
+	if clip_name not in [&"idle-loop", &"walk-loop", &"run-loop"]:
 		_return_to_idle()
 
 func _find_first_animation_player(node: Node) -> AnimationPlayer:
