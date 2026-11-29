@@ -23,11 +23,15 @@ var dodge_direction: Vector3 = Vector3.ZERO
 var dodge_speed: float = 8.5
 var lock_target: Node3D = null
 var lock_enabled: bool = false
+var is_defeated: bool = false
 @onready var combat_component: CombatComponent = get_node_or_null("CombatComponent") as CombatComponent
 
 func _ready() -> void:
 	camera_yaw = rotation.y
 	camera_pivot.rotation.x = camera_pitch
+	if combat_component:
+		combat_component.damaged.connect(_on_player_damaged)
+		combat_component.defeated.connect(_on_player_defeated)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -40,6 +44,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera_pitch = clampf(camera_pitch - event.relative.y * camera_sensitivity, camera_pitch_min, camera_pitch_max)
 
 func _physics_process(delta: float) -> void:
+	if is_defeated:
+		velocity = Vector3.ZERO
+		return
 	if Input.is_action_just_pressed("lock_on"):
 		_toggle_lock_on()
 	_update_lock_target()
@@ -70,15 +77,20 @@ func _physics_process(delta: float) -> void:
 	var basis := Basis(Vector3.UP, camera_yaw)
 	var move_direction := (basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
 
-	velocity.x = move_toward(velocity.x, move_direction.x * move_speed, acceleration * delta)
-	velocity.z = move_toward(velocity.z, move_direction.z * move_speed, acceleration * delta)
+	var sprinting := Input.is_action_pressed("sprint") and move_direction.length_squared() > 0.001
+	var target_move_speed := move_speed * (1.45 if sprinting else 1.0)
+	velocity.x = move_toward(velocity.x, move_direction.x * target_move_speed, acceleration * delta)
+	velocity.z = move_toward(velocity.z, move_direction.z * target_move_speed, acceleration * delta)
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
 		velocity.y = 0.0
 
-	visual.play_move(move_direction.length_squared() > 0.001)
+	if sprinting:
+		visual.play_run()
+	else:
+		visual.play_move(move_direction.length_squared() > 0.001)
 
 	if lock_enabled and is_instance_valid(lock_target):
 		var to_enemy := lock_target.global_position - global_position
@@ -157,3 +169,16 @@ func _get_enemy_combat(enemy: Node) -> CombatComponent:
 
 func get_lock_target() -> Node3D:
 	return lock_target if lock_enabled and is_instance_valid(lock_target) else null
+
+
+func _on_player_damaged(_amount: float, _source: Node) -> void:
+	if not is_defeated and visual:
+		visual.play_hit_reaction()
+
+func _on_player_defeated() -> void:
+	if is_defeated:
+		return
+	is_defeated = true
+	velocity = Vector3.ZERO
+	if visual:
+		visual.play_death()
