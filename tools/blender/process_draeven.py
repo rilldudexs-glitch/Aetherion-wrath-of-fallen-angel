@@ -280,7 +280,7 @@ def map_hair_bone(name):
     import re
     if name.lower() == "hair root":
         return "Head"
-    match = re.match(r"hair (back|side|front|fringe) (left|right) (\\d+)", name.lower())
+    match = re.match(r"hair (back|side|front|fringe) (left|right) (\d+)", name.lower())
     if not match:
         return None
     kind, side, number = match.groups()
