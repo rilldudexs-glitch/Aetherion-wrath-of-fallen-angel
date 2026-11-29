@@ -35,6 +35,6 @@ The supplied `vergil_V_1_0_0.blend` is loaded into a separate hidden reference c
 
 ## Validation status
 
-The Blender pipeline imports the model, verifies the skin binding, samples all 12 actions at multiple frames, checks vertex deformation, and exports a clean GLB. The latest successful deformation audit sampled all 12 clips with non-zero vertex displacement. An isolated Godot 4.3 import test confirmed the model exposes the 58-bone skeleton and the dedicated `Sword` bone. The first Godot test also exposed the locomotion-name normalization; the runtime loader and test now account for it.
+The Blender pipeline imports the model, verifies the skin binding, samples all 12 actions at multiple frames, checks vertex deformation, and exports a clean GLB. The latest successful deformation audit sampled all 12 clips with non-zero vertex displacement. The isolated Godot 4.3 runtime smoke test also passed: `DraevenVisual` loaded the skinned GLB, found all 58 bones and 12 imported clips, attached the weapon socket to `Sword`, and routed walk, run, finisher, dodge, weapon switch, hit reaction, victory, and death animations.
 
-Full project runtime validation is tracked separately. Do not treat the model as fully production-ready until those checks complete and the hand-held weapon alignment is visually confirmed in-game.
+Full project scene/runtime validation is tracked separately. The hand-held weapon alignment still needs visual confirmation in the actual game camera before calling the model production-ready.
