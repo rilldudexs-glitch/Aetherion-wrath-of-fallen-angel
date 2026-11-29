@@ -28,6 +28,14 @@ func _initialize() -> void:
         _fail("Draeven rig does not expose 58 bones and the Sword attachment bone.")
         return
 
+    var expected_clips := ["idle-loop", "walk-loop", "run-loop", "attack_light", "attack_heavy", "combo", "finisher", "dodge", "hit_reaction", "weapon_switch", "death", "victory"]
+    for clip in expected_clips:
+        var resolved_clip := String(visual.call("_resolve_model_clip", clip))
+        if resolved_clip.is_empty():
+            visual.queue_free()
+            _fail("Draeven is missing animation clip: " + clip)
+            return
+
     var socket := visual.call("get_weapon_socket") as Marker3D
     if socket == null or not socket.get_parent() is BoneAttachment3D:
         visual.queue_free()
