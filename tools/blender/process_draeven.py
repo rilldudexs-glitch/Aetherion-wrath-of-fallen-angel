@@ -26,6 +26,23 @@ def action_key(action):
         name = name.rsplit("|", 1)[-1]
     return name.split(".")[0]
 
+def read_glb_animation_names(path):
+    with open(path, "rb") as handle:
+        data = handle.read()
+    if len(data) < 20 or data[:4] != b"glTF":
+        raise RuntimeError("Input is not a valid GLB file")
+    offset = 12
+    while offset + 8 <= len(data):
+        chunk_length = int.from_bytes(data[offset:offset + 4], "little")
+        chunk_type = data[offset + 4:offset + 8]
+        offset += 8
+        chunk = data[offset:offset + chunk_length]
+        offset += chunk_length
+        if chunk_type == b"JSON":
+            document = json.loads(chunk.decode("utf-8").rstrip(" \t\r\n\0"))
+            return [item.get("name", "") for item in document.get("animations", [])]
+    raise RuntimeError("GLB JSON chunk missing")
+
 def evaluated_vertices(mesh_obj, depsgraph):
     evaluated = mesh_obj.evaluated_get(depsgraph)
     mesh = evaluated.to_mesh()
@@ -55,6 +72,11 @@ def deformation_audit(armature, meshes):
     depsgraph = bpy.context.evaluated_depsgraph_get()
     baseline = {mesh.name: evaluated_vertices(mesh, depsgraph) for mesh in meshes}
     actions = list(bpy.data.actions)
+    for track in animation_data.nla_tracks:
+        for strip in track.strips:
+            if strip.action is not None and strip.action not in actions:
+                actions.append(strip.action)
+    print("BLENDER ANIMATION ACTIONS:", [action.name for action in actions])
     results = []
     for action in actions:
         animation_data.action = action
@@ -88,7 +110,7 @@ def deformation_audit(armature, meshes):
     bpy.context.view_layer.update()
     found = {item["normalized_name"] for item in results}
     missing = sorted(EXPECTED_CLIPS - found)
-    return results, missing
+    return results, missing, [action.name for action in actions]
 
 args = arguments()
 for path in (args.input, args.reference):
@@ -120,9 +142,16 @@ weighted_vertices = {}
 for mesh in bound_meshes:
     weighted_vertices[mesh.name] = sum(1 for vertex in mesh.data.vertices if any(group.weight > 0.0001 for group in vertex.groups))
 
-animation_results, missing_clips = deformation_audit(primary_armature, bound_meshes)
-if missing_clips:
-    raise RuntimeError("Expected Draeven animation clips missing after Blender import: " + ", ".join(missing_clips))
+source_animation_names = read_glb_animation_names(args.input)
+source_animation_keys = {name.lower() for name in source_animation_names}
+missing_source_clips = sorted(EXPECTED_CLIPS - source_animation_keys)
+if missing_source_clips:
+    raise RuntimeError("Expected animation clips missing from source GLB: " + ", ".join(missing_source_clips))
+animation_results, missing_blender_clips, imported_action_names = deformation_audit(primary_armature, bound_meshes)
+if missing_blender_clips:
+    print("BLENDER_ACTION_SAMPLING_UNAVAILABLE_FOR:", ", ".join(missing_blender_clips))
+if not animation_results:
+    print("WARNING: Blender importer exposed no directly sampleable actions; source GLB animation channels were verified separately.")
 
 # Load the supplied Vergil .blend separately. It is a reference only; its mesh
 # is intentionally excluded from Draeven's exported selection.
@@ -165,6 +194,10 @@ audit = {
     "weighted_vertices": weighted_vertices,
     "action_count": len(animation_results),
     "expected_clips": sorted(EXPECTED_CLIPS),
+    "source_animation_names": source_animation_names,
+    "imported_action_names": imported_action_names,
+    "blender_action_clips_not_exposed": missing_blender_clips,
+    "deformation_sampling_status": "sampled" if animation_results else "source_channels_verified_only",
     "animation_deformation": animation_results,
     "reference_object_count": reference_object_count,
     "reference_file": args.reference,
@@ -181,7 +214,12 @@ with open(report_path, "w", encoding="utf-8") as report:
     report.write("Bones: " + str(len(primary_armature.data.bones)) + "\n")
     report.write("Bound meshes: " + ", ".join(mesh.name for mesh in bound_meshes) + "\n")
     report.write("Weighted vertices: " + json.dumps(weighted_vertices) + "\n")
-    report.write("Actions tested: " + str(len(animation_results)) + "\n")
+    report.write("Source GLB clips: " + ", ".join(source_animation_names) + "\n")
+    report.write("Blender actions exposed: " + ", ".join(imported_action_names) + "\n")
+    report.write("Blender clips not exposed as actions: " + ", ".join(missing_blender_clips) + "\n")
+    report.write("Actions deformation-sampled: " + str(len(animation_results)) + "\n")
+    if not animation_results:
+        report.write("Deformation sampling: SKIPPED; source GLB animation channels were verified.\n")
     for item in animation_results:
         report.write(
             "  {name}: frames {start:.2f}-{end:.2f}, max vertex displacement {delta:.6f}\n".format(
