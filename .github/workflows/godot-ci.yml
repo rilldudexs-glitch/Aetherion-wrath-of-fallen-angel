@@ -10,6 +10,8 @@ on:
       - "**.tres"
       - "**.glb"
       - "**.godot"
+      - "en.zip"
+      - "tools/blender/**"
       - "project.godot"
       - ".github/workflows/godot-ci.yml"
 
@@ -32,6 +34,15 @@ jobs:
           chmod +x /tmp/godot/Godot_v4.3-stable_linux.x86_64
           sudo install /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
           godot --version
+
+      - name: Prepare Draeven runtime model from uploaded archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/draeven/archive assets/characters/draeven
+          python3 tools/blender/inspect_glb_archive.py en.zip build/draeven/archive
+          cp build/draeven/archive/draeven_Apose.glb assets/characters/draeven/draeven_Apose.glb
+          test -s assets/characters/draeven/draeven_Apose.glb
 
       - name: Import resources and parse project
         shell: bash
