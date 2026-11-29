@@ -302,7 +302,7 @@ for source_name, target_name in (("vergil_coat","Draeven_VergilCoat"),("27_hair1
     group_map = {}
     for group in source_mesh.vertex_groups:
         mapped = body_map.get(group.name) or map_hair_bone(group.name)
-        if mapped in target_bones:
+        if mapped and mapped in target_bones:
             group_map[group.index] = transferred.vertex_groups.get(mapped) or transferred.vertex_groups.new(name=mapped)
     assigned_vertices = set()
     for vertex in source_mesh.data.vertices:
