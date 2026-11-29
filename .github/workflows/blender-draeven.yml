@@ -84,6 +84,7 @@ jobs:
             build/draeven/archive/archive_inspection.txt
             build/draeven/archive/archive_inspection.json
             build/draeven/draeven_pipeline.glb
+            build/draeven/draeven_preview.png
             build/draeven/report.txt
             build/draeven/deformation_audit.json
             build/draeven/runtime_asset_instructions.txt
