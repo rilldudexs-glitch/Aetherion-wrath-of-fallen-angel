@@ -82,6 +82,22 @@ jobs:
           test -s build/draeven/reference_mesh_inventory.json
           echo "All Blender export and audit files are present."
 
+      - name: Publish processed Draeven as runtime model
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp build/draeven/draeven_pipeline.glb assets/characters/draeven/draeven_Apose.glb
+          test -s assets/characters/draeven/draeven_Apose.glb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f assets/characters/draeven/draeven_Apose.glb
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish processed Draeven runtime model"
+            git push origin HEAD:main
+          else
+            echo "Processed Draeven runtime model is already current."
+          fi
+
       - name: Upload inspection and Blender output
         uses: actions/upload-artifact@v4
         with:
