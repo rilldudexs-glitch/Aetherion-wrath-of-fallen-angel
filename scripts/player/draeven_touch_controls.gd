@@ -131,6 +131,11 @@ func _update_move_actions() -> void:
 	_set_axis_action("move_right", move_vector.x > 0.18, absf(move_vector.x))
 	_set_axis_action("move_forward", move_vector.y < -0.18, absf(move_vector.y))
 	_set_axis_action("move_back", move_vector.y > 0.18, absf(move_vector.y))
+	# Push the virtual stick to its outer edge to sprint on mobile.
+	if move_vector.length_squared() >= 0.85:
+		Input.action_press("sprint")
+	else:
+		Input.action_release("sprint")
 
 func _set_axis_action(action: String, active: bool, strength: float) -> void:
 	if active:
