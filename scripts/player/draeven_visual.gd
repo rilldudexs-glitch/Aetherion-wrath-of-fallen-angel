@@ -386,7 +386,7 @@ func _try_load_skinned_model() -> bool:
 	var expected_clips := ["idle-loop", "walk-loop", "run-loop", "attack_light", "attack_heavy", "combo", "finisher", "dodge", "hit_reaction", "weapon_switch", "death", "victory"]
 	var missing_clips: Array[String] = []
 	for clip in expected_clips:
-		if not model_animation_player.has_animation(clip):
+		if _resolve_model_clip(clip).is_empty():
 			missing_clips.append(clip)
 	if not missing_clips.is_empty():
 		push_warning("Draeven rig is missing animation clips: %s" % ", ".join(missing_clips))
@@ -400,18 +400,42 @@ func _resolve_weapon_bone(skeleton: Skeleton3D) -> StringName:
 	return &""
 
 
+func _resolve_model_clip(clip_name: String) -> StringName:
+	if not is_instance_valid(model_animation_player):
+		return &""
+	var aliases := {
+		"idle-loop": "idle",
+		"walk-loop": "walk",
+		"run-loop": "run",
+	}
+	var candidates: Array[String] = [clip_name]
+	if aliases.has(clip_name):
+		candidates.append(String(aliases[clip_name]))
+	for candidate in candidates:
+		if model_animation_player.has_animation(candidate):
+			return StringName(candidate)
+	for candidate in candidates:
+		for available in model_animation_player.get_animation_list():
+			var available_name := String(available)
+			if available_name.ends_with("/" + candidate):
+				return available
+	return &""
+
 func _play_model_animation(clip_name: String) -> void:
 	if not is_instance_valid(model_animation_player):
 		return
-	if model_animation_player.has_animation(clip_name):
-		model_animation_player.play(clip_name)
-	elif model_animation_player.has_animation("idle-loop"):
-		model_animation_player.play("idle-loop")
+	var resolved := _resolve_model_clip(clip_name)
+	if not resolved.is_empty():
+		model_animation_player.play(resolved, 0.12)
+	else:
+		var idle_clip := _resolve_model_clip("idle-loop")
+		if not idle_clip.is_empty():
+			model_animation_player.play(idle_clip, 0.12)
 
 func _on_model_animation_finished(clip_name: StringName) -> void:
 	if model_is_dead or clip_name == &"death":
 		return
-	if clip_name not in [&"idle-loop", &"walk-loop", &"run-loop"]:
+	if clip_name not in [&"idle-loop", &"walk-loop", &"run-loop", &"idle", &"walk", &"run"]:
 		_return_to_idle()
 
 func _find_first_animation_player(node: Node) -> AnimationPlayer:
