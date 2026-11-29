@@ -4,6 +4,7 @@ import math
 import os
 import sys
 import bpy
+from mathutils import Vector
 
 EXPECTED_CLIPS = {
     "idle-loop", "walk-loop", "run-loop", "attack_light", "attack_heavy",
@@ -207,22 +208,19 @@ for obj in reference_objects:
     if obj.type != "MESH" or len(obj.data.vertices) < 40 or obj.name.startswith("WGT-"):
         continue
     world_corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box] if "Vector" in globals() else list(obj.bound_box)
+    group_stats = {group.index: {"total": 0.0, "count": 0} for group in obj.vertex_groups}
+    for vertex in obj.data.vertices:
+        for assignment in vertex.groups:
+            if assignment.weight > 0.0001 and assignment.group in group_stats:
+                group_stats[assignment.group]["total"] += assignment.weight
+                group_stats[assignment.group]["count"] += 1
     group_weights = {}
     for group in obj.vertex_groups:
-        total = 0.0
-        weighted_count = 0
-        for vertex in obj.data.vertices:
-            try:
-                weight = group.weight(vertex.index)
-            except RuntimeError:
-                weight = 0.0
-            if weight > 0.0001:
-                total += weight
-                weighted_count += 1
-        if weighted_count:
+        stats = group_stats[group.index]
+        if stats["count"]:
             group_weights[group.name] = {
-                "weighted_vertices": weighted_count,
-                "average_weight": round(total / weighted_count, 5),
+                "weighted_vertices": stats["count"],
+                "average_weight": round(stats["total"] / stats["count"], 5),
             }
     reference_mesh_inventory.append({
         "name": obj.name,
@@ -306,14 +304,21 @@ for source_name, target_name in (("vergil_coat","Draeven_VergilCoat"),("27_hair1
         mapped = body_map.get(group.name) or map_hair_bone(group.name)
         if mapped in target_bones:
             group_map[group.index] = transferred.vertex_groups.get(mapped) or transferred.vertex_groups.new(name=mapped)
+    assigned_vertices = set()
     for vertex in source_mesh.data.vertices:
         for assignment in vertex.groups:
             target_group = group_map.get(assignment.group)
             if target_group is not None and assignment.weight > 0.0001:
                 target_group.add([vertex.index], assignment.weight, "REPLACE")
-    if not transferred.vertex_groups:
+                assigned_vertices.add(vertex.index)
+    fallback_name = "Head" if "Hair" in target_name else "Chest"
+    fallback_group = transferred.vertex_groups.get(fallback_name) or transferred.vertex_groups.new(name=fallback_name)
+    unweighted_vertices = [vertex.index for vertex in transferred.data.vertices if vertex.index not in assigned_vertices]
+    if unweighted_vertices:
+        fallback_group.add(unweighted_vertices, 1.0, "REPLACE")
+    if not transferred.vertex_groups or len(assigned_vertices) + len(unweighted_vertices) != len(transferred.data.vertices):
         bpy.data.objects.remove(transferred, do_unlink=True)
-        raise RuntimeError("No compatible target vertex groups found for " + source_name)
+        raise RuntimeError("Vertex-weight transfer incomplete for " + source_name)
     modifier = transferred.modifiers.new("DraevenArmature", "ARMATURE")
     modifier.object = primary_armature
     modifier.use_vertex_groups = True
@@ -323,7 +328,7 @@ for source_name, target_name in (("vergil_coat","Draeven_VergilCoat"),("27_hair1
     draeven_objects.append(transferred)
     meshes.append(transferred)
     transfer_results.append({"source":source_name,"target":target_name,"vertices":len(transferred.data.vertices),
-        "polygons":len(transferred.data.polygons),"mapped_groups":sorted(g.name for g in transferred.vertex_groups),"fit_scale":fit_scale})
+        "polygons":len(transferred.data.polygons),"mapped_groups":sorted(g.name for g in transferred.vertex_groups),"weighted_vertices":len(assigned_vertices),"fallback_vertices":len(unweighted_vertices),"fit_scale":fit_scale})
 
 for obj in reference_objects:
     obj.hide_viewport = True
