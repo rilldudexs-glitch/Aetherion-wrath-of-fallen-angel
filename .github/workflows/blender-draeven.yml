@@ -75,6 +75,12 @@ jobs:
             --input assets/source/draeven_Apose.glb \
             --reference assets/reference/vergil_V_1_0_0.blend \
             --output build/draeven/draeven_pipeline.glb
+          test -s build/draeven/draeven_pipeline.glb
+          test -s build/draeven/draeven_preview.png
+          test -s build/draeven/report.txt
+          test -s build/draeven/deformation_audit.json
+          test -s build/draeven/reference_mesh_inventory.json
+          echo "All Blender export and audit files are present."
 
       - name: Upload inspection and Blender output
         uses: actions/upload-artifact@v4
