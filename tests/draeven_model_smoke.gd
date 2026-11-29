@@ -10,6 +10,7 @@ func _initialize() -> void:
     visual.set_script(visual_script)
     visual.set("skinned_model_path", "res://draeven_Apose.glb")
     get_root().add_child(visual)
+    await process_frame
 
     if not bool(visual.get("using_skinned_model")):
         visual.queue_free()
