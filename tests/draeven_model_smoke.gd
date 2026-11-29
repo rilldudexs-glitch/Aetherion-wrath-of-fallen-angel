@@ -1,7 +1,7 @@
 extends SceneTree
 
 const EXPECTED_CLIPS: Array[String] = [
-    "idle-loop", "walk-loop", "run-loop",
+    "idle", "walk", "run",
     "attack_light", "attack_heavy", "combo", "finisher",
     "dodge", "hit_reaction", "weapon_switch", "death", "victory",
 ]
