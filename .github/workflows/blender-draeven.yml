@@ -4,6 +4,8 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - "en.zip"
+      - "vergil_V_1_0_0.blend"
       - "assets/source/draeven_Apose.glb"
       - "assets/reference/vergil_V_1_0_0.blend"
       - "tools/blender/**"
@@ -15,10 +17,19 @@ permissions:
 jobs:
   process-draeven:
     runs-on: ubuntu-22.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Inspect uploaded GLB archive and prepare source paths
+        run: |
+          test -s en.zip
+          test -s vergil_V_1_0_0.blend
+          mkdir -p build/draeven/archive assets/source assets/reference
+          python3 tools/blender/inspect_glb_archive.py en.zip build/draeven/archive
+          cp build/draeven/archive/draeven_Apose.glb assets/source/draeven_Apose.glb
+          cp vergil_V_1_0_0.blend assets/reference/vergil_V_1_0_0.blend
 
       - name: Install Blender 4.2.3
         run: |
@@ -28,24 +39,25 @@ jobs:
           "$HOME/blender/blender" --version
           echo "$HOME/blender" >> "$GITHUB_PATH"
 
-      - name: Verify source assets
+      - name: Verify prepared source assets
         run: |
           test -s assets/source/draeven_Apose.glb
           test -s assets/reference/vergil_V_1_0_0.blend
 
-      - name: Inspect and export Draeven GLB
+      - name: Inspect and export Draeven GLB in Blender
         run: |
-          mkdir -p build/draeven
           blender --background --factory-startup --python tools/blender/process_draeven.py -- \
             --input assets/source/draeven_Apose.glb \
             --reference assets/reference/vergil_V_1_0_0.blend \
             --output build/draeven/draeven_pipeline.glb
 
-      - name: Upload Blender output and report
+      - name: Upload inspection and Blender output
         uses: actions/upload-artifact@v4
         with:
           name: draeven-blender-output
           path: |
+            build/draeven/archive/archive_inspection.txt
+            build/draeven/archive/archive_inspection.json
             build/draeven/draeven_pipeline.glb
             build/draeven/report.txt
           if-no-files-found: error
