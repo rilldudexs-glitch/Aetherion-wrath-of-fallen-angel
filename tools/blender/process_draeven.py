@@ -1,7 +1,15 @@
 import argparse
+import json
+import math
 import os
 import sys
 import bpy
+
+EXPECTED_CLIPS = {
+    "idle-loop", "walk-loop", "run-loop", "attack_light", "attack_heavy",
+    "combo", "finisher", "dodge", "hit_reaction", "weapon_switch",
+    "death", "victory",
+}
 
 def arguments():
     argv = sys.argv
@@ -12,42 +20,128 @@ def arguments():
     parser.add_argument("--output", required=True)
     return parser.parse_args(argv)
 
+def action_key(action):
+    name = action.name.lower()
+    if "|" in name:
+        name = name.rsplit("|", 1)[-1]
+    return name.split(".")[0]
+
+def evaluated_vertices(mesh_obj, depsgraph):
+    evaluated = mesh_obj.evaluated_get(depsgraph)
+    mesh = evaluated.to_mesh()
+    try:
+        return [vertex.co.copy() for vertex in mesh.vertices]
+    finally:
+        evaluated.to_mesh_clear()
+
+def frame_samples(action):
+    start, end = action.frame_range
+    if end <= start:
+        return [start]
+    return [start, (start + end) * 0.5, end]
+
+def deformation_audit(armature, meshes):
+    scene = bpy.context.scene
+    scene.frame_set(scene.frame_start)
+    armature.animation_data_create()
+    animation_data = armature.animation_data
+    saved_action = animation_data.action
+    saved_nla_mutes = []
+    for track in animation_data.nla_tracks:
+        saved_nla_mutes.append((track, track.mute))
+        track.mute = True
+    animation_data.action = None
+    bpy.context.view_layer.update()
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    baseline = {mesh.name: evaluated_vertices(mesh, depsgraph) for mesh in meshes}
+    actions = list(bpy.data.actions)
+    results = []
+    for action in actions:
+        animation_data.action = action
+        per_mesh_max = {mesh.name: 0.0 for mesh in meshes}
+        for frame in frame_samples(action):
+            whole = math.floor(frame)
+            scene.frame_set(whole, subframe=frame - whole)
+            bpy.context.view_layer.update()
+            depsgraph = bpy.context.evaluated_depsgraph_get()
+            for mesh in meshes:
+                current = evaluated_vertices(mesh, depsgraph)
+                base = baseline[mesh.name]
+                if len(current) != len(base):
+                    raise RuntimeError("Evaluated vertex count changed during animation: " + mesh.name)
+                if current:
+                    delta = max((point - origin).length for point, origin in zip(current, base))
+                    per_mesh_max[mesh.name] = max(per_mesh_max[mesh.name], delta)
+        results.append({
+            "name": action.name,
+            "normalized_name": action_key(action),
+            "frame_start": float(action.frame_range[0]),
+            "frame_end": float(action.frame_range[1]),
+            "fcurve_count": len(action.fcurves) if hasattr(action, "fcurves") else None,
+            "max_vertex_displacement": max(per_mesh_max.values(), default=0.0),
+            "mesh_displacements": per_mesh_max,
+        })
+    animation_data.action = saved_action
+    for track, was_muted in saved_nla_mutes:
+        track.mute = was_muted
+    scene.frame_set(scene.frame_start)
+    bpy.context.view_layer.update()
+    found = {item["normalized_name"] for item in results}
+    missing = sorted(EXPECTED_CLIPS - found)
+    return results, missing
+
 args = arguments()
 for path in (args.input, args.reference):
     if not os.path.isfile(path):
         raise FileNotFoundError("Required asset missing: " + path)
 
-# Import Draeven as the actual working asset.
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=args.input)
 draeven_objects = list(bpy.context.scene.objects)
 if not draeven_objects:
     raise RuntimeError("Draeven GLB imported no objects")
 
-armatures = [o for o in draeven_objects if o.type == "ARMATURE"]
-meshes = [o for o in draeven_objects if o.type == "MESH"]
+armatures = [obj for obj in draeven_objects if obj.type == "ARMATURE"]
+meshes = [obj for obj in draeven_objects if obj.type == "MESH"]
 if not armatures:
     raise RuntimeError("No armature found in Draeven GLB")
 if not meshes:
     raise RuntimeError("No mesh found in Draeven GLB")
 
-# Load the supplied .blend as a separate, hidden reference collection.
+primary_armature = armatures[0]
+bound_meshes = [
+    mesh for mesh in meshes
+    if any(mod.type == "ARMATURE" and mod.object in armatures for mod in mesh.modifiers)
+]
+if not bound_meshes:
+    raise RuntimeError("No Draeven mesh is bound to the imported armature with an Armature modifier")
+
+weighted_vertices = {}
+for mesh in bound_meshes:
+    weighted_vertices[mesh.name] = sum(1 for vertex in mesh.data.vertices if any(group.weight > 0.0001 for group in vertex.groups))
+
+animation_results, missing_clips = deformation_audit(primary_armature, bound_meshes)
+if missing_clips:
+    raise RuntimeError("Expected Draeven animation clips missing after Blender import: " + ", ".join(missing_clips))
+
+# Load the supplied Vergil .blend separately. It is a reference only; its mesh
+# is intentionally excluded from Draeven's exported selection.
 reference_collection = bpy.data.collections.new("REFERENCE_ONLY_Vergil")
 bpy.context.scene.collection.children.link(reference_collection)
 with bpy.data.libraries.load(args.reference, link=False) as (source, target):
     target.objects = list(source.objects)
+reference_object_count = 0
 for obj in target.objects:
     if obj is not None:
         reference_collection.objects.link(obj)
         obj.hide_viewport = True
         obj.hide_render = True
+        reference_object_count += 1
 
-# Keep the reference out of the exported selection. This stage is deliberately
-# non-destructive: it validates the source rig and produces a clean GLB copy.
 bpy.ops.object.select_all(action="DESELECT")
 for obj in draeven_objects:
     obj.select_set(True)
-bpy.context.view_layer.objects.active = armatures[0]
+bpy.context.view_layer.objects.active = primary_armature
 
 os.makedirs(os.path.dirname(args.output), exist_ok=True)
 bpy.ops.export_scene.gltf(
@@ -60,16 +154,44 @@ bpy.ops.export_scene.gltf(
 )
 
 report_path = os.path.join(os.path.dirname(args.output), "report.txt")
+json_path = os.path.join(os.path.dirname(args.output), "deformation_audit.json")
+audit = {
+    "blender_version": bpy.app.version_string,
+    "mesh_count": len(meshes),
+    "armature_count": len(armatures),
+    "primary_armature": primary_armature.name,
+    "bone_count": len(primary_armature.data.bones),
+    "bound_meshes": [mesh.name for mesh in bound_meshes],
+    "weighted_vertices": weighted_vertices,
+    "action_count": len(animation_results),
+    "expected_clips": sorted(EXPECTED_CLIPS),
+    "animation_deformation": animation_results,
+    "reference_object_count": reference_object_count,
+    "reference_file": args.reference,
+    "output": args.output,
+}
+with open(json_path, "w", encoding="utf-8") as handle:
+    json.dump(audit, handle, indent=2)
 with open(report_path, "w", encoding="utf-8") as report:
-    report.write("Draeven Blender pipeline: PASS\n")
+    report.write("Draeven Blender deformation audit: PASS\n")
     report.write("Blender: " + bpy.app.version_string + "\n")
     report.write("Meshes: " + str(len(meshes)) + "\n")
     report.write("Armatures: " + str(len(armatures)) + "\n")
-    for armature in armatures:
-        report.write("Armature: " + armature.name + "\n")
-        report.write("Bones: " + str(len(armature.data.bones)) + "\n")
-        report.write("Actions: " + str(len(bpy.data.actions)) + "\n")
-    report.write("Reference loaded separately: " + args.reference + "\n")
+    report.write("Primary armature: " + primary_armature.name + "\n")
+    report.write("Bones: " + str(len(primary_armature.data.bones)) + "\n")
+    report.write("Bound meshes: " + ", ".join(mesh.name for mesh in bound_meshes) + "\n")
+    report.write("Weighted vertices: " + json.dumps(weighted_vertices) + "\n")
+    report.write("Actions tested: " + str(len(animation_results)) + "\n")
+    for item in animation_results:
+        report.write(
+            "  {name}: frames {start:.2f}-{end:.2f}, max vertex displacement {delta:.6f}\n".format(
+                name=item["normalized_name"],
+                start=item["frame_start"],
+                end=item["frame_end"],
+                delta=item["max_vertex_displacement"],
+            )
+        )
+    report.write("Vergil reference objects loaded (not exported): " + str(reference_object_count) + "\n")
     report.write("Output: " + args.output + "\n")
 
-print("DRAEVEN_PIPELINE_PASS")
+print("DRAEVEN_DEFORMATION_AUDIT_PASS")
