@@ -48,11 +48,11 @@ func _initialize() -> void:
         return
 
     visual.call("play_move", true)
-    if not _expect_clip(animation_player, "walk-loop"):
+    if not _expect_clip(animation_player, "walk"):
         visual.queue_free()
         return
     visual.call("play_run")
-    if not _expect_clip(animation_player, "run-loop"):
+    if not _expect_clip(animation_player, "run"):
         visual.queue_free()
         return
     visual.call("play_attack", 3, false, 0)
