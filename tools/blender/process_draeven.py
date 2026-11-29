@@ -198,6 +198,47 @@ reference_summary = {
     "armatures": reference_armatures,
     "material_names": reference_material_names,
 }
+
+# Build a precise transfer inventory before modifying any source geometry.
+# This records real mesh bounds and vertex-group weights so the next retargeting
+# pass can map only deforming groups onto Draeven's 58-bone runtime skeleton.
+reference_mesh_inventory = []
+for obj in reference_objects:
+    if obj.type != "MESH" or len(obj.data.vertices) < 40 or obj.name.startswith("WGT-"):
+        continue
+    world_corners = [obj.matrix_world @ Vector(corner) for corner in obj.bound_box] if "Vector" in globals() else list(obj.bound_box)
+    group_weights = {}
+    for group in obj.vertex_groups:
+        total = 0.0
+        weighted_count = 0
+        for vertex in obj.data.vertices:
+            try:
+                weight = group.weight(vertex.index)
+            except RuntimeError:
+                weight = 0.0
+            if weight > 0.0001:
+                total += weight
+                weighted_count += 1
+        if weighted_count:
+            group_weights[group.name] = {
+                "weighted_vertices": weighted_count,
+                "average_weight": round(total / weighted_count, 5),
+            }
+    reference_mesh_inventory.append({
+        "name": obj.name,
+        "vertex_count": len(obj.data.vertices),
+        "polygon_count": len(obj.data.polygons),
+        "bounds_local": {
+            "min": [min(v[i] for v in obj.bound_box) for i in range(3)],
+            "max": [max(v[i] for v in obj.bound_box) for i in range(3)],
+        },
+        "vertex_groups": group_weights,
+        "materials": [slot.name if slot else "" for slot in obj.data.materials],
+        "armature_modifiers": [
+            mod.object.name if mod.object else None
+            for mod in obj.modifiers if mod.type == "ARMATURE"
+        ],
+    })
 for obj in reference_objects:
     reference_collection.objects.link(obj)
     obj.hide_viewport = True
@@ -304,6 +345,9 @@ except Exception as preview_error:
 
 report_path = os.path.join(os.path.dirname(args.output), "report.txt")
 json_path = os.path.join(os.path.dirname(args.output), "deformation_audit.json")
+inventory_path = os.path.join(os.path.dirname(args.output), "reference_mesh_inventory.json")
+with open(inventory_path, "w", encoding="utf-8") as inventory_file:
+    json.dump(reference_mesh_inventory, inventory_file, indent=2)
 audit = {
     "blender_version": bpy.app.version_string,
     "mesh_count": len(meshes),
