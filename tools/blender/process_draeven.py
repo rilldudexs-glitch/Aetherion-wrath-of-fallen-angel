@@ -218,6 +218,84 @@ bpy.ops.export_scene.gltf(
     export_apply=False,
 )
 
+preview_path = os.path.join(os.path.dirname(args.output), "draeven_preview.png")
+preview_status = "not_rendered"
+try:
+    from mathutils import Vector
+    world_points = [
+        mesh.matrix_world @ Vector(corner)
+        for mesh in meshes
+        for corner in mesh.bound_box
+    ]
+    minimum = Vector((
+        min(point.x for point in world_points),
+        min(point.y for point in world_points),
+        min(point.z for point in world_points),
+    ))
+    maximum = Vector((
+        max(point.x for point in world_points),
+        max(point.y for point in world_points),
+        max(point.z for point in world_points),
+    ))
+    center = (minimum + maximum) * 0.5
+    height = max(maximum.z - minimum.z, 1.0)
+    preview_collection = bpy.data.collections.new("PREVIEW_ONLY")
+    bpy.context.scene.collection.children.link(preview_collection)
+
+    camera_data = bpy.data.cameras.new("DraevenPreviewCamera")
+    camera = bpy.data.objects.new("DraevenPreviewCamera", camera_data)
+    preview_collection.objects.link(camera)
+    camera.location = center + Vector((height * 1.45, -height * 2.3, height * 0.85))
+    camera.rotation_euler = (center - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera_data.type = "ORTHO"
+    camera_data.ortho_scale = max(height * 1.35, (maximum.x - minimum.x) * 2.0)
+    bpy.context.scene.camera = camera
+
+    def add_area_light(name, offset, energy, size):
+        light_data = bpy.data.lights.new(name, type="AREA")
+        light_data.energy = energy
+        light_data.shape = "DISK"
+        light_data.size = size
+        light = bpy.data.objects.new(name, light_data)
+        preview_collection.objects.link(light)
+        light.location = center + Vector(offset)
+        light.rotation_euler = (center - light.location).to_track_quat("-Z", "Y").to_euler()
+
+    add_area_light("DraevenKey", (height * 2.0, -height * 2.0, height * 2.7), 850, height * 1.8)
+    add_area_light("DraevenFill", (-height * 2.0, -height * 0.7, height * 1.2), 420, height * 2.0)
+    add_area_light("DraevenRim", (0, height * 2.0, height * 2.2), 700, height * 1.5)
+
+    floor_mesh = bpy.data.meshes.new("DraevenPreviewFloorMesh")
+    floor_mesh.from_pydata(
+        [(-8, -8, minimum.z - 0.04), (8, -8, minimum.z - 0.04),
+         (8, 8, minimum.z - 0.04), (-8, 8, minimum.z - 0.04)],
+        [],
+        [(0, 1, 2, 3)],
+    )
+    floor = bpy.data.objects.new("DraevenPreviewFloor", floor_mesh)
+    preview_collection.objects.link(floor)
+    floor_material = bpy.data.materials.new("DraevenPreviewFloorMaterial")
+    floor_material.diffuse_color = (0.018, 0.025, 0.045, 1.0)
+    floor.data.materials.append(floor_material)
+
+    scene = bpy.context.scene
+    scene.render.engine = "BLENDER_EEVEE_NEXT"
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 640
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = "PNG"
+    scene.render.film_transparent = False
+    scene.render.filepath = preview_path
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.world.color = (0.025, 0.03, 0.05)
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "Medium High Contrast"
+    bpy.ops.render.render(write_still=True)
+    preview_status = "rendered"
+except Exception as preview_error:
+    preview_status = "failed: " + str(preview_error)
+    print("DRAEVEN_PREVIEW_WARNING:", preview_status)
+
 report_path = os.path.join(os.path.dirname(args.output), "report.txt")
 json_path = os.path.join(os.path.dirname(args.output), "deformation_audit.json")
 audit = {
@@ -239,6 +317,8 @@ audit = {
     "reference_summary": reference_summary,
     "reference_file": args.reference,
     "output": args.output,
+    "preview_path": preview_path,
+    "preview_status": preview_status,
 }
 with open(json_path, "w", encoding="utf-8") as handle:
     json.dump(audit, handle, indent=2)
@@ -271,6 +351,7 @@ with open(report_path, "w", encoding="utf-8") as report:
     report.write("Vergil mesh objects: " + json.dumps(reference_meshes) + "\n")
     report.write("Vergil armatures: " + json.dumps(reference_armatures) + "\n")
     report.write("Vergil materials: " + ", ".join(reference_material_names) + "\n")
+    report.write("Preview: " + preview_status + " (" + preview_path + ")\n")
     report.write("Output: " + args.output + "\n")
 
 print("DRAEVEN_DEFORMATION_AUDIT_PASS")
