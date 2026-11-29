@@ -164,13 +164,44 @@ reference_collection = bpy.data.collections.new("REFERENCE_ONLY_Vergil")
 bpy.context.scene.collection.children.link(reference_collection)
 with bpy.data.libraries.load(args.reference, link=False) as (source, target):
     target.objects = list(source.objects)
-reference_object_count = 0
-for obj in target.objects:
-    if obj is not None:
-        reference_collection.objects.link(obj)
-        obj.hide_viewport = True
-        obj.hide_render = True
-        reference_object_count += 1
+reference_objects = [obj for obj in target.objects if obj is not None]
+reference_object_count = len(reference_objects)
+reference_meshes = [
+    {
+        "name": obj.name,
+        "vertex_count": len(obj.data.vertices),
+        "polygon_count": len(obj.data.polygons),
+        "materials": [slot.name if slot else "" for slot in obj.data.materials],
+    }
+    for obj in reference_objects if obj.type == "MESH"
+]
+reference_armatures = [
+    {
+        "name": obj.name,
+        "bone_count": len(obj.data.bones),
+        "bones": [bone.name for bone in obj.data.bones],
+    }
+    for obj in reference_objects if obj.type == "ARMATURE"
+]
+reference_material_names = sorted({
+    slot.name
+    for obj in reference_objects if obj.type == "MESH"
+    for slot in obj.data.materials if slot is not None
+})
+reference_summary = {
+    "object_count": reference_object_count,
+    "type_counts": {
+        kind: sum(1 for obj in reference_objects if obj.type == kind)
+        for kind in sorted({obj.type for obj in reference_objects})
+    },
+    "mesh_objects": reference_meshes,
+    "armatures": reference_armatures,
+    "material_names": reference_material_names,
+}
+for obj in reference_objects:
+    reference_collection.objects.link(obj)
+    obj.hide_viewport = True
+    obj.hide_render = True
 
 bpy.ops.object.select_all(action="DESELECT")
 for obj in draeven_objects:
@@ -205,6 +236,7 @@ audit = {
     "deformation_sampling_status": "sampled" if animation_results else "source_channels_verified_only",
     "animation_deformation": animation_results,
     "reference_object_count": reference_object_count,
+    "reference_summary": reference_summary,
     "reference_file": args.reference,
     "output": args.output,
 }
@@ -235,6 +267,10 @@ with open(report_path, "w", encoding="utf-8") as report:
             )
         )
     report.write("Vergil reference objects loaded (not exported): " + str(reference_object_count) + "\n")
+    report.write("Vergil object types: " + json.dumps(reference_summary["type_counts"]) + "\n")
+    report.write("Vergil mesh objects: " + json.dumps(reference_meshes) + "\n")
+    report.write("Vergil armatures: " + json.dumps(reference_armatures) + "\n")
+    report.write("Vergil materials: " + ", ".join(reference_material_names) + "\n")
     report.write("Output: " + args.output + "\n")
 
 print("DRAEVEN_DEFORMATION_AUDIT_PASS")
