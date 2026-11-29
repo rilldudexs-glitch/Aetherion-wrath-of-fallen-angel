@@ -24,7 +24,10 @@ def action_key(action):
     name = action.name.lower()
     if "|" in name:
         name = name.rsplit("|", 1)[-1]
-    return name.split(".")[0]
+    name = name.split(".")[0]
+    if name.endswith("_armature"):
+        name = name[:-len("_armature")]
+    return name
 
 def read_glb_animation_names(path):
     with open(path, "rb") as handle:
@@ -149,7 +152,9 @@ if missing_source_clips:
     raise RuntimeError("Expected animation clips missing from source GLB: " + ", ".join(missing_source_clips))
 animation_results, missing_blender_clips, imported_action_names = deformation_audit(primary_armature, bound_meshes)
 if missing_blender_clips:
-    print("BLENDER_ACTION_SAMPLING_UNAVAILABLE_FOR:", ", ".join(missing_blender_clips))
+    raise RuntimeError("Expected Draeven clips not exposed for Blender deformation sampling: " + ", ".join(missing_blender_clips))
+if len(animation_results) != len(EXPECTED_CLIPS):
+    raise RuntimeError("Not all expected Draeven actions were deformation-sampled")
 if not animation_results:
     print("WARNING: Blender importer exposed no directly sampleable actions; source GLB animation channels were verified separately.")
 
