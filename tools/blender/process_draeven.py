@@ -287,6 +287,8 @@ try:
     scene.render.film_transparent = False
     scene.render.filepath = preview_path
     scene.render.image_settings.color_mode = "RGBA"
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new("DraevenPreviewWorld")
     scene.world.color = (0.025, 0.03, 0.05)
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.look = "Medium High Contrast"
