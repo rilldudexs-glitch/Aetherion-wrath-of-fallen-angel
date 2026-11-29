@@ -1,14 +1,14 @@
 extends SceneTree
 
 func _initialize() -> void:
-    var visual_script := load("res://draeven_visual.gd") as Script
+    var visual_script := load("res://scripts/player/draeven_visual.gd") as Script
     if visual_script == null:
         _fail("Godot could not parse draeven_visual.gd.")
         return
 
     var visual := Node3D.new()
     visual.set_script(visual_script)
-    visual.set("skinned_model_path", "res://draeven_Apose.glb")
+    visual.set("skinned_model_path", "res://assets/characters/draeven/draeven_Apose.glb")
     get_root().add_child(visual)
     await process_frame
 
@@ -40,11 +40,11 @@ func _initialize() -> void:
         return
 
     visual.call("play_move", true)
-    if not _expect_clip(animation_player, "walk"):
+    if not _expect_clip(animation_player, "walk-loop"):
         visual.queue_free()
         return
     visual.call("play_run")
-    if not _expect_clip(animation_player, "run"):
+    if not _expect_clip(animation_player, "run-loop"):
         visual.queue_free()
         return
     visual.call("play_attack", 3, false, 0)
