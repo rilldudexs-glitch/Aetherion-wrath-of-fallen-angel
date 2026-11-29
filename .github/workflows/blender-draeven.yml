@@ -87,6 +87,7 @@ jobs:
             build/draeven/draeven_preview.png
             build/draeven/report.txt
             build/draeven/deformation_audit.json
+            build/draeven/reference_mesh_inventory.json
             build/draeven/runtime_asset_instructions.txt
             assets/characters/draeven/draeven_Apose.glb
           if-no-files-found: error
