@@ -33,6 +33,8 @@ func _initialize() -> void:
         _fail("Dedicated Sword attachment bone is missing.")
         return
 
+    var available_clips := animation_player.get_animation_list()
+    print("IMPORTED_DRAEVEN_CLIPS: ", available_clips)
     var missing: Array[String] = []
     for clip in EXPECTED_CLIPS:
         if not animation_player.has_animation(clip):
