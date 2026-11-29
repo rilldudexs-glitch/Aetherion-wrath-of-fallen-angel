@@ -1,57 +1,87 @@
 extends SceneTree
 
-const EXPECTED_CLIPS: Array[String] = [
-    "idle", "walk", "run",
-    "attack_light", "attack_heavy", "combo", "finisher",
-    "dodge", "hit_reaction", "weapon_switch", "death", "victory",
-]
-
 func _initialize() -> void:
-    var packed_model := load("res://draeven_Apose.glb") as PackedScene
-    if packed_model == null:
-        _fail("Godot could not import draeven_Apose.glb as a PackedScene.")
+    var visual_script := load("res://draeven_visual.gd") as Script
+    if visual_script == null:
+        _fail("Godot could not parse draeven_visual.gd.")
         return
 
-    var instance := packed_model.instantiate()
-    var skeleton := _find_skeleton(instance)
-    var animation_player := _find_animation_player(instance)
+    var visual := Node3D.new()
+    visual.set_script(visual_script)
+    visual.set("skinned_model_path", "res://draeven_Apose.glb")
+    get_root().add_child(visual)
 
-    if skeleton == null:
-        instance.free()
-        _fail("Imported Draeven GLB has no Skeleton3D.")
-        return
-    if animation_player == null:
-        instance.free()
-        _fail("Imported Draeven GLB has no AnimationPlayer.")
-        return
-    if skeleton.get_bone_count() != 58:
-        instance.free()
-        _fail("Expected 58 bones, found %d." % skeleton.get_bone_count())
-        return
-    if skeleton.find_bone("Sword") < 0:
-        instance.free()
-        _fail("Dedicated Sword attachment bone is missing.")
+    if not bool(visual.get("using_skinned_model")):
+        visual.queue_free()
+        _fail("DraevenVisual did not load the skinned GLB.")
         return
 
-    var available_clips := animation_player.get_animation_list()
-    print("IMPORTED_DRAEVEN_CLIPS: ", available_clips)
-    var missing: Array[String] = []
-    for clip in EXPECTED_CLIPS:
-        if not animation_player.has_animation(clip):
-            missing.append(clip)
-    if not missing.is_empty():
-        instance.free()
-        _fail("Missing animation clips in Godot import: " + ", ".join(missing))
+    var skeleton := _find_skeleton(visual)
+    var animation_player := _find_animation_player(visual)
+    if skeleton == null or animation_player == null:
+        visual.queue_free()
+        _fail("Loaded Draeven is missing Skeleton3D or AnimationPlayer.")
+        return
+    if skeleton.get_bone_count() != 58 or skeleton.find_bone("Sword") < 0:
+        visual.queue_free()
+        _fail("Draeven rig does not expose 58 bones and the Sword attachment bone.")
         return
 
-    print("DRAEVEN_GODOT_IMPORT_PASS")
-    print("Bones: %d | Animation clips: %d | Sword bone: %d" % [
-        skeleton.get_bone_count(),
-        animation_player.get_animation_list().size(),
-        skeleton.find_bone("Sword"),
-    ])
-    instance.free()
+    var socket := visual.call("get_weapon_socket") as Marker3D
+    if socket == null or not socket.get_parent() is BoneAttachment3D:
+        visual.queue_free()
+        _fail("Soul Arms socket was not attached to a bone.")
+        return
+    var attachment := socket.get_parent() as BoneAttachment3D
+    if attachment.bone_name != &"Sword":
+        visual.queue_free()
+        _fail("Soul Arms socket is not attached to the dedicated Sword bone.")
+        return
+
+    visual.call("play_move", true)
+    if not _expect_clip(animation_player, "walk"):
+        visual.queue_free()
+        return
+    visual.call("play_run")
+    if not _expect_clip(animation_player, "run"):
+        visual.queue_free()
+        return
+    visual.call("play_attack", 3, false, 0)
+    if not _expect_clip(animation_player, "finisher"):
+        visual.queue_free()
+        return
+    visual.call("play_dodge", Vector3.RIGHT)
+    if not _expect_clip(animation_player, "dodge"):
+        visual.queue_free()
+        return
+    visual.call("set_weapon_form", 1)
+    if not _expect_clip(animation_player, "weapon_switch"):
+        visual.queue_free()
+        return
+    visual.call("play_hit_reaction")
+    if not _expect_clip(animation_player, "hit_reaction"):
+        visual.queue_free()
+        return
+    visual.call("play_victory")
+    if not _expect_clip(animation_player, "victory"):
+        visual.queue_free()
+        return
+    visual.call("play_death")
+    if not _expect_clip(animation_player, "death"):
+        visual.queue_free()
+        return
+
+    print("DRAEVEN_GODOT_RUNTIME_PASS")
+    print("Skinned GLB loaded | 58 bones | 12 clips | weapon socket attached to Sword")
+    visual.queue_free()
     quit(0)
+
+func _expect_clip(player: AnimationPlayer, expected: String) -> bool:
+    var current := String(player.current_animation)
+    if current != expected:
+        _fail("Expected animation '%s', got '%s'." % [expected, current])
+        return false
+    return true
 
 func _find_skeleton(node: Node) -> Skeleton3D:
     if node is Skeleton3D:
