@@ -33,27 +33,12 @@ jobs:
           mkdir -p build/draeven/archive assets/source assets/reference assets/characters/draeven
           python3 tools/blender/inspect_glb_archive.py en.zip build/draeven/archive
           cp build/draeven/archive/draeven_Apose.glb assets/source/draeven_Apose.glb
-          cp build/draeven/archive/draeven_Apose.glb assets/characters/draeven/draeven_Apose.glb
           cp vergil_V_1_0_0.blend assets/reference/vergil_V_1_0_0.blend
           cat > build/draeven/runtime_asset_instructions.txt <<'EOF'
           The runtime GLB is committed to assets/characters/draeven/draeven_Apose.glb.
           DraevenVisual loads this default path and falls back to assets/source/draeven_Apose.glb.
           The artifact also includes the runtime GLB and the Blender-processed validation export.
           EOF
-
-      - name: Commit runtime Draeven model into repository
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f assets/characters/draeven/draeven_Apose.glb
-          if ! git diff --cached --quiet; then
-            git commit -m "Add Draeven runtime skinned model"
-            git push origin HEAD:main
-          else
-            echo "Draeven runtime model is already up to date."
-          fi
 
       - name: Install Blender 4.2.3
         run: |
