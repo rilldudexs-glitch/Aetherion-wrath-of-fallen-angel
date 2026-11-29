@@ -239,8 +239,93 @@ for obj in reference_objects:
             for mod in obj.modifiers if mod.type == "ARMATURE"
         ],
     })
+
 for obj in reference_objects:
     reference_collection.objects.link(obj)
+
+# Transfer the supplied hairstyle and coat onto Draeven's 58-bone runtime rig.
+reference_armature = next((obj for obj in reference_objects if obj.type == "ARMATURE"), None)
+if reference_armature is None:
+    raise RuntimeError("Vergil reference armature missing")
+target_bones = primary_armature.data.bones
+source_bones = reference_armature.data.bones
+if any(name not in source_bones for name in ("def_root hips", "def_head neck upper")) or any(name not in target_bones for name in ("Hips", "Head")):
+    raise RuntimeError("Required hips/head bones missing for safe appearance transfer")
+source_span = (source_bones["def_head neck upper"].head_local - source_bones["def_root hips"].head_local).length
+target_span = (target_bones["Head"].head_local - target_bones["Hips"].head_local).length
+if source_span < 0.001 or target_span < 0.001:
+    raise RuntimeError("Invalid rest-pose height; refusing appearance transfer")
+fit_scale = target_span / source_span
+source_hips = source_bones["def_root hips"].head_local.copy()
+target_hips = target_bones["Hips"].head_local.copy()
+body_map = {
+    "def_root hips":"Hips", "def_pelvis":"Hips", "def_spine lower":"Spine",
+    "def_spine middle":"Chest", "def_spine upper":"UpperChest",
+    "def_head neck lower":"Neck", "def_head neck middle":"Neck", "def_head neck upper":"Head",
+    "def_arm_shoulder.L":"LeftShoulder", "def_arm_shoulder_2.L":"LeftUpperArm",
+    "def_arm_shoulder_adj.L":"LeftShoulder", "def_arm_elbow.L":"LeftLowerArm",
+    "def_arm_elbow_adj.L":"LeftLowerArm", "def_arm_wrist.L":"LeftHand",
+    "def_arm_shoulder.R":"RightShoulder", "def_arm_shoulder_2.R":"RightUpperArm",
+    "def_arm_shoulder_adj.R":"RightShoulder", "def_arm_elbow.R":"RightLowerArm",
+    "def_arm_elbow_adj.R":"RightLowerArm", "def_arm_wrist.R":"RightHand",
+    "def_leg_thigh.L":"LeftUpperLeg", "def_leg_knee.L":"LeftLowerLeg",
+    "def_leg_ankle.L":"LeftFoot", "def_leg_toes.L":"LeftToes",
+    "def_leg_thigh.R":"RightUpperLeg", "def_leg_knee.R":"RightLowerLeg",
+    "def_leg_ankle.R":"RightFoot", "def_leg_toes.R":"RightToes",
+    "cwf_Bone.L":"CoatSideL1", "cwf_Bone.001.L":"CoatFrontL1",
+    "cwf_Bone.004.L":"CoatBackL1", "cwf_Bone.005.L":"CoatBackL2",
+    "cwf_Bone.R":"CoatSideR1", "cwf_Bone.001.R":"CoatFrontR1",
+    "cwf_Bone.004.R":"CoatBackR1", "cwf_Bone.005.R":"CoatBackR2",
+    "cwf_Bone.006":"CoatBackL3", "cwf_Bone.007":"CoatBackR3",
+}
+def map_hair_bone(name):
+    import re
+    if name.lower() == "hair root":
+        return "Head"
+    match = re.match(r"hair (back|side|front|fringe) (left|right) (\\d+)", name.lower())
+    if not match:
+        return None
+    kind, side, number = match.groups()
+    candidate = f"HairFront{'L' if side == 'left' else 'R'}{number}" if kind in ("front", "fringe") else f"HairBack{number}"
+    return candidate if candidate in target_bones else None
+
+transfer_results = []
+for source_name, target_name in (("vergil_coat","Draeven_VergilCoat"),("27_hair1_0.2_0_0","Draeven_SilverHair")):
+    source_mesh = next((obj for obj in reference_objects if obj.type == "MESH" and obj.name == source_name), None)
+    if source_mesh is None:
+        raise RuntimeError("Required appearance mesh missing: " + source_name)
+    transferred = bpy.data.objects.new(target_name, source_mesh.data.copy())
+    bpy.context.scene.collection.objects.link(transferred)
+    source_to_armature = reference_armature.matrix_world.inverted()
+    for vertex in transferred.data.vertices:
+        source_local = source_to_armature @ (source_mesh.matrix_world @ vertex.co)
+        vertex.co = target_hips + (source_local - source_hips) * fit_scale
+    transferred.matrix_world = primary_armature.matrix_world.copy()
+    group_map = {}
+    for group in source_mesh.vertex_groups:
+        mapped = body_map.get(group.name) or map_hair_bone(group.name)
+        if mapped in target_bones:
+            group_map[group.index] = transferred.vertex_groups.get(mapped) or transferred.vertex_groups.new(name=mapped)
+    for vertex in source_mesh.data.vertices:
+        for assignment in vertex.groups:
+            target_group = group_map.get(assignment.group)
+            if target_group is not None and assignment.weight > 0.0001:
+                target_group.add([vertex.index], assignment.weight, "REPLACE")
+    if not transferred.vertex_groups:
+        bpy.data.objects.remove(transferred, do_unlink=True)
+        raise RuntimeError("No compatible target vertex groups found for " + source_name)
+    modifier = transferred.modifiers.new("DraevenArmature", "ARMATURE")
+    modifier.object = primary_armature
+    modifier.use_vertex_groups = True
+    modifier.use_bone_envelopes = False
+    for material in source_mesh.data.materials:
+        transferred.data.materials.append(material)
+    draeven_objects.append(transferred)
+    meshes.append(transferred)
+    transfer_results.append({"source":source_name,"target":target_name,"vertices":len(transferred.data.vertices),
+        "polygons":len(transferred.data.polygons),"mapped_groups":sorted(g.name for g in transferred.vertex_groups),"fit_scale":fit_scale})
+
+for obj in reference_objects:
     obj.hide_viewport = True
     obj.hide_render = True
 
@@ -363,6 +448,7 @@ audit = {
     "blender_action_clips_not_exposed": missing_blender_clips,
     "deformation_sampling_status": "sampled" if animation_results else "source_channels_verified_only",
     "animation_deformation": animation_results,
+    "appearance_mesh_transfer": transfer_results,
     "reference_object_count": reference_object_count,
     "reference_summary": reference_summary,
     "reference_file": args.reference,
