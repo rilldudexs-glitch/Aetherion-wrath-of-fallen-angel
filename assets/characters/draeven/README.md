@@ -20,7 +20,8 @@ The dedicated `Sword` joint is a child of `RightHand`. The weapon socket now pre
 
 ## Runtime animation wiring
 
-- Movement selects idle/walk; sprint selects `run-loop`.
+- Movement selects idle/walk; sprint selects the imported `run` clip.
+- Godot 4.3 renames source `idle-loop`, `walk-loop`, and `run-loop` to `idle`, `walk`, and `run`; the runtime loader resolves both naming schemes.
 - Light/heavy attacks select their corresponding clips; the third light-combo step selects `finisher`.
 - Player damage and defeat signals trigger `hit_reaction` and `death`.
 - Weapon switching plays `weapon_switch`.
