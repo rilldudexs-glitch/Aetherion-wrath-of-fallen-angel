@@ -1,0 +1,150 @@
+name: Android APK
+
+# Builds a test APK and publishes it as a pre-release you can download straight from a phone:
+# GitHub > Releases > "Dev APK (latest)" > aetherion-dev.apk
+# Run it from the Actions tab (Run workflow), or it runs on pushes to android-apk.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-apk]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.3"
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Remove files Godot cannot import in CI
+        shell: bash
+        run: |
+          # .blend files make the headless Godot import hang when Blender is not installed.
+          find . -name '*.blend' -not -path './.git/*' -print -delete
+
+      - name: Apply Android project settings
+        shell: bash
+        run: |
+          # Done here (not committed to project.godot) so this branch never touches files that trigger other workflows.
+          python3 - <<'PY'
+          p = "project.godot"
+          s = open(p).read()
+          def add(section, line, s):
+              key = line.split("=")[0]
+              if key in s:
+                  return s
+              return s.replace(section + "\n", section + "\n" + line + "\n", 1)
+          s = add("[application]", 'config/icon="res://icon.svg"', s)
+          s = add("[display]", "window/handheld/orientation=4", s)
+          s = add("[rendering]", "textures/vram_compression/import_etc2_astc=true", s)
+          open(p, "w").write(s)
+          PY
+          grep -n "icon\|orientation\|etc2" project.godot
+
+      - name: Install Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" \
+            -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install "/tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          godot --version
+
+      - name: Cache export templates
+        id: templates-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
+          key: godot-templates-android-${{ env.GODOT_VERSION }}
+
+      - name: Install Android export templates
+        if: steps.templates-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 2 \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" \
+            -o /tmp/templates.tpz
+          mkdir -p /tmp/tpz
+          unzip -q /tmp/templates.tpz 'templates/android_*' 'templates/version.txt' -d /tmp/tpz
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          mv /tmp/tpz/templates/* "$dest"/
+          ls -la "$dest"
+
+      - name: Set up Android SDK for Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          jdk="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34"
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.3.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$sdk"
+          export/android/java_sdk_path = "$jdk"
+          EOF
+          cat ~/.config/godot/editor_settings-4.3.tres
+
+      - name: Import project
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --import 2>&1 | tee import.log
+          if grep -E "SCRIPT ERROR|Parse Error" import.log; then
+            echo "::warning::Godot reported script errors during import; see import.log"
+          fi
+
+      - name: Export APK
+        shell: bash
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/ci/aetherion-test.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: aetherion-test
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: android
+        run: |
+          set -o pipefail
+          mkdir -p build
+          godot --headless --path . --export-release "Android" build/aetherion-dev.apk 2>&1 | tee export.log
+          test -s build/aetherion-dev.apk
+          ls -la build
+
+      - name: Upload APK and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aetherion-android
+          path: |
+            build/aetherion-dev.apk
+            import.log
+            export.log
+          if-no-files-found: ignore
+
+      - name: Publish APK as a pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release delete dev-apk --cleanup-tag --yes || true
+          gh release create dev-apk build/aetherion-dev.apk \
+            --prerelease \
+            --target "${{ github.sha }}" \
+            --title "Dev APK (latest)" \
+            --notes "Test build from ${{ github.ref_name }} @ ${GITHUB_SHA::7} (run #${{ github.run_number }}). Signed with the public test key in ci/, so it updates over the previous install."
