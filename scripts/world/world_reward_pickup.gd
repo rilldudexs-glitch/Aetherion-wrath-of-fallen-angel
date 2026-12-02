@@ -13,7 +13,7 @@ var prompt: Label3D
 
 func _ready() -> void:
 	collision_layer = 0
-	collision_mask = 1
+	collision_mask = PhysicsLayers.PLAYER
 	monitoring = true
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)

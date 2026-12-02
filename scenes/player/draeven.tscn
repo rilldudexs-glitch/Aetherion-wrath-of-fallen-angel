@@ -14,6 +14,8 @@ radius = 0.34
 height = 1.82
 
 [node name="Draeven" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
 script = ExtResource("1_controller")
 floor_snap_length = 0.25
 

@@ -21,6 +21,8 @@ shading_mode = 0
 albedo_color = Color(0.95, 0.08, 0.035, 0.38)
 
 [node name="EnemyBase" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
 script = ExtResource("1_enemy")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]

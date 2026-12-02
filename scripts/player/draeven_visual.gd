@@ -376,6 +376,8 @@ func _try_load_skinned_model() -> bool:
 	# Imported hand bones differ in orientation between source rigs. Keep the
 	# socket local and easy to tune without changing the source skeleton.
 	weapon_socket.position = Vector3.ZERO
+	# Blade points forward/down instead of sideways from the relaxed arm.
+	weapon_socket.rotation_degrees = Vector3(57.18, 90.0, 57.4)
 	hand_attachment.add_child(weapon_socket)
 	_build_sword(weapon_socket)
 	model_animation_player.animation_finished.connect(_on_model_animation_finished)

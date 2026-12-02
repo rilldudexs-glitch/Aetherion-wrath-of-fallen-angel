@@ -7,6 +7,7 @@ config_version=5
 config/name="AETHERION: Wrath of the Fallen"
 run/main_scene="res://scenes/world/regions/forsaken_outskirts.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
+config/icon="res://icon.svg"
 
 [display]
 window/size/viewport_width=1280
@@ -14,12 +15,26 @@ window/size/viewport_height=720
 window/size/window_width_override=960
 window/size/window_height_override=540
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.035, 0.043, 0.06, 1)
+
+[autoload]
+
+SaveManager="*res://scripts/systems/save_manager.gd"
+
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="player"
+3d_physics/layer_3="enemy"
+3d_physics/layer_4="interactable"
 
 [physics]
 3d/default_gravity=9.8
