@@ -68,6 +68,8 @@ jobs:
           echo "All Blender export and audit files are present."
 
       - name: Publish processed Draeven as runtime model
+        # Only publish from main; branch runs must never push their commits to main.
+        if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
           set -euo pipefail
