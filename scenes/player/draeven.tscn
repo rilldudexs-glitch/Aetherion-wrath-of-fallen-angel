@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/draeven_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://scripts/player/player_combat_controller.gd" id="2_player_combat"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/combat/combat_component.gd" id="6_combat"]
 [ext_resource type="Script" path="res://scripts/ui/draeven_pause_menu.gd" id="7_pause"]
 [ext_resource type="Script" path="res://scripts/player/draeven_arm_relax.gd" id="8_arm_relax"]
+[ext_resource type="Script" path="res://scripts/player/draeven_restyle.gd" id="9_restyle"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_body"]
 radius = 0.34
@@ -66,3 +67,6 @@ script = ExtResource("7_pause")
 
 [node name="ArmRelax" type="Node" parent="."]
 script = ExtResource("8_arm_relax")
+
+[node name="Restyle" type="Node" parent="."]
+script = ExtResource("9_restyle")
