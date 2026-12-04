@@ -12,6 +12,11 @@ const HAIR := preload("res://assets/characters/draeven/skins/hair.png")
 @export var visual_path: NodePath = ^"../VisualRoot"
 @export var skin_color: Color = Color(0.93, 0.84, 0.80)
 @export var iris_color: Color = Color(0.85, 0.2, 0.3)
+## Native Draeven clothing that duplicates the transferred Vergil coat/hair.
+## Hidden by dropping those surfaces, otherwise you see two coats / two arms.
+@export var hidden_native_materials: PackedStringArray = ["Coat", "Hair", "Armor", "Shirt", "Trim"]
+## The transferred hair sits behind the native head; move it forward (mesh space).
+@export var vergil_hair_offset: Vector3 = Vector3(0.0, 0.0, 0.025)
 @export var trim_color: Color = Color(0.55, 0.25, 0.85)
 
 func _ready() -> void:
@@ -25,6 +30,7 @@ func _apply() -> void:
 		var mi := node as MeshInstance3D
 		if mi.mesh == null:
 			continue
+		_rebuild_mesh(mi)
 		for s in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(s) as StandardMaterial3D
 			if mat == null:
@@ -35,6 +41,37 @@ func _apply() -> void:
 			var replacement := _replacement_for(mat, tex_name)
 			if replacement != null:
 				mi.set_surface_override_material(s, replacement)
+
+func _rebuild_mesh(mi: MeshInstance3D) -> void:
+	var source := mi.mesh
+	var drop := false
+	for s in source.get_surface_count():
+		var m := source.surface_get_material(s)
+		if m != null and hidden_native_materials.has(m.resource_name):
+			drop = true
+		if m is BaseMaterial3D and (m as BaseMaterial3D).albedo_texture \
+				and (m as BaseMaterial3D).albedo_texture.resource_path.get_file().contains("Tex_0133"):
+			drop = true
+	if not drop:
+		return
+	var rebuilt := ArrayMesh.new()
+	for s in source.get_surface_count():
+		var mat := source.surface_get_material(s)
+		if mat != null and hidden_native_materials.has(mat.resource_name):
+			continue
+		var arrays := source.surface_get_arrays(s)
+		var tex_name := ""
+		if mat is BaseMaterial3D and (mat as BaseMaterial3D).albedo_texture:
+			tex_name = (mat as BaseMaterial3D).albedo_texture.resource_path.get_file()
+		if tex_name.contains("Tex_0133") and vergil_hair_offset != Vector3.ZERO:
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for i in verts.size():
+				verts[i] += vergil_hair_offset
+			arrays[Mesh.ARRAY_VERTEX] = verts
+		rebuilt.add_surface_from_arrays(source.surface_get_primitive_type(s), arrays, [], {}, source.surface_get_format(s))
+		rebuilt.surface_set_material(rebuilt.get_surface_count() - 1, mat)
+	rebuilt.custom_aabb = source.get_aabb()
+	mi.mesh = rebuilt
 
 func _replacement_for(mat: StandardMaterial3D, tex_name: String) -> StandardMaterial3D:
 	var tex: Texture2D = null
