@@ -3,6 +3,7 @@ name: Blender Draeven Pipeline
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "en.zip"
       - "vergil_V_1_0_0.blend"
