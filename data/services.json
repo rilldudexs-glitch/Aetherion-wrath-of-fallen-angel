@@ -37,9 +37,24 @@
       "type": "vendor",
       "npc_id": "npc_field_supplier",
       "stock": [
-        "item_field_ration"
+        "item_field_ration",
+        "material_woven_fiber"
       ],
-      "currency": "silver_marks"
+      "currency": "silver_marks",
+      "price_list": [
+        {
+          "item_id": "item_field_ration",
+          "buy_price": 8,
+          "sell_price": 3,
+          "stock_limit": 20
+        },
+        {
+          "item_id": "material_woven_fiber",
+          "buy_price": 6,
+          "sell_price": 2,
+          "stock_limit": 40
+        }
+      ]
     },
     {
       "id": "service_attribute_help",
@@ -81,6 +96,10 @@
     "check_requirements_before_spend": true,
     "transaction_atomic": true,
     "show_cost_before_confirm": true,
-    "insufficient_funds_no_state_change": true
+    "insufficient_funds_no_state_change": true,
+    "confirm_before_purchase": true,
+    "sell_price_must_not_exceed_buy_price": true,
+    "stock_reset": "never_in_first_offline_slice",
+    "prevent_duplicate_transaction_ids": true
   }
 }
