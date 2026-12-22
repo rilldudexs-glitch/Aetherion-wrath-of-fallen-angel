@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "balance_note": "All item names and stat values are original placeholders.",
+  "slots": [
+    "weapon",
+    "head",
+    "body",
+    "hands",
+    "legs",
+    "feet",
+    "relic_a",
+    "relic_b"
+  ],
+  "rarities": [
+    {
+      "id": "common",
+      "weight": 600
+    },
+    {
+      "id": "uncommon",
+      "weight": 260
+    },
+    {
+      "id": "rare",
+      "weight": 110
+    },
+    {
+      "id": "epic",
+      "weight": 27
+    },
+    {
+      "id": "mythic",
+      "weight": 3
+    }
+  ],
+  "equipment": [
+    {
+      "id": "gear_wayfarer_blade",
+      "name": "Wayfarer Blade",
+      "slot": "weapon",
+      "rarity": "common",
+      "level_requirement": 1,
+      "stats": {
+        "power": 4
+      },
+      "upgrade_max": 3,
+      "source": [
+        "vendor_wayfarer",
+        "reward_intro_cache"
+      ]
+    },
+    {
+      "id": "gear_watchfield_coat",
+      "name": "Watchfield Coat",
+      "slot": "body",
+      "rarity": "uncommon",
+      "level_requirement": 3,
+      "stats": {
+        "vitality": 2,
+        "defense": 3
+      },
+      "upgrade_max": 4,
+      "source": [
+        "reward_watchfield_contract"
+      ]
+    },
+    {
+      "id": "gear_guardian_token",
+      "name": "Guardian Token",
+      "slot": "relic_a",
+      "rarity": "rare",
+      "level_requirement": 5,
+      "stats": {
+        "vitality": 4,
+        "technique": 2
+      },
+      "upgrade_max": 5,
+      "source": [
+        "reward_guardian_clear"
+      ]
+    }
+  ],
+  "upgrade": {
+    "currency": "silver_marks",
+    "materials": [
+      "material_woven_fiber",
+      "material_ash_fragment"
+    ],
+    "failure_policy": "never_destroy_item",
+    "max_level_by_rarity": {
+      "common": 3,
+      "uncommon": 4,
+      "rare": 5,
+      "epic": 7,
+      "mythic": 9
+    }
+  },
+  "compare_policy": "show_net_stat_changes_before_equip",
+  "inventory": {
+    "stackable_materials": true,
+    "equipment_stackable": false,
+    "capacity_expansion": "future_feature"
+  }
+}
