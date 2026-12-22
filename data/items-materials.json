@@ -1,12 +1,103 @@
 {
   "schema_version": 1,
   "items": [
-    {"id":"item_field_ration","display_name":"Field Ration","category":"consumable","rarity":"common","stack_limit":20,"sell_value":3,"description":"A basic travel supply."},
-    {"id":"item_guardian_emblem","display_name":"Guardian Emblem","category":"quest","rarity":"uncommon","stack_limit":1,"sell_value":0,"description":"Proof of completing the first shrine trial."},
-    {"id":"material_woven_fiber","display_name":"Woven Fiber","category":"material","rarity":"common","stack_limit":99,"sell_value":2,"description":"A common crafting material."},
-    {"id":"material_ash_fragment","display_name":"Ash Fragment","category":"material","rarity":"uncommon","stack_limit":99,"sell_value":5,"description":"A highland crafting material."}
+    {
+      "id": "item_field_ration",
+      "display_name": "Field Ration",
+      "category": "consumable",
+      "rarity": "common",
+      "stack_limit": 20,
+      "sell_value": 3,
+      "description": "A basic travel supply."
+    },
+    {
+      "id": "item_guardian_emblem",
+      "display_name": "Guardian Emblem",
+      "category": "quest",
+      "rarity": "uncommon",
+      "stack_limit": 1,
+      "sell_value": 0,
+      "description": "Proof of completing the first shrine trial."
+    },
+    {
+      "id": "material_woven_fiber",
+      "display_name": "Woven Fiber",
+      "category": "material",
+      "rarity": "common",
+      "stack_limit": 99,
+      "sell_value": 2,
+      "description": "A common crafting material."
+    },
+    {
+      "id": "material_ash_fragment",
+      "display_name": "Ash Fragment",
+      "category": "material",
+      "rarity": "uncommon",
+      "stack_limit": 99,
+      "sell_value": 5,
+      "description": "A highland crafting material."
+    },
+    {
+      "id": "material_resonance_shard",
+      "display_name": "Resonance Shard",
+      "category": "material",
+      "rarity": "rare",
+      "stack_limit": 99,
+      "sell_value": 12,
+      "description": "A concentrated fragment used for awakening and advanced enchantments."
+    },
+    {
+      "id": "material_skyglass",
+      "display_name": "Skyglass",
+      "category": "material",
+      "rarity": "rare",
+      "stack_limit": 99,
+      "sell_value": 15,
+      "description": "A clear highland crystal used in advanced equipment work."
+    },
+    {
+      "id": "gem_verdant_core",
+      "display_name": "Verdant Core",
+      "category": "gem",
+      "rarity": "uncommon",
+      "stack_limit": 20,
+      "sell_value": 20,
+      "description": "A socket gem with a defensive nature."
+    },
+    {
+      "id": "gem_ember_core",
+      "display_name": "Ember Core",
+      "category": "gem",
+      "rarity": "rare",
+      "stack_limit": 20,
+      "sell_value": 30,
+      "description": "A socket gem aligned with force."
+    },
+    {
+      "id": "gem_sky_core",
+      "display_name": "Sky Core",
+      "category": "gem",
+      "rarity": "rare",
+      "stack_limit": 20,
+      "sell_value": 30,
+      "description": "A socket gem aligned with technique."
+    }
   ],
   "recipes": [
-    {"id":"recipe_field_wrap","display_name":"Field Wrap","inputs":[{"item_id":"material_woven_fiber","count":4}],"output":{"item_id":"item_field_ration","count":2},"service_id":"service_basic_supply"}
+    {
+      "id": "recipe_field_wrap",
+      "display_name": "Field Wrap",
+      "inputs": [
+        {
+          "item_id": "material_woven_fiber",
+          "count": 4
+        }
+      ],
+      "output": {
+        "item_id": "item_field_ration",
+        "count": 2
+      },
+      "service_id": "service_basic_supply"
+    }
   ]
 }
