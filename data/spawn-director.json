@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "global_limits": {
+    "max_active_field_enemies": 8,
+    "max_active_projectiles": 24,
+    "max_bosses_active": 1,
+    "spawn_budget_per_zone": 10,
+    "minimum_spawn_distance_from_player_m": 12,
+    "maximum_spawn_distance_from_player_m": 38
+  },
+  "groups": [
+    {
+      "id": "spawn_old_watchfield",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_old_watchfield",
+      "enemy_id": "enemy_field_stalker",
+      "anchors": [
+        "spawn_watchfield_a",
+        "spawn_watchfield_b"
+      ],
+      "max_alive": 4,
+      "respawn_seconds": 18,
+      "level_range": [
+        1,
+        2
+      ],
+      "aggro_radius_m": 8,
+      "leash_radius_m": 18
+    },
+    {
+      "id": "spawn_cinder_slope",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_cinder_bridge",
+      "enemy_id": "enemy_ridge_scout",
+      "anchors": [
+        "spawn_cinder_slope_a"
+      ],
+      "max_alive": 3,
+      "respawn_seconds": 24,
+      "level_range": [
+        9,
+        10
+      ],
+      "aggro_radius_m": 10,
+      "leash_radius_m": 22
+    },
+    {
+      "id": "spawn_skyforge_road",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_skyforge_road",
+      "enemy_id": "enemy_ash_guard",
+      "anchors": [
+        "spawn_skyforge_road_a",
+        "spawn_skyforge_road_b"
+      ],
+      "max_alive": 3,
+      "respawn_seconds": 28,
+      "level_range": [
+        11,
+        12
+      ],
+      "aggro_radius_m": 7,
+      "leash_radius_m": 20
+    }
+  ],
+  "boss_triggers": [
+    {
+      "id": "trigger_shrine_guardian",
+      "boss_id": "boss_shrine_guardian",
+      "activity_id": "activity_shrine_trial",
+      "trigger": "activity_start",
+      "spawn_once_per_attempt": true
+    },
+    {
+      "id": "trigger_skyforge_sentinel",
+      "boss_id": "boss_skyforge_sentinel",
+      "activity_id": "activity_skyforge_trial",
+      "trigger": "room_enter:room_sentinel_arena",
+      "spawn_once_per_attempt": true
+    }
+  ],
+  "rules": {
+    "pause_respawn_when_player_far": true,
+    "despawn_only_outside_combat": true,
+    "never_spawn_inside_player_capsule": true,
+    "never_spawn_in_safe_hub": true,
+    "reset_leashed_enemy_to_home": true,
+    "avoid_duplicate_spawn_after_reload": true,
+    "spawn_director_authoritative": true,
+    "reduce_spawn_count_on_low_memory": true
+  }
+}
