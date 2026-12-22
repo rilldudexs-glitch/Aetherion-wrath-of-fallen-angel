@@ -214,6 +214,33 @@
         "reward_stormglass_repeat"
       ],
       "cooldown_seconds": 0
+    },
+    {
+      "id": "activity_lunar_archon",
+      "name": "Sanctum of the Lunar Archon",
+      "type": "boss_trial",
+      "region_id": "region_lunaris_reach",
+      "entry": {
+        "min_level": 25,
+        "quest_id": "quest_skyforge_echo",
+        "party_size": 1
+      },
+      "encounter": {
+        "boss_id": "boss_lunar_archon",
+        "waves": 2,
+        "solo_scaling": "baseline"
+      },
+      "rules": {
+        "replayable": true,
+        "record_best_time": true,
+        "exit_policy": "return_to_entry_anchor",
+        "failure_policy": "return_to_entry_anchor_keep_persistent_progress:true"
+      },
+      "rewards": [
+        "reward_lunar_archon_first",
+        "reward_lunar_archon_repeat"
+      ],
+      "cooldown_seconds": 0
     }
   ],
   "templates": {
