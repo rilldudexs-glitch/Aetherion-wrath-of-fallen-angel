@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "instances": [
+    {
+      "id": "dungeon_quiet_shrine",
+      "activity_id": "activity_shrine_trial",
+      "region_id": "region_verdant_frontier",
+      "entry_anchor": "anchor_shrine",
+      "exit_anchor": "anchor_shrine",
+      "boss_id": "boss_shrine_guardian",
+      "recommended_level": [
+        5,
+        8
+      ],
+      "rooms": [
+        {
+          "id": "room_shrine_entry",
+          "type": "entry",
+          "next": [
+            "room_shrine_outer"
+          ]
+        },
+        {
+          "id": "room_shrine_outer",
+          "type": "combat",
+          "enemy_ids": [
+            "enemy_field_stalker"
+          ],
+          "next": [
+            "room_shrine_altar"
+          ]
+        },
+        {
+          "id": "room_shrine_altar",
+          "type": "checkpoint",
+          "next": [
+            "room_guardian_arena"
+          ]
+        },
+        {
+          "id": "room_guardian_arena",
+          "type": "boss",
+          "boss_id": "boss_shrine_guardian",
+          "next": [
+            "room_shrine_exit"
+          ]
+        },
+        {
+          "id": "room_shrine_exit",
+          "type": "exit",
+          "next": []
+        }
+      ]
+    },
+    {
+      "id": "dungeon_skyforge_echo",
+      "activity_id": "activity_skyforge_trial",
+      "region_id": "region_ashen_highlands",
+      "entry_anchor": "anchor_skyforge",
+      "exit_anchor": "anchor_skyforge",
+      "boss_id": "boss_skyforge_sentinel",
+      "recommended_level": [
+        14,
+        16
+      ],
+      "rooms": [
+        {
+          "id": "room_skyforge_entry",
+          "type": "entry",
+          "next": [
+            "room_skyforge_wave_one"
+          ]
+        },
+        {
+          "id": "room_skyforge_wave_one",
+          "type": "combat",
+          "enemy_ids": [
+            "enemy_ridge_scout"
+          ],
+          "next": [
+            "room_skyforge_checkpoint"
+          ]
+        },
+        {
+          "id": "room_skyforge_checkpoint",
+          "type": "checkpoint",
+          "next": [
+            "room_skyforge_wave_two"
+          ]
+        },
+        {
+          "id": "room_skyforge_wave_two",
+          "type": "combat",
+          "enemy_ids": [
+            "enemy_ash_guard"
+          ],
+          "next": [
+            "room_sentinel_arena"
+          ]
+        },
+        {
+          "id": "room_sentinel_arena",
+          "type": "boss",
+          "boss_id": "boss_skyforge_sentinel",
+          "next": [
+            "room_skyforge_exit"
+          ]
+        },
+        {
+          "id": "room_skyforge_exit",
+          "type": "exit",
+          "next": []
+        }
+      ]
+    }
+  ],
+  "instance_rules": {
+    "single_player": true,
+    "save_overworld_position_on_entry": true,
+    "restore_overworld_position_on_exit": false,
+    "exit_to_declared_exit_anchor": true,
+    "force_exit_on_invalid_instance": true,
+    "checkpoint_restores_inside_instance": true,
+    "death_returns_to_entry_anchor": true,
+    "clear_transient_enemies_on_exit": true,
+    "persist_first_clear_and_claims": true,
+    "no_reward_on_abandoned_encounter": true
+  }
+}
