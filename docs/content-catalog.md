@@ -25,8 +25,11 @@ All content is original working material. Names, values, level bands, formulas, 
 | `data/save-schema.json` | Save fields, versioning, backup, migration, corruption handling |
 | `data/combat-system.json` | Player actions, damage pipeline, status effects, combat constraints |
 | `data/enemy-ai.json` | Enemy state machine, perception, attack definitions, archetype profiles |
+| `data/weapons.json` | Weapon families, movesets, action windows, scaling, weapon skills |
+| `data/boss-framework.json` | Boss phase templates, attack patterns, telegraphs, director rules |
+| `data/loot-inventory.json` | Drop rolls, pickup, inventory, pending claims, duplicate-safe rewards |
 
-Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs.
+Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`.
 
 ## 2. Dependency flow
 
