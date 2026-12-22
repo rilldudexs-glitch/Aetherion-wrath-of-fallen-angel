@@ -134,3 +134,8 @@ Weapon-family and discipline mastery now have separate progression tracks. Weapo
 ## 12. Innate Arts and dungeon loot
 
 Four original Innate Arts are defined: Galeweave, Cinderforge, Stoneward, and Lumenveil. Each has a distinct combat role, three active skills, a passive trait, and mastery milestones. Dungeon completion now has separate first-clear and repeat rewards plus optional boss drop tables with local pity counters and duplicate-token conversion. These systems are designed for offline play and remain unimplemented data contracts.
+
+
+## 13. Expanded boss and dungeon roster
+
+Three additional original boss encounters are catalogued: Rootbound Warden (Verdant Frontier), Emberwatch Duelist (Ashen Highlands), and Stormglass Oracle (Ashen Highlands). Each has a dedicated two-phase pattern, readable telegraphs, a checkpointed dungeon route, first-clear and repeat rewards, and a separate bonus drop table with offline pity tracking. New equipment rewards are linked to their boss sources. All three encounters remain prototype design data; their room anchors, art, animation, and runtime behavior still require implementation and playtesting.
