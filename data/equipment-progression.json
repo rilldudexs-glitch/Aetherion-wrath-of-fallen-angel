@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "upgrade": {
+    "max_rank_by_rarity": {
+      "common": 3,
+      "uncommon": 4,
+      "rare": 5,
+      "epic": 7,
+      "mythic": 9
+    },
+    "cost_curve": "base_cost * next_rank^1.35",
+    "failure": "no_destruction_no_downgrade",
+    "materials_by_rank": [
+      {
+        "rank": 1,
+        "item_id": "material_woven_fiber",
+        "count": 2
+      },
+      {
+        "rank": 2,
+        "item_id": "material_woven_fiber",
+        "count": 4
+      },
+      {
+        "rank": 3,
+        "item_id": "material_ash_fragment",
+        "count": 3
+      },
+      {
+        "rank": 4,
+        "item_id": "material_ash_fragment",
+        "count": 5
+      },
+      {
+        "rank": 5,
+        "item_id": "material_resonance_shard",
+        "count": 2
+      }
+    ]
+  },
+  "enchantments": [
+    {
+      "id": "enchant_vitality",
+      "name": "Vitality Thread",
+      "stat": "vitality",
+      "value_per_rank": 2,
+      "max_rank": 3,
+      "material_id": "material_skyglass"
+    },
+    {
+      "id": "enchant_power",
+      "name": "Force Thread",
+      "stat": "power",
+      "value_per_rank": 1,
+      "max_rank": 3,
+      "material_id": "material_resonance_shard"
+    },
+    {
+      "id": "enchant_technique",
+      "name": "Focus Thread",
+      "stat": "technique",
+      "value_per_rank": 1,
+      "max_rank": 3,
+      "material_id": "material_resonance_shard"
+    }
+  ],
+  "sockets": {
+    "unlock_rarity": "rare",
+    "max_sockets": {
+      "rare": 1,
+      "epic": 2,
+      "mythic": 2
+    },
+    "gem_ids": [
+      "gem_verdant_core",
+      "gem_ember_core",
+      "gem_sky_core"
+    ],
+    "one_gem_per_socket": true,
+    "replace_policy": "old_gem_returns_to_inventory"
+  },
+  "set_bonuses": [
+    {
+      "id": "set_watchfield_2",
+      "set_id": "set_watchfield",
+      "pieces": 2,
+      "effect": "max_health",
+      "value": 0.04
+    },
+    {
+      "id": "set_ashen_3",
+      "set_id": "set_ashen",
+      "pieces": 3,
+      "effect": "fire_resistance",
+      "value": 0.08
+    }
+  ],
+  "economy": {
+    "show_full_cost_before_confirm": true,
+    "validate_all_materials_before_deduction": true,
+    "atomic_transaction": true
+  }
+}
