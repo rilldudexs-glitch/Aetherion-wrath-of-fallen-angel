@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "events": [
+    {
+      "id": "event_greenwake_field_patrol",
+      "name": "Unusual Field Patrol",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_old_watchfield",
+      "type": "timed_encounter",
+      "unlock_condition": [
+        "quest:quest_clear_watchfield"
+      ],
+      "trigger": {
+        "kind": "player_enter_zone",
+        "cooldown_seconds": 900,
+        "local_world_clock": false
+      },
+      "encounter": {
+        "enemy_id": "enemy_field_stalker",
+        "waves": 2,
+        "enemy_count_per_wave": 3
+      },
+      "completion": {
+        "objective": "clear_all_waves",
+        "reward_table_id": "reward_event_greenwake"
+      },
+      "failure": {
+        "policy": "event_can_retry_after_cooldown"
+      },
+      "duration_seconds": 240
+    },
+    {
+      "id": "event_cinderfall_surge",
+      "name": "Cinderfall Surge",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_skyforge_road",
+      "type": "defense_encounter",
+      "unlock_condition": [
+        "quest:quest_skyforge_echo"
+      ],
+      "trigger": {
+        "kind": "interact",
+        "target_id": "landmark_skyforge",
+        "cooldown_seconds": 1800,
+        "local_world_clock": false
+      },
+      "encounter": {
+        "enemy_id": "enemy_ash_guard",
+        "waves": 3,
+        "enemy_count_per_wave": 2
+      },
+      "completion": {
+        "objective": "clear_all_waves",
+        "reward_table_id": "reward_event_cinderfall"
+      },
+      "failure": {
+        "policy": "completed_wave_rewards_only"
+      },
+      "duration_seconds": 360
+    }
+  ],
+  "rules": {
+    "offline_clock_only": true,
+    "no_daily_reset_dependency": true,
+    "seed_encounter_from_save_id": true,
+    "one_world_event_active_at_a_time": true,
+    "events_do_not_block_main_quest_progress": true,
+    "reward_claims_idempotent": true
+  }
+}
