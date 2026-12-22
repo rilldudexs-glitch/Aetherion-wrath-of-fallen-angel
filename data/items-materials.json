@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "items": [
+    {"id":"item_field_ration","display_name":"Field Ration","category":"consumable","rarity":"common","stack_limit":20,"sell_value":3,"description":"A basic travel supply."},
+    {"id":"item_guardian_emblem","display_name":"Guardian Emblem","category":"quest","rarity":"uncommon","stack_limit":1,"sell_value":0,"description":"Proof of completing the first shrine trial."},
+    {"id":"material_woven_fiber","display_name":"Woven Fiber","category":"material","rarity":"common","stack_limit":99,"sell_value":2,"description":"A common crafting material."},
+    {"id":"material_ash_fragment","display_name":"Ash Fragment","category":"material","rarity":"uncommon","stack_limit":99,"sell_value":5,"description":"A highland crafting material."}
+  ],
+  "recipes": [
+    {"id":"recipe_field_wrap","display_name":"Field Wrap","inputs":[{"item_id":"material_woven_fiber","count":4}],"output":{"item_id":"item_field_ration","count":2},"service_id":"service_basic_supply"}
+  ]
+}
