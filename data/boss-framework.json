@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "phase_templates": [
+    {
+      "id": "template_intro",
+      "transition": {
+        "type": "health_percent",
+        "value": 0.65
+      },
+      "telegraph_min": 0.85,
+      "telegraph_max": 1.4,
+      "attack_cooldown_min": 1.8,
+      "attack_cooldown_max": 2.6,
+      "enrage_at_health_percent": 0.2
+    },
+    {
+      "id": "template_standard",
+      "transition": {
+        "type": "health_percent",
+        "value": 0.5
+      },
+      "telegraph_min": 0.7,
+      "telegraph_max": 1.25,
+      "attack_cooldown_min": 1.5,
+      "attack_cooldown_max": 2.2,
+      "enrage_at_health_percent": 0.18
+    }
+  ],
+  "bosses": [
+    {
+      "boss_id": "boss_shrine_guardian",
+      "template_id": "template_intro",
+      "phases": [
+        {
+          "phase_id": "phase_guardian_intro",
+          "health_range": [
+            1,
+            0.65
+          ],
+          "attack_ids": [
+            "boss_attack_shrine_slam",
+            "boss_attack_shrine_sweep"
+          ],
+          "movement_profile": "slow_committed"
+        },
+        {
+          "phase_id": "phase_guardian_shift",
+          "health_range": [
+            0.65,
+            0
+          ],
+          "attack_ids": [
+            "boss_attack_shrine_slam",
+            "boss_attack_shrine_sweep",
+            "boss_attack_shrine_charge"
+          ],
+          "movement_profile": "aggressive_telegraphed"
+        }
+      ]
+    },
+    {
+      "boss_id": "boss_skyforge_sentinel",
+      "template_id": "template_standard",
+      "phases": [
+        {
+          "phase_id": "phase_sentinel_guard",
+          "health_range": [
+            1,
+            0.5
+          ],
+          "attack_ids": [
+            "boss_attack_sentinel_pulse",
+            "boss_attack_sentinel_sweep"
+          ],
+          "movement_profile": "guarded"
+        },
+        {
+          "phase_id": "phase_sentinel_surge",
+          "health_range": [
+            0.5,
+            0
+          ],
+          "attack_ids": [
+            "boss_attack_sentinel_pulse",
+            "boss_attack_sentinel_sweep",
+            "boss_attack_sentinel_dash"
+          ],
+          "movement_profile": "mobile_pressure"
+        }
+      ]
+    }
+  ],
+  "attacks": [
+    {
+      "id": "boss_attack_shrine_slam",
+      "telegraph": "raise_both_arms",
+      "telegraph_seconds": 1.25,
+      "active_seconds": 0.22,
+      "recovery_seconds": 1.5,
+      "pattern": "close_radius_impact",
+      "counterplay": "leave_marked_radius"
+    },
+    {
+      "id": "boss_attack_shrine_sweep",
+      "telegraph": "shoulder_turn",
+      "telegraph_seconds": 0.95,
+      "active_seconds": 0.3,
+      "recovery_seconds": 1.25,
+      "pattern": "wide_front_arc",
+      "counterplay": "dodge_or_create_distance"
+    },
+    {
+      "id": "boss_attack_shrine_charge",
+      "telegraph": "grounded_charge_pose",
+      "telegraph_seconds": 1.4,
+      "active_seconds": 0.55,
+      "recovery_seconds": 1.8,
+      "pattern": "straight_lane_charge",
+      "counterplay": "sidestep_lane"
+    },
+    {
+      "id": "boss_attack_sentinel_pulse",
+      "telegraph": "core_light_flash",
+      "telegraph_seconds": 1.1,
+      "active_seconds": 0.25,
+      "recovery_seconds": 1.3,
+      "pattern": "radial_pulse",
+      "counterplay": "move_to_safe_gap"
+    },
+    {
+      "id": "boss_attack_sentinel_sweep",
+      "telegraph": "weapon_draw_back",
+      "telegraph_seconds": 0.8,
+      "active_seconds": 0.28,
+      "recovery_seconds": 1.15,
+      "pattern": "long_frontal_sweep",
+      "counterplay": "move_behind_or_dodge"
+    },
+    {
+      "id": "boss_attack_sentinel_dash",
+      "telegraph": "target_lock_glow",
+      "telegraph_seconds": 1.2,
+      "active_seconds": 0.4,
+      "recovery_seconds": 1.6,
+      "pattern": "single_target_dash",
+      "counterplay": "bait_then_dodge_side"
+    }
+  ],
+  "director": {
+    "avoid_same_attack_twice": true,
+    "never_attack_during_phase_transition": true,
+    "telegraph_must_be_visible": true,
+    "do_not_track_player_after_attack_commit": true,
+    "solo_mode_scaling": "health_only_small_adjustment",
+    "enrage_changes": "shorter_recovery_not_unreadable_speed"
+  },
+  "reward_policy": {
+    "first_clear_flag_persisted": true,
+    "repeat_reward_table_used_after_first_clear": true,
+    "claim_key_format": "boss_id:save_slot_id:first_clear_or_repeat:completion_index",
+    "grant_only_after_boss_defeated_and_activity_completed": true
+  }
+}
