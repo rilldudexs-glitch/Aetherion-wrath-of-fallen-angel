@@ -37,7 +37,7 @@
       "region_id": "region_ashen_highlands",
       "entry": {
         "min_level": 14,
-        "quest_id": "quest_guardian_trial",
+        "quest_id": "quest_skyforge_path",
         "party_size": 1
       },
       "encounter": {
