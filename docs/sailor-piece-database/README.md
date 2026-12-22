@@ -1,32 +1,44 @@
-# Sailor Piece — Research Database
+# Sailor Piece Research Database
 
-> Independent community research archive. This folder is separate from AETHERION game assets and source code.
+> Independent research archive and design reference for an original offline 3D RPG. This is not an official Sailor Piece database and does not reproduce its protected characters, names, maps, art, or exact content.
 
-## Scope
-Organizes research on core systems, progression, islands, NPCs, quests, activities, materials, economy, unlocks, and patch history.
+## Purpose
+1. Record how Sailor Piece structures progression, world, activities, rewards, and long-term goals.
+2. Preserve source quality and uncertainty instead of presenting community reports as confirmed facts.
+3. Translate high-level design patterns into an original single-player, offline, third-person 3D RPG.
 
-## Research status
-This is an initial structured archive, not a claim of 100% completeness. Community references can be outdated, incomplete, or contradictory. Uncertain values remain marked until checked against current in-game information or reliable current sources.
+**Last reviewed:** 2026-12-23  
+**Latest update coverage found:** Naruto × Sasuke update wiki coverage dated 2026-12-19; a Roblox version timestamp was recorded on 2026-12-20. These are not equivalent to complete official patch notes. A Christmas event is listed for late December 2026 and should be rechecked after it begins.  
+**Completeness:** Structured and expanded, but not 100% verified. Public guides change at different speeds and sometimes disagree.
 
 ## Index
-- [Systems overview](systems.md)
-- [Worlds and islands](islands.md)
+### Sailor Piece research
+- [Systems catalog](systems.md)
+- [Worlds and islands audit](islands.md)
 - [NPC and quest audit](npc-quest-audit.md)
 - [Verification log](verification-log.md)
 - [Source register](sources.md)
 
-## Data status
-| Status | Meaning |
-|---|---|
-| Verified | Confirmed by a current, directly inspectable source or in-game check |
-| Community-reported | Reported by a community source; not independently confirmed |
-| Conflicting | Sources disagree |
-| Unknown | Not enough evidence |
-| Outdated | Superseded by newer update information |
+### Original game design
+- [Original RPG design document](../game-design-document.md)
+- [Offline adaptation and technical architecture](../offline-adaptation.md)
+- [Data model and balancing framework](../data-model.md)
+- [Production roadmap](../production-roadmap.md)
 
-## Contribution rules
-1. Record the source and date for every meaningful change.
-2. Keep conflicting values visible; do not silently choose one.
-3. Separate confirmed facts from estimates and community reports.
-4. Re-check data after major game updates.
-5. Do not label the database complete until all categories have been audited.
+## Evidence labels
+| Label | Meaning |
+|---|---|
+| Verified from a current source | A directly inspectable, dated source supports the statement; it is not necessarily official in-game confirmation |
+| Community-reported | A community guide/wiki reports it; independent confirmation is absent |
+| Conflicting | Sources report different values or interpretations |
+| Update-sensitive | Could have changed in a later update |
+| Unknown | Evidence is insufficient |
+| Design proposal | A new mechanic proposed for our original game, not a Sailor Piece fact |
+
+## Research rules
+- Every numerical requirement needs a source and check date.
+- Never infer an island's level range from its position or neighboring islands.
+- Distinguish a Roblox version timestamp from patch notes describing actual changes.
+- Keep old and new values visible when sources conflict.
+- Do not claim exhaustive completeness while NPCs, quests, islands, drops, or unlock chains remain unenumerated.
+- Use Sailor Piece as a study of broad design patterns only. Original game names, lore, maps, characters, visuals, and exact progression values must be independently designed.
