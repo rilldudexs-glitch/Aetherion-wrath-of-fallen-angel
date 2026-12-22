@@ -117,6 +117,15 @@
       "stack_limit": 1,
       "sell_value": 0,
       "description": "Unlocks the original Lumenveil Innate Art."
+    },
+    {
+      "id": "material_moonshard",
+      "display_name": "Moonshard",
+      "category": "material",
+      "rarity": "rare",
+      "stack_limit": 999,
+      "sell_value": 18,
+      "description": "A cool, luminous fragment gathered around Lunaris Reach."
     }
   ],
   "recipes": [
