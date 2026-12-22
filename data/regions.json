@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status": "prototype_content",
+  "notes": ["All names and content are original working placeholders.", "Numbers are initial tuning values, not final balance."],
+  "regions": [
+    {
+      "id": "region_verdant_frontier",
+      "display_name": "Verdant Frontier",
+      "recommended_level_min": 1,
+      "recommended_level_max": 8,
+      "scene_path": "res://world/regions/verdant_frontier/region.tscn",
+      "safe_spawn_id": "spawn_hearthstead",
+      "connected_regions": ["region_ashen_highlands"],
+      "hub_id": "hub_hearthstead",
+      "quest_ids": ["quest_frontier_intro", "quest_clear_watchfield", "quest_shrine_signal", "quest_guardian_trial"],
+      "activity_ids": ["activity_shrine_trial"],
+      "landmarks": ["landmark_old_watchfield", "landmark_lookout_ridge", "landmark_stonewake_shrine"]
+    },
+    {
+      "id": "region_ashen_highlands",
+      "display_name": "Ashen Highlands",
+      "recommended_level_min": 8,
+      "recommended_level_max": 16,
+      "scene_path": "res://world/regions/ashen_highlands/region.tscn",
+      "safe_spawn_id": "spawn_highland_gate",
+      "connected_regions": ["region_verdant_frontier"],
+      "hub_id": "hub_cinder_rest",
+      "quest_ids": [],
+      "activity_ids": [],
+      "landmarks": ["landmark_cinder_bridge", "landmark_skyforge"]
+    }
+  ]
+}
