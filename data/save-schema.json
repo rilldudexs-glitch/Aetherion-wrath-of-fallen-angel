@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "format": "json",
+  "status": "implementation_contract",
+  "slots": {
+    "minimum": 1,
+    "recommended": 3,
+    "autosave_slot": "current_slot",
+    "manual_save": true
+  },
+  "root_fields": [
+    "schema_version",
+    "save_id",
+    "created_at",
+    "updated_at",
+    "player",
+    "world",
+    "progression",
+    "inventory",
+    "quests",
+    "activities",
+    "settings",
+    "checksum"
+  ],
+  "player": {
+    "fields": [
+      "level",
+      "exp",
+      "attributes",
+      "health",
+      "energy",
+      "position",
+      "rotation",
+      "equipped_items"
+    ]
+  },
+  "world": {
+    "fields": [
+      "unlocked_regions",
+      "discovered_anchors",
+      "opened_shortcuts",
+      "world_flags"
+    ]
+  },
+  "progression": {
+    "fields": [
+      "mastery",
+      "unlocked_skills",
+      "skill_points",
+      "titles",
+      "collection_flags"
+    ]
+  },
+  "inventory": {
+    "fields": [
+      "currency",
+      "items",
+      "equipment",
+      "materials"
+    ]
+  },
+  "quests": {
+    "fields": [
+      "active_quest_ids",
+      "completed_quest_ids",
+      "objective_progress"
+    ]
+  },
+  "activities": {
+    "fields": [
+      "best_times",
+      "highest_waves",
+      "completion_counts",
+      "claimed_reward_ids"
+    ]
+  },
+  "reliability": {
+    "write_strategy": "write_temp_then_verify_then_replace",
+    "keep_one_previous_backup": true,
+    "validate_schema_before_load": true,
+    "unknown_fields": "ignore_and_preserve_when_possible",
+    "corrupt_save": "offer_backup_or_new_slot_never_silently_overwrite",
+    "migration": "sequential_versioned_migrations",
+    "duplicate_reward_protection": "persistent_claim_id",
+    "position_validation": "region_bounds_and_safe_anchor_fallback"
+  },
+  "privacy": {
+    "offline_only": true,
+    "no_telemetry": true,
+    "no_account_required": true
+  }
+}
