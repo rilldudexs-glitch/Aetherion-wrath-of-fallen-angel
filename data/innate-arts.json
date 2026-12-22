@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "design_note": "Original innate power system for this game. Not a renamed or copied franchise fruit/power roster.",
+  "equip_rules": {
+    "active_art_slots": 1,
+    "passive_slots": 2,
+    "swap_requires_safe_zone": true,
+    "duplicate_art_policy": "convert_to_art_essence",
+    "respec_requires_confirmation": true
+  },
+  "acquisition": {
+    "sources": [
+      "boss_drop",
+      "hidden_shrine",
+      "crafting",
+      "quest_reward"
+    ],
+    "drop_roll_once_per_eligible_clear": true,
+    "first_clear_guarantee": "starter_art_choice_token",
+    "no_online_gacha": true
+  },
+  "resource": {
+    "name": "Aether",
+    "base": 100,
+    "regen_per_second": 5,
+    "regen_pauses_in_combat": false,
+    "minimum_cast_reserve": 0
+  },
+  "arts": [
+    {
+      "id": "art_galeweave",
+      "name": "Galeweave",
+      "theme": "wind currents",
+      "rarity": "uncommon",
+      "role": "mobility_control",
+      "unlock_level": 4,
+      "passive": {
+        "id": "passive_galeweave_flow",
+        "effect": "dodge_stamina_cost",
+        "value": -0.05
+      },
+      "skills": [
+        {
+          "id": "art_gale_step",
+          "name": "Gale Step",
+          "slot": 1,
+          "cost": 14,
+          "cooldown": 8,
+          "effect": "short_forward_burst",
+          "damage_scale": 0.7
+        },
+        {
+          "id": "art_crosswind_ring",
+          "name": "Crosswind Ring",
+          "slot": 2,
+          "cost": 24,
+          "cooldown": 14,
+          "effect": "nearby_push_and_interrupt",
+          "damage_scale": 1.1
+        },
+        {
+          "id": "art_skythread",
+          "name": "Skythread",
+          "slot": 3,
+          "cost": 32,
+          "cooldown": 20,
+          "effect": "brief_air_control_and_downward_strike",
+          "damage_scale": 1.8
+        }
+      ],
+      "mastery_milestones": [
+        5,
+        10,
+        20
+      ]
+    },
+    {
+      "id": "art_cinderforge",
+      "name": "Cinderforge",
+      "theme": "controlled ember heat",
+      "rarity": "rare",
+      "role": "damage_break",
+      "unlock_level": 8,
+      "passive": {
+        "id": "passive_cinderforge_temper",
+        "effect": "heavy_break_power",
+        "value": 0.06
+      },
+      "skills": [
+        {
+          "id": "art_ember_lance",
+          "name": "Ember Lance",
+          "slot": 1,
+          "cost": 18,
+          "cooldown": 9,
+          "effect": "narrow_midrange_burst",
+          "damage_scale": 1.6
+        },
+        {
+          "id": "art_scorch_mark",
+          "name": "Scorch Mark",
+          "slot": 2,
+          "cost": 26,
+          "cooldown": 16,
+          "effect": "delayed_ground_zone",
+          "damage_scale": 1.35
+        },
+        {
+          "id": "art_forge_impact",
+          "name": "Forge Impact",
+          "slot": 3,
+          "cost": 38,
+          "cooldown": 24,
+          "effect": "committed_breaking_strike",
+          "damage_scale": 2.2
+        }
+      ],
+      "mastery_milestones": [
+        5,
+        10,
+        20
+      ]
+    },
+    {
+      "id": "art_stoneward",
+      "name": "Stoneward",
+      "theme": "living stone resonance",
+      "rarity": "rare",
+      "role": "defense_counter",
+      "unlock_level": 10,
+      "passive": {
+        "id": "passive_stoneward_guard",
+        "effect": "guard_stamina_cost",
+        "value": -0.07
+      },
+      "skills": [
+        {
+          "id": "art_rampart",
+          "name": "Rampart",
+          "slot": 1,
+          "cost": 16,
+          "cooldown": 12,
+          "effect": "temporary_front_guard",
+          "damage_scale": 0
+        },
+        {
+          "id": "art_faultline",
+          "name": "Faultline",
+          "slot": 2,
+          "cost": 28,
+          "cooldown": 17,
+          "effect": "short_ground_line",
+          "damage_scale": 1.4
+        },
+        {
+          "id": "art_stone_reply",
+          "name": "Stone Reply",
+          "slot": 3,
+          "cost": 34,
+          "cooldown": 22,
+          "effect": "timed_counter_pulse",
+          "damage_scale": 1.9
+        }
+      ],
+      "mastery_milestones": [
+        5,
+        10,
+        20
+      ]
+    },
+    {
+      "id": "art_lumenveil",
+      "name": "Lumenveil",
+      "theme": "prismatic light",
+      "rarity": "epic",
+      "role": "precision_support",
+      "unlock_level": 14,
+      "passive": {
+        "id": "passive_lumenveil_focus",
+        "effect": "skill_critical_chance",
+        "value": 0.03
+      },
+      "skills": [
+        {
+          "id": "art_prism_shot",
+          "name": "Prism Shot",
+          "slot": 1,
+          "cost": 20,
+          "cooldown": 8,
+          "effect": "focused_projectile",
+          "damage_scale": 1.5
+        },
+        {
+          "id": "art_refraction",
+          "name": "Refraction",
+          "slot": 2,
+          "cost": 30,
+          "cooldown": 18,
+          "effect": "brief_misdirection_and_reposition",
+          "damage_scale": 0.6
+        },
+        {
+          "id": "art_daybreak",
+          "name": "Daybreak",
+          "slot": 3,
+          "cost": 44,
+          "cooldown": 28,
+          "effect": "telegraphed_cone_burst",
+          "damage_scale": 2.4
+        }
+      ],
+      "mastery_milestones": [
+        5,
+        10,
+        20
+      ]
+    }
+  ],
+  "balance_limits": {
+    "max_damage_multiplier": 2.5,
+    "control_effects_boss_duration_multiplier": 0.35,
+    "no_permanent_stun": true,
+    "telegraph_required_for_large_area_attacks": true,
+    "low_end_vfx_budget": "one_primary_particle_layer_and_one_light_source"
+  }
+}
