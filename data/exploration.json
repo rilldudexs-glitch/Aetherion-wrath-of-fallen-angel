@@ -83,6 +83,34 @@
       "zone_id": "zone_skyforge",
       "safe": true,
       "fast_travel": true
+    },
+    {
+      "id": "anchor_moonhaven",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_moonhaven",
+      "safe": true,
+      "fast_travel": true
+    },
+    {
+      "id": "anchor_glasswood",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_glasswood",
+      "safe": true,
+      "fast_travel": true
+    },
+    {
+      "id": "anchor_starfall_cliffs",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_starfall_cliffs",
+      "safe": true,
+      "fast_travel": true
+    },
+    {
+      "id": "anchor_lunar_sanctum",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_lunar_sanctum",
+      "safe": true,
+      "fast_travel": true
     }
   ],
   "collectibles": [
@@ -99,6 +127,13 @@
       "zone_id": "zone_cinder_bridge",
       "respawn": "never",
       "reward_table_id": "reward_exploration_cache"
+    },
+    {
+      "id": "collectible_lunaris_cache_a",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_starfall_cliffs",
+      "respawn": "never",
+      "reward_table_id": "reward_lunaris_cache"
     }
   ],
   "rules": {
