@@ -89,6 +89,99 @@
           "movement_profile": "mobile_pressure"
         }
       ]
+    },
+    {
+      "boss_id": "boss_rootbound_warden",
+      "template_id": "template_standard",
+      "phases": [
+        {
+          "phase_id": "phase_rootbound_guard",
+          "health_range": [
+            1,
+            0.55
+          ],
+          "attack_ids": [
+            "boss_attack_rootbound_slam",
+            "boss_attack_rootbound_vines"
+          ],
+          "movement_profile": "slow_area_control"
+        },
+        {
+          "phase_id": "phase_rootbound_overgrowth",
+          "health_range": [
+            0.55,
+            0
+          ],
+          "attack_ids": [
+            "boss_attack_rootbound_slam",
+            "boss_attack_rootbound_vines",
+            "boss_attack_rootbound_burst"
+          ],
+          "movement_profile": "area_pressure"
+        }
+      ]
+    },
+    {
+      "boss_id": "boss_emberwatch_duelist",
+      "template_id": "template_standard",
+      "phases": [
+        {
+          "phase_id": "phase_emberwatch_form",
+          "health_range": [
+            1,
+            0.5
+          ],
+          "attack_ids": [
+            "boss_attack_ember_feint",
+            "boss_attack_ember_arc"
+          ],
+          "movement_profile": "measured_duelist"
+        },
+        {
+          "phase_id": "phase_emberwatch_blaze",
+          "health_range": [
+            0.5,
+            0
+          ],
+          "attack_ids": [
+            "boss_attack_ember_feint",
+            "boss_attack_ember_arc",
+            "boss_attack_ember_lunge"
+          ],
+          "movement_profile": "fast_committed"
+        }
+      ]
+    },
+    {
+      "boss_id": "boss_stormglass_oracle",
+      "template_id": "template_standard",
+      "phases": [
+        {
+          "phase_id": "phase_oracle_focus",
+          "health_range": [
+            1,
+            0.5
+          ],
+          "attack_ids": [
+            "boss_attack_oracle_mark",
+            "boss_attack_oracle_line"
+          ],
+          "movement_profile": "ranged_control"
+        },
+        {
+          "phase_id": "phase_oracle_tempest",
+          "health_range": [
+            0.5,
+            0
+          ],
+          "attack_ids": [
+            "boss_attack_oracle_mark",
+            "boss_attack_oracle_line",
+            "boss_attack_oracle_ring"
+          ],
+          "movement_profile": "mobile_ranged"
+        }
+      ]
     }
   ],
   "attacks": [
@@ -145,6 +238,87 @@
       "recovery_seconds": 1.6,
       "pattern": "single_target_dash",
       "counterplay": "bait_then_dodge_side"
+    },
+    {
+      "id": "boss_attack_rootbound_slam",
+      "telegraph": "root_core_glow",
+      "telegraph_seconds": 1.2,
+      "active_seconds": 0.25,
+      "recovery_seconds": 1.4,
+      "pattern": "close_radius_impact",
+      "counterplay": "leave_marked_radius"
+    },
+    {
+      "id": "boss_attack_rootbound_vines",
+      "telegraph": "ground_vine_marks",
+      "telegraph_seconds": 1.35,
+      "active_seconds": 0.3,
+      "recovery_seconds": 1.6,
+      "pattern": "two_lane_ground_sweep",
+      "counterplay": "move_to_unmarked_lane"
+    },
+    {
+      "id": "boss_attack_rootbound_burst",
+      "telegraph": "root_crown_flash",
+      "telegraph_seconds": 1.5,
+      "active_seconds": 0.35,
+      "recovery_seconds": 1.8,
+      "pattern": "short_radial_burst",
+      "counterplay": "dodge_outside_ring"
+    },
+    {
+      "id": "boss_attack_ember_feint",
+      "telegraph": "blade_draw_glint",
+      "telegraph_seconds": 0.9,
+      "active_seconds": 0.2,
+      "recovery_seconds": 1.1,
+      "pattern": "single_front_cut",
+      "counterplay": "dodge_after_commit"
+    },
+    {
+      "id": "boss_attack_ember_arc",
+      "telegraph": "ember_arc_mark",
+      "telegraph_seconds": 1.1,
+      "active_seconds": 0.3,
+      "recovery_seconds": 1.35,
+      "pattern": "wide_front_arc",
+      "counterplay": "step_out_or_dodge"
+    },
+    {
+      "id": "boss_attack_ember_lunge",
+      "telegraph": "low_dash_pose",
+      "telegraph_seconds": 1.25,
+      "active_seconds": 0.35,
+      "recovery_seconds": 1.55,
+      "pattern": "straight_lunge",
+      "counterplay": "sidestep_lane"
+    },
+    {
+      "id": "boss_attack_oracle_mark",
+      "telegraph": "floating_sigils",
+      "telegraph_seconds": 1.3,
+      "active_seconds": 0.25,
+      "recovery_seconds": 1.45,
+      "pattern": "delayed_target_zone",
+      "counterplay": "leave_marked_zone"
+    },
+    {
+      "id": "boss_attack_oracle_line",
+      "telegraph": "staff_align_flash",
+      "telegraph_seconds": 1.15,
+      "active_seconds": 0.3,
+      "recovery_seconds": 1.4,
+      "pattern": "straight_energy_lane",
+      "counterplay": "move_perpendicular"
+    },
+    {
+      "id": "boss_attack_oracle_ring",
+      "telegraph": "three_ring_pulses",
+      "telegraph_seconds": 1.55,
+      "active_seconds": 0.25,
+      "recovery_seconds": 1.7,
+      "pattern": "staggered_ring_pulses",
+      "counterplay": "move_through_visible_gap"
     }
   ],
   "director": {
