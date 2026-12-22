@@ -24,7 +24,9 @@
     "mastery_state",
     "weapon_awakening",
     "equipment_progression",
-    "endgame_records"
+    "endgame_records",
+    "innate_art_state",
+    "boss_drop_state"
   ],
   "player": {
     "fields": [
@@ -65,7 +67,11 @@
       "weapon_family_mastery",
       "discipline_mastery",
       "mastery_xp",
-      "unlocked_weapon_paths"
+      "unlocked_weapon_paths",
+      "unlocked_innate_art_ids",
+      "equipped_innate_art_id",
+      "equipped_art_passive_ids",
+      "innate_art_mastery"
     ]
   },
   "inventory": {
@@ -75,7 +81,8 @@
       "equipment",
       "materials",
       "gems",
-      "enchanting_materials"
+      "enchanting_materials",
+      "innate_art_tokens"
     ]
   },
   "quests": {
@@ -98,7 +105,9 @@
       "world_event_cooldowns",
       "endgame_checkpoints",
       "endgame_records",
-      "mastery_challenge_medals"
+      "mastery_challenge_medals",
+      "boss_drop_pity_counters",
+      "boss_clear_indices"
     ]
   },
   "reliability": {
@@ -129,6 +138,22 @@
       "upgrade_ranks",
       "enchantment_ranks",
       "socketed_gem_ids"
+    ]
+  },
+  "innate_art_state": {
+    "fields": [
+      "unlocked_art_ids",
+      "equipped_art_id",
+      "equipped_passive_ids",
+      "art_mastery_xp",
+      "art_mastery_levels"
+    ]
+  },
+  "boss_drop_state": {
+    "fields": [
+      "pity_counters",
+      "clear_indices",
+      "claimed_drop_keys"
     ]
   }
 }
