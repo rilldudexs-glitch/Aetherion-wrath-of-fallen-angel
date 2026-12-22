@@ -81,7 +81,11 @@
       "highest_waves",
       "completion_counts",
       "claimed_reward_ids",
-      "dungeon_completion_flags"
+      "dungeon_completion_flags",
+      "contract_progress",
+      "claimed_contract_ids",
+      "world_event_states",
+      "world_event_cooldowns"
     ]
   },
   "reliability": {
