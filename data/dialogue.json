@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "interactions": [
+    {
+      "id": "dialog_frontier_guide",
+      "npc_id": "npc_hub_guide",
+      "start_node": "mira_start",
+      "nodes": [
+        {
+          "id": "mira_start",
+          "speaker": "npc",
+          "text": "The paths beyond Hearthstead have grown restless. Start with the old watchfield; learn the roads before chasing bigger challenges.",
+          "options": [
+            {
+              "text": "Tell me about the watchfield.",
+              "next": "mira_watchfield"
+            },
+            {
+              "text": "What should I do first?",
+              "next": "mira_first_task"
+            },
+            {
+              "text": "I'll be going.",
+              "action": "close"
+            }
+          ]
+        },
+        {
+          "id": "mira_watchfield",
+          "speaker": "npc",
+          "text": "Field Stalkers roam there. Keep your distance until you understand their tells.",
+          "options": [
+            {
+              "text": "Understood.",
+              "next": "mira_start"
+            }
+          ]
+        },
+        {
+          "id": "mira_first_task",
+          "speaker": "npc",
+          "text": "Check the old watchfield marker, then return. I will have a proper task ready.",
+          "options": [
+            {
+              "text": "Accept the task.",
+              "action": "offer_quest:quest_frontier_intro"
+            },
+            {
+              "text": "Maybe later.",
+              "action": "close"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialog_highland_keeper",
+      "npc_id": "npc_highland_keeper",
+      "start_node": "rook_start",
+      "conditions": [
+        "region_unlocked:region_ashen_highlands"
+      ],
+      "nodes": [
+        {
+          "id": "rook_start",
+          "speaker": "npc",
+          "text": "Cinderfall tests patience more than strength. Follow the bridge markers and keep an eye on the forge road.",
+          "options": [
+            {
+              "text": "Show me the route.",
+              "action": "show_map:region_ashen_highlands"
+            },
+            {
+              "text": "Any advice?",
+              "next": "rook_advice"
+            },
+            {
+              "text": "Leave.",
+              "action": "close"
+            }
+          ]
+        },
+        {
+          "id": "rook_advice",
+          "speaker": "npc",
+          "text": "Ash Guards recover slowly after a committed strike. Watch, evade, then answer.",
+          "options": [
+            {
+              "text": "Thanks.",
+              "next": "rook_start"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "service_interactions": [
+    {
+      "id": "service_field_vendor",
+      "npc_id": "npc_field_supplier",
+      "service_ids": [
+        "service_basic_supply"
+      ]
+    },
+    {
+      "id": "service_training",
+      "npc_id": "npc_training_mentor",
+      "service_ids": [
+        "service_attribute_help",
+        "service_starter_skill"
+      ]
+    }
+  ],
+  "runtime": {
+    "one_dialogue_instance_at_a_time": true,
+    "freeze_player_movement": true,
+    "close_on_scene_transition": true,
+    "validate_option_conditions": true,
+    "actions_must_use_existing_quest_service_ids": true
+  }
+}
