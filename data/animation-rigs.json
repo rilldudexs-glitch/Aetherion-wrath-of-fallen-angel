@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "rig_profiles": [
+    {
+      "id": "rig_humanoid_standard",
+      "skeleton_family": "humanoid_biped",
+      "bone_groups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "arm_l",
+        "arm_r",
+        "hand_l",
+        "hand_r",
+        "leg_l",
+        "leg_r",
+        "foot_l",
+        "foot_r"
+      ],
+      "weapon_attachments": [
+        "hand_r",
+        "hand_l",
+        "back_weapon"
+      ],
+      "equipment_attachments": [
+        "head",
+        "chest",
+        "waist",
+        "hands",
+        "legs",
+        "feet"
+      ],
+      "retarget_compatible": true,
+      "root_motion": "disabled_for_gameplay"
+    },
+    {
+      "id": "rig_humanoid_heavy",
+      "skeleton_family": "humanoid_biped",
+      "bone_groups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "arm_l",
+        "arm_r",
+        "hand_l",
+        "hand_r",
+        "leg_l",
+        "leg_r",
+        "foot_l",
+        "foot_r"
+      ],
+      "weapon_attachments": [
+        "hand_r",
+        "hand_l",
+        "back_weapon"
+      ],
+      "equipment_attachments": [
+        "head",
+        "chest",
+        "waist",
+        "hands",
+        "legs",
+        "feet"
+      ],
+      "retarget_compatible": true,
+      "root_motion": "disabled_for_gameplay"
+    }
+  ],
+  "animation_sets": [
+    {
+      "id": "animset_player_blade",
+      "rig_id": "rig_humanoid_standard",
+      "clips": [
+        "idle",
+        "walk",
+        "run",
+        "start_run",
+        "stop_run",
+        "turn_left",
+        "turn_right",
+        "jump_start",
+        "fall_loop",
+        "land",
+        "dodge",
+        "light_1",
+        "light_2",
+        "light_3",
+        "heavy_cleave",
+        "air_drop",
+        "guard",
+        "guard_hit",
+        "guard_counter",
+        "skill_cast",
+        "hit_light",
+        "hit_heavy",
+        "knockdown",
+        "get_up",
+        "victory"
+      ],
+      "blend_profiles": [
+        "locomotion_2d",
+        "combat_strafe",
+        "upper_body_aim"
+      ],
+      "cancel_windows": [
+        "light_1_to_light_2",
+        "light_2_to_light_3",
+        "dodge_to_quick_draw"
+      ]
+    },
+    {
+      "id": "animset_npc_guide",
+      "rig_id": "rig_humanoid_standard",
+      "clips": [
+        "idle",
+        "walk",
+        "turn_left",
+        "turn_right",
+        "talk_gesture",
+        "point_forward",
+        "acknowledge"
+      ],
+      "blend_profiles": [
+        "locomotion_2d"
+      ]
+    },
+    {
+      "id": "animset_npc_vendor",
+      "rig_id": "rig_humanoid_standard",
+      "clips": [
+        "idle",
+        "walk",
+        "turn_left",
+        "turn_right",
+        "talk_gesture",
+        "inspect_item",
+        "offer_item"
+      ],
+      "blend_profiles": [
+        "locomotion_2d"
+      ]
+    },
+    {
+      "id": "animset_npc_mentor",
+      "rig_id": "rig_humanoid_standard",
+      "clips": [
+        "idle",
+        "walk",
+        "turn_left",
+        "turn_right",
+        "talk_gesture",
+        "demonstrate_stance",
+        "fold_arms"
+      ],
+      "blend_profiles": [
+        "locomotion_2d"
+      ]
+    }
+  ],
+  "animation_events": [
+    {
+      "id": "event_weapon_hit_window",
+      "purpose": "enable hit detection only during authored active frames"
+    },
+    {
+      "id": "event_footstep",
+      "purpose": "trigger low-cost surface audio"
+    },
+    {
+      "id": "event_weapon_trail",
+      "purpose": "enable weapon trail during selected attack frames"
+    },
+    {
+      "id": "event_skill_effect",
+      "purpose": "spawn authored skill effect at attachment point"
+    }
+  ],
+  "runtime_rules": {
+    "animation_drives_visuals_not_damage_truth": true,
+    "hit_detection_uses_combat_action_windows": true,
+    "upper_body_layer_must_not_break_root_locomotion": true,
+    "missing_clip_fallback": "nearest_safe_idle_or_locomotion_clip",
+    "lod_animation_policy": "reduce_update_rate_for_distant_npcs",
+    "max_visible_ragdolls": 0,
+    "avoid_runtime_bone_creation": true
+  }
+}
