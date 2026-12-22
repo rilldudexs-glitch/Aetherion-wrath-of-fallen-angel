@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "design_constraints": [
+    "Original anime-adventure designs; no franchise character likenesses or copied outfits.",
+    "Player appearance is cosmetic and must not change hitboxes or stats.",
+    "NPCs share rig families and modular outfit pieces where practical.",
+    "Keep silhouettes, face features, and equipment readable on low-resolution mobile screens."
+  ],
+  "player_presets": [
+    {
+      "id": "character_player_wayfarer",
+      "name": "Wayfarer",
+      "rig_id": "rig_humanoid_standard",
+      "body_profile": "athletic_stylized",
+      "face_profile": "youthful_neutral",
+      "hair_options": [
+        "hair_short_layered",
+        "hair_medium_swept",
+        "hair_tied_back"
+      ],
+      "outfit_id": "outfit_frontier_traveler",
+      "default_weapon_id": "weapon_wayfarer_blade",
+      "animation_set_id": "animset_player_blade",
+      "customization_slots": [
+        "hair",
+        "hair_color",
+        "eyes",
+        "outfit_primary",
+        "outfit_secondary",
+        "accessory"
+      ],
+      "gameplay_identity": "neutral"
+    }
+  ],
+  "npc_profiles": [
+    {
+      "id": "character_npc_mira",
+      "npc_id": "npc_hub_guide",
+      "rig_id": "rig_humanoid_standard",
+      "silhouette": "short_travel_coat_and_scout_satchel",
+      "palette": [
+        "teal",
+        "cream",
+        "warm_brown"
+      ],
+      "outfit_id": "outfit_frontier_guide",
+      "animation_set_id": "animset_npc_guide",
+      "expression_profile": "welcoming_alert"
+    },
+    {
+      "id": "character_npc_tovin",
+      "npc_id": "npc_field_supplier",
+      "rig_id": "rig_humanoid_standard",
+      "silhouette": "broad_apron_and_supply_pack",
+      "palette": [
+        "olive",
+        "tan",
+        "charcoal"
+      ],
+      "outfit_id": "outfit_field_supplier",
+      "animation_set_id": "animset_npc_vendor",
+      "expression_profile": "practical_calm"
+    },
+    {
+      "id": "character_npc_edda",
+      "npc_id": "npc_training_mentor",
+      "rig_id": "rig_humanoid_standard",
+      "silhouette": "light_training_gear_and_wrapped_forearms",
+      "palette": [
+        "navy",
+        "ivory",
+        "red_accent"
+      ],
+      "outfit_id": "outfit_training_mentor",
+      "animation_set_id": "animset_npc_mentor",
+      "expression_profile": "focused_patient"
+    },
+    {
+      "id": "character_npc_rook",
+      "npc_id": "npc_highland_keeper",
+      "rig_id": "rig_humanoid_heavy",
+      "silhouette": "layered_highland_cloak_and_tall_collar",
+      "palette": [
+        "slate",
+        "ash",
+        "muted_copper"
+      ],
+      "outfit_id": "outfit_highland_keeper",
+      "animation_set_id": "animset_npc_guide",
+      "expression_profile": "reserved_watchful"
+    }
+  ],
+  "outfit_definitions": [
+    {
+      "id": "outfit_frontier_traveler",
+      "pieces": [
+        "traveler_inner_top",
+        "short_field_coat",
+        "utility_belt",
+        "travel_trousers",
+        "ankle_boots"
+      ],
+      "equipment_visual_slots": [
+        "head",
+        "body",
+        "hands",
+        "legs",
+        "feet"
+      ]
+    },
+    {
+      "id": "outfit_frontier_guide",
+      "pieces": [
+        "guide_tunic",
+        "scout_coat",
+        "satchel",
+        "field_boots"
+      ],
+      "equipment_visual_slots": [
+        "head",
+        "body",
+        "hands",
+        "legs",
+        "feet"
+      ]
+    },
+    {
+      "id": "outfit_field_supplier",
+      "pieces": [
+        "supplier_shirt",
+        "work_apron",
+        "supply_pack",
+        "work_boots"
+      ],
+      "equipment_visual_slots": [
+        "head",
+        "body",
+        "hands",
+        "legs",
+        "feet"
+      ]
+    },
+    {
+      "id": "outfit_training_mentor",
+      "pieces": [
+        "mentor_training_top",
+        "arm_wraps",
+        "training_trousers",
+        "training_boots"
+      ],
+      "equipment_visual_slots": [
+        "head",
+        "body",
+        "hands",
+        "legs",
+        "feet"
+      ]
+    },
+    {
+      "id": "outfit_highland_keeper",
+      "pieces": [
+        "highland_inner_layer",
+        "highland_cloak",
+        "weather_gloves",
+        "highland_trousers",
+        "highland_boots"
+      ],
+      "equipment_visual_slots": [
+        "head",
+        "body",
+        "hands",
+        "legs",
+        "feet"
+      ]
+    }
+  ],
+  "attachment_points": [
+    "hand_r",
+    "hand_l",
+    "back_weapon",
+    "head",
+    "body",
+    "waist",
+    "feet_l",
+    "feet_r"
+  ]
+}
