@@ -5,7 +5,7 @@
     {
       "id": "service_wayfarer_vendor",
       "type": "vendor",
-      "npc_id": "npc_tovin",
+      "npc_id": "npc_field_supplier",
       "stock": [
         "gear_wayfarer_blade",
         "item_field_ration"
@@ -15,7 +15,7 @@
     {
       "id": "service_field_trainer",
       "type": "trainer",
-      "npc_id": "npc_mira",
+      "npc_id": "npc_training_mentor",
       "offers": [
         "attribute_respec",
         "skill_respec",
@@ -26,7 +26,7 @@
     {
       "id": "service_shrine_crafter",
       "type": "crafter",
-      "npc_id": "npc_edda",
+      "npc_id": "npc_training_mentor",
       "recipes": [
         "recipe_guardian_token_repair"
       ],
