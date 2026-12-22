@@ -385,6 +385,21 @@
       ],
       "weighted_optional_rewards": [],
       "pity_group_id": null
+    },
+    {
+      "id": "reward_exploration_cache",
+      "guaranteed_exp": 35,
+      "guaranteed_currency_min": 8,
+      "guaranteed_currency_max": 14,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_woven_fiber",
+          "min": 2,
+          "max": 3
+        }
+      ],
+      "weighted_optional_rewards": [],
+      "pity_group_id": null
     }
   ]
 }
