@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "balance_note": "AI timing values are starting targets for testing, not final values.",
+  "architecture": {
+    "controller": "finite_state_machine",
+    "decision_tick_hz": 5,
+    "physics_tick_hz": 60,
+    "perception_tick_hz": 5,
+    "one_primary_target": true,
+    "nav_repath_interval_seconds": 0.6
+  },
+  "states": [
+    {
+      "id": "idle",
+      "description": "Wait at spawn or home position.",
+      "allowed": [
+        "patrol",
+        "investigate",
+        "return_home"
+      ]
+    },
+    {
+      "id": "patrol",
+      "description": "Move between authored patrol points.",
+      "allowed": [
+        "idle",
+        "investigate",
+        "chase",
+        "return_home"
+      ]
+    },
+    {
+      "id": "investigate",
+      "description": "Check a sound or last-known player position.",
+      "allowed": [
+        "patrol",
+        "chase",
+        "return_home"
+      ]
+    },
+    {
+      "id": "chase",
+      "description": "Approach target while respecting navigation and leash.",
+      "allowed": [
+        "attack_windup",
+        "strafe",
+        "return_home",
+        "stagger"
+      ]
+    },
+    {
+      "id": "strafe",
+      "description": "Reposition around target without attacking continuously.",
+      "allowed": [
+        "chase",
+        "attack_windup",
+        "return_home",
+        "stagger"
+      ]
+    },
+    {
+      "id": "attack_windup",
+      "description": "Show readable telegraph before attack.",
+      "allowed": [
+        "attack_active",
+        "chase",
+        "stagger"
+      ]
+    },
+    {
+      "id": "attack_active",
+      "description": "Execute one authored attack window.",
+      "allowed": [
+        "attack_recovery"
+      ]
+    },
+    {
+      "id": "attack_recovery",
+      "description": "Finish recovery before selecting another action.",
+      "allowed": [
+        "chase",
+        "strafe",
+        "stagger",
+        "return_home"
+      ]
+    },
+    {
+      "id": "stagger",
+      "description": "Temporary interrupt state.",
+      "allowed": [
+        "chase",
+        "attack_recovery",
+        "return_home"
+      ]
+    },
+    {
+      "id": "return_home",
+      "description": "Return to spawn and reset safely.",
+      "allowed": [
+        "idle",
+        "patrol"
+      ]
+    },
+    {
+      "id": "defeated",
+      "description": "Disable combat and emit one defeat event.",
+      "allowed": []
+    }
+  ],
+  "perception": {
+    "default_notice_radius": 9,
+    "default_forget_radius": 14,
+    "vertical_limit": 4,
+    "line_of_sight_required": true,
+    "investigate_sound_radius": 6,
+    "leash_radius": 22,
+    "forget_target_after_seconds": 4
+  },
+  "attack_selection": {
+    "min_range": 1.4,
+    "max_range": 3.2,
+    "windup_seconds": 0.75,
+    "recovery_seconds": 1,
+    "minimum_gap_between_attacks": 0.65,
+    "avoid_same_attack_repeat": true,
+    "choose_by_range_and_cooldown": true
+  },
+  "archetypes": [
+    {
+      "id": "ai_field_stalker",
+      "role": "melee_skirmisher",
+      "notice_radius": 7,
+      "leash_radius": 18,
+      "preferred_range": [
+        1.3,
+        2.2
+      ],
+      "aggression": "low",
+      "attacks": [
+        "attack_claw_swipe"
+      ],
+      "retreat_when_health_below": 0.15
+    },
+    {
+      "id": "ai_ridge_scout",
+      "role": "ranged_poker",
+      "notice_radius": 10,
+      "leash_radius": 20,
+      "preferred_range": [
+        5,
+        9
+      ],
+      "aggression": "medium",
+      "attacks": [
+        "attack_scout_bolt",
+        "attack_close_kick"
+      ],
+      "retreat_when_health_below": 0.2
+    },
+    {
+      "id": "ai_ash_guard",
+      "role": "heavy_guardian",
+      "notice_radius": 8,
+      "leash_radius": 20,
+      "preferred_range": [
+        1.8,
+        3
+      ],
+      "aggression": "medium",
+      "attacks": [
+        "attack_guard_slam",
+        "attack_guard_sweep"
+      ],
+      "retreat_when_health_below": 0
+    }
+  ],
+  "boss_director": {
+    "phase_driven": true,
+    "attack_cooldown_global_seconds": 1,
+    "repeat_attack_penalty": 0.4,
+    "major_attack_telegraph_seconds": 1.1,
+    "transition_lock_seconds": 1.2,
+    "never_spawn_attack_hitbox_before_telegraph": true
+  },
+  "anti_stuck": {
+    "no_path_timeout_seconds": 3,
+    "stuck_timeout_seconds": 2.5,
+    "repath_attempts": 2,
+    "then_return_home": true,
+    "reset_if_outside_region_bounds": true
+  },
+  "multiplayer_not_supported": true
+}
