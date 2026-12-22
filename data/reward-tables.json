@@ -185,6 +185,71 @@
       ],
       "weighted_optional_rewards": [],
       "pity_group_id": null
+    },
+    {
+      "id": "reward_endgame_echo_floor",
+      "guaranteed_exp": 160,
+      "guaranteed_currency_min": 70,
+      "guaranteed_currency_max": 90,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_resonance_shard",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "weighted_optional_rewards": [],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_endgame_echo_boss",
+      "guaranteed_exp": 420,
+      "guaranteed_currency_min": 180,
+      "guaranteed_currency_max": 220,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_resonance_shard",
+          "min": 2,
+          "max": 3
+        },
+        {
+          "item_id": "material_skyglass",
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "weighted_optional_rewards": [],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_endgame_rift",
+      "guaranteed_exp": 220,
+      "guaranteed_currency_min": 90,
+      "guaranteed_currency_max": 120,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_skyglass",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "weighted_optional_rewards": [],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_endgame_mastery",
+      "guaranteed_exp": 180,
+      "guaranteed_currency_min": 80,
+      "guaranteed_currency_max": 100,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_resonance_shard",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "weighted_optional_rewards": [],
+      "pity_group_id": null
     }
   ]
 }
