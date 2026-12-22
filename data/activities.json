@@ -25,7 +25,8 @@
         "failure_policy": "return_to_entry_anchor_keep_persistent_progress:true"
       },
       "rewards": [
-        "reward_guardian_clear"
+        "reward_shrine_guardian_first_clear",
+        "reward_shrine_guardian_repeat"
       ],
       "cooldown_seconds": 0
     },
@@ -36,7 +37,7 @@
       "region_id": "region_ashen_highlands",
       "entry": {
         "min_level": 14,
-        "quest_id": "quest_skyforge_path",
+        "quest_id": "quest_guardian_trial",
         "party_size": 1
       },
       "encounter": {
@@ -51,7 +52,8 @@
         "failure_policy": "return_to_entry_anchor_keep_persistent_progress:true"
       },
       "rewards": [
-        "reward_skyforge_clear"
+        "reward_skyforge_sentinel_first_clear",
+        "reward_skyforge_sentinel_repeat"
       ],
       "cooldown_seconds": 0
     },
@@ -75,7 +77,7 @@
         "exit_policy": "walk_out_or_return_to_board"
       },
       "rewards": [
-        "reward_watchfield_contract"
+        "reward_field_stalker"
       ]
     },
     {
@@ -102,7 +104,8 @@
         "failure_policy": "grant_rewards_for_completed_waves"
       },
       "rewards": [
-        "reward_ridge_defense"
+        "reward_ridge_scout",
+        "reward_ash_guard"
       ]
     },
     {
@@ -128,7 +131,7 @@
         "failure_policy": "grant_rewards_for_completed_waves"
       },
       "rewards": [
-        "reward_endless_echo"
+        "reward_ash_guard"
       ]
     }
   ],
