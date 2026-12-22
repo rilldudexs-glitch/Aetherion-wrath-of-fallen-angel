@@ -113,6 +113,170 @@
           "next": []
         }
       ]
+    },
+    {
+      "id": "dungeon_rootbound_depths",
+      "activity_id": "activity_rootbound_depths",
+      "region_id": "region_verdant_frontier",
+      "entry_anchor": "anchor_shrine",
+      "exit_anchor": "anchor_shrine",
+      "boss_id": "boss_rootbound_warden",
+      "recommended_level": [
+        7,
+        9
+      ],
+      "rooms": [
+        {
+          "id": "room_root_entry",
+          "type": "entry",
+          "next": [
+            "room_root_grove"
+          ]
+        },
+        {
+          "id": "room_root_grove",
+          "type": "combat",
+          "enemy_ids": [
+            "enemy_field_stalker"
+          ],
+          "next": [
+            "room_root_checkpoint"
+          ]
+        },
+        {
+          "id": "room_root_checkpoint",
+          "type": "checkpoint",
+          "next": [
+            "room_root_arena"
+          ]
+        },
+        {
+          "id": "room_root_arena",
+          "type": "boss",
+          "boss_id": "boss_rootbound_warden",
+          "next": [
+            "room_root_exit"
+          ]
+        },
+        {
+          "id": "room_root_exit",
+          "type": "exit",
+          "next": []
+        }
+      ]
+    },
+    {
+      "id": "dungeon_emberwatch",
+      "activity_id": "activity_emberwatch_trial",
+      "region_id": "region_ashen_highlands",
+      "entry_anchor": "anchor_skyforge",
+      "exit_anchor": "anchor_skyforge",
+      "boss_id": "boss_emberwatch_duelist",
+      "recommended_level": [
+        11,
+        13
+      ],
+      "rooms": [
+        {
+          "id": "room_ember_entry",
+          "type": "entry",
+          "next": [
+            "room_ember_hall"
+          ]
+        },
+        {
+          "id": "room_ember_hall",
+          "type": "combat",
+          "enemy_ids": [
+            "enemy_ash_guard"
+          ],
+          "next": [
+            "room_ember_checkpoint"
+          ]
+        },
+        {
+          "id": "room_ember_checkpoint",
+          "type": "checkpoint",
+          "next": [
+            "room_ember_arena"
+          ]
+        },
+        {
+          "id": "room_ember_arena",
+          "type": "boss",
+          "boss_id": "boss_emberwatch_duelist",
+          "next": [
+            "room_ember_exit"
+          ]
+        },
+        {
+          "id": "room_ember_exit",
+          "type": "exit",
+          "next": []
+        }
+      ]
+    },
+    {
+      "id": "dungeon_stormglass_observatory",
+      "activity_id": "activity_stormglass_trial",
+      "region_id": "region_ashen_highlands",
+      "entry_anchor": "anchor_skyforge",
+      "exit_anchor": "anchor_skyforge",
+      "boss_id": "boss_stormglass_oracle",
+      "recommended_level": [
+        16,
+        18
+      ],
+      "rooms": [
+        {
+          "id": "room_oracle_entry",
+          "type": "entry",
+          "next": [
+            "room_oracle_lower"
+          ]
+        },
+        {
+          "id": "room_oracle_lower",
+          "type": "combat",
+          "enemy_ids": [
+            "enemy_ridge_scout",
+            "enemy_ash_guard"
+          ],
+          "next": [
+            "room_oracle_checkpoint"
+          ]
+        },
+        {
+          "id": "room_oracle_checkpoint",
+          "type": "checkpoint",
+          "next": [
+            "room_oracle_upper"
+          ]
+        },
+        {
+          "id": "room_oracle_upper",
+          "type": "combat",
+          "enemy_ids": [
+            "enemy_ash_guard"
+          ],
+          "next": [
+            "room_oracle_arena"
+          ]
+        },
+        {
+          "id": "room_oracle_arena",
+          "type": "boss",
+          "boss_id": "boss_stormglass_oracle",
+          "next": [
+            "room_oracle_exit"
+          ]
+        },
+        {
+          "id": "room_oracle_exit",
+          "type": "exit",
+          "next": []
+        }
+      ]
     }
   ],
   "instance_rules": {
