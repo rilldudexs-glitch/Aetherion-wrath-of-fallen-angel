@@ -1,9 +1,9 @@
 # Original Content Catalog — Prototype v1
 
-**Status:** Initial connected content set.  
-**Scope:** Two region records, four NPCs, four starter quests, three ordinary enemy records, two boss records, one discipline, two skills, four item/material records, and seven reward tables.
+**Status:** Connected design-data foundation; not yet a playable game.  
+**Scope:** Regions, NPCs, quests, enemies, bosses, skills, items, rewards, activities, progression, equipment, world unlocks, services, and save contract.
 
-All content is original working material. Names, values, level bands, and rewards are placeholders for prototype testing, not final balance.
+All content is original working material. Names, values, level bands, formulas, and rewards are initial placeholders for prototype testing, not final balance and not verified Sailor Piece values.
 
 ## 1. Data files
 
@@ -17,10 +17,16 @@ All content is original working material. Names, values, level bands, and reward
 | `data/skills.json` | Disciplines, skill prerequisites, costs, cooldowns |
 | `data/items-materials.json` | Items, materials, recipes |
 | `data/reward-tables.json` | Guaranteed rewards and optional weighted rewards |
+| `data/activities.json` | Trials, contracts, defense, endless activities, entry/exit/failure rules |
+| `data/progression.json` | Level curve, attributes, mastery, skill-tree and respec rules |
+| `data/equipment.json` | Equipment slots, rarity, stat records, upgrades |
+| `data/world-unlocks.json` | Region gates, portals, travel anchors, safe-spawn recovery |
+| `data/services.json` | Vendor, trainer, crafter services and recipe records |
+| `data/save-schema.json` | Save fields, versioning, backup, migration, corruption handling |
 
 ## 2. Dependency flow
 
-Region owns NPCs, spawn groups, landmarks, quests, and activities. Quests reference NPCs and target IDs. Enemies and bosses reference reward tables. Skills reference disciplines and prerequisite skills. Recipes and rewards reference item IDs.
+Regions own NPCs, spawn groups, landmarks, quests, and activities. Quests reference NPCs, targets, rewards, and unlocks. Enemies and bosses reference reward tables. Skills reference disciplines and prerequisite skills. Equipment, recipes, services, and rewards reference item IDs. Activities reference regions, bosses, enemy groups, quests, and reward tables. World gates reference quest and region IDs.
 
 Before loading content, validate every referenced ID. A missing reference should produce a readable validation error and disable only the affected content record, not crash the entire game.
 
@@ -47,33 +53,40 @@ Use the state sequence `locked → available → active → completed → claime
 
 For kill objectives, count only valid enemy defeat events with the matching target ID. Do not count despawn, reset, or duplicate event delivery.
 
-## 5. Reward design
+## 5. Activity rules
 
-- Main quest progression uses guaranteed rewards.
-- First-clear rewards are separate from repeat-clear rewards.
-- Optional weighted drops must never gate a required story unlock.
-- A pity system is not included in the first slice; add it only if repeated testing demonstrates a real need.
-- Keep reward rolls deterministic under a saved run seed if reproducible bug reports are needed.
+- Every activity has one explicit entry anchor and one safe exit policy.
+- Failure and leaving an activity must not strand the player in an instance.
+- Reward only completed waves/encounters; persist unique claim IDs to prevent replay duplication.
+- Solo scaling is conservative and must not increase boss damage above its baseline.
+- Endless and defense records are local save data, not online leaderboards.
 
-## 6. Content validation checklist
+## 6. Save reliability
 
-- [ ] Every ID is unique across its entity type.
+Write to a temporary file, verify it, then replace the active save. Keep a previous backup. Validate schema and player position on load; if data is corrupt, offer backup recovery rather than silently overwriting it. Migrations must run sequentially by schema version.
+
+## 7. Content validation checklist
+
+- [ ] Every ID is unique within its entity type.
 - [ ] Every region connection points to an existing region.
 - [ ] Every NPC region and hub exists.
-- [ ] Every quest giver exists.
-- [ ] Every quest prerequisite exists and the graph has no cycle.
+- [ ] Every quest giver and prerequisite exists; prerequisite graph has no cycle.
 - [ ] Every quest target exists and matches its objective type.
 - [ ] Every reward item and reward table exists.
 - [ ] Every enemy and boss reward table exists.
 - [ ] Every skill discipline and prerequisite skill exists.
+- [ ] Every activity region, boss, enemy group, quest, and reward reference exists.
+- [ ] Every equipment source and service stock item exists.
 - [ ] Every recipe input and output item exists.
-- [ ] Every activity referenced by a boss or quest is registered.
+- [ ] Every portal destination and anchor exists.
+- [ ] Save schema contains all persistent gameplay systems.
 - [ ] All JSON parses successfully.
 
-## 7. Known gaps
+## 8. Remaining gaps
 
-- The second region is a stub and has no quest chain or full hub services.
-- Activities need a dedicated registry and detailed entry/exit rules.
-- Vendor stock, equipment slots, crafting progression, status effects, and full skill trees are not yet catalogued.
-- Final EXP curves and combat coefficients require playtesting.
+- Second-region quest chain, full hub services, and encounter population.
+- Full vendor inventories, complete equipment catalog, status effects, and complete skill trees.
+- A dedicated automated cross-reference validator and in-engine loader.
+- Final EXP curves, combat coefficients, drop weights, and device performance budgets require implementation and playtesting.
 - No asset paths are guaranteed to exist yet; scene paths are planned paths only.
+- This repository currently contains design data and specifications, not a compiled or playable build.
