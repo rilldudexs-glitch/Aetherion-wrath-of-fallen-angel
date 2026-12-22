@@ -42,7 +42,13 @@
       "unlocked_regions",
       "discovered_anchors",
       "opened_shortcuts",
-      "world_flags"
+      "world_flags",
+      "discovered_landmarks",
+      "revealed_map_tiles",
+      "discovered_fast_travel_anchors",
+      "dialogue_flags",
+      "unlocked_dungeons",
+      "dungeon_first_clear_flags"
     ]
   },
   "progression": {
@@ -74,7 +80,8 @@
       "best_times",
       "highest_waves",
       "completion_counts",
-      "claimed_reward_ids"
+      "claimed_reward_ids",
+      "dungeon_completion_flags"
     ]
   },
   "reliability": {
