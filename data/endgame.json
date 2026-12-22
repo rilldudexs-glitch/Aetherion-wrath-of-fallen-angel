@@ -53,6 +53,24 @@
       "rules": {
         "weapon_family_locked_per_run": true
       }
+    },
+    {
+      "id": "endgame_lunar_remnant",
+      "name": "Lunar Remnant",
+      "type": "hidden_boss_challenge",
+      "boss_id": "boss_lunar_archon",
+      "requires_region": "region_lunaris_reach",
+      "recommended_level": 25,
+      "record": "best_clear_time",
+      "reward_table_ids": [
+        "reward_lunar_archon_repeat"
+      ],
+      "rules": {
+        "solo_only": true,
+        "one_attempt_instance": true,
+        "exit_policy": "return_to_entry_anchor",
+        "no_online_rotation": true
+      }
     }
   ],
   "collection": {
@@ -61,7 +79,9 @@
       "equipment_sets",
       "boss_records",
       "landmarks",
-      "titles"
+      "titles",
+      "island_discoveries",
+      "rare_boss_equipment"
     ],
     "completion_rewards": [
       {
