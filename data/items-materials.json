@@ -81,6 +81,42 @@
       "stack_limit": 20,
       "sell_value": 30,
       "description": "A socket gem aligned with technique."
+    },
+    {
+      "id": "art_galeweave_token",
+      "display_name": "Galeweave Sigil",
+      "category": "unlock_token",
+      "rarity": "uncommon",
+      "stack_limit": 1,
+      "sell_value": 0,
+      "description": "Unlocks the original Galeweave Innate Art."
+    },
+    {
+      "id": "art_cinderforge_token",
+      "display_name": "Cinderforge Sigil",
+      "category": "unlock_token",
+      "rarity": "rare",
+      "stack_limit": 1,
+      "sell_value": 0,
+      "description": "Unlocks the original Cinderforge Innate Art."
+    },
+    {
+      "id": "art_stoneward_token",
+      "display_name": "Stoneward Sigil",
+      "category": "unlock_token",
+      "rarity": "rare",
+      "stack_limit": 1,
+      "sell_value": 0,
+      "description": "Unlocks the original Stoneward Innate Art."
+    },
+    {
+      "id": "art_lumenveil_token",
+      "display_name": "Lumenveil Sigil",
+      "category": "unlock_token",
+      "rarity": "epic",
+      "stack_limit": 1,
+      "sell_value": 0,
+      "description": "Unlocks the original Lumenveil Innate Art."
     }
   ],
   "recipes": [
