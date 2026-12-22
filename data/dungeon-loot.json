@@ -13,6 +13,24 @@
       "first_clear_reward": "reward_skyforge_sentinel_first_clear",
       "repeat_reward": "reward_skyforge_sentinel_repeat",
       "bonus_drop_table_id": "drop_skyforge_sentinel"
+    },
+    {
+      "dungeon_id": "dungeon_rootbound_depths",
+      "first_clear_reward": "reward_rootbound_first_clear",
+      "repeat_reward": "reward_rootbound_repeat",
+      "bonus_drop_table_id": "drop_rootbound_warden"
+    },
+    {
+      "dungeon_id": "dungeon_emberwatch",
+      "first_clear_reward": "reward_emberwatch_first_clear",
+      "repeat_reward": "reward_emberwatch_repeat",
+      "bonus_drop_table_id": "drop_emberwatch_duelist"
+    },
+    {
+      "dungeon_id": "dungeon_stormglass_observatory",
+      "first_clear_reward": "reward_stormglass_first_clear",
+      "repeat_reward": "reward_stormglass_repeat",
+      "bonus_drop_table_id": "drop_stormglass_oracle"
     }
   ],
   "drop_tables": [
@@ -81,6 +99,99 @@
         "enabled": true,
         "eligible_clear_count": 15,
         "guaranteed_entry_item_id": "art_cinderforge_token",
+        "counts_only_completed_repeat_clears": true
+      }
+    },
+    {
+      "id": "drop_rootbound_warden",
+      "source_boss_id": "boss_rootbound_warden",
+      "rolls": 1,
+      "entries": [
+        {
+          "equipment_id": "gear_rootbound_wrap",
+          "weight": 12,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "art_stoneward_token",
+          "weight": 6,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "material_resonance_shard",
+          "weight": 20,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "pity": {
+        "enabled": true,
+        "eligible_clear_count": 12,
+        "guaranteed_entry_item_id": "art_stoneward_token",
+        "counts_only_completed_repeat_clears": true
+      }
+    },
+    {
+      "id": "drop_emberwatch_duelist",
+      "source_boss_id": "boss_emberwatch_duelist",
+      "rolls": 1,
+      "entries": [
+        {
+          "equipment_id": "gear_emberwatch_edge",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "art_cinderforge_token",
+          "weight": 8,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "material_skyglass",
+          "weight": 20,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "pity": {
+        "enabled": true,
+        "eligible_clear_count": 14,
+        "guaranteed_entry_item_id": "art_cinderforge_token",
+        "counts_only_completed_repeat_clears": true
+      }
+    },
+    {
+      "id": "drop_stormglass_oracle",
+      "source_boss_id": "boss_stormglass_oracle",
+      "rolls": 1,
+      "entries": [
+        {
+          "equipment_id": "gear_stormglass_charm",
+          "weight": 9,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "art_lumenveil_token",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "material_resonance_shard",
+          "weight": 24,
+          "min": 2,
+          "max": 3
+        }
+      ],
+      "pity": {
+        "enabled": true,
+        "eligible_clear_count": 16,
+        "guaranteed_entry_item_id": "art_lumenveil_token",
         "counts_only_completed_repeat_clears": true
       }
     }
