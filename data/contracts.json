@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "boards": [
+    {
+      "id": "board_hearthstead_contracts",
+      "region_id": "region_verdant_frontier",
+      "hub_id": "hub_hearthstead",
+      "refresh_policy": "fixed_repeatable_pool",
+      "contracts": [
+        {
+          "id": "contract_watchfield_clearance",
+          "activity_id": "activity_watchfield_sweep",
+          "required_level": 1,
+          "repeatable": true,
+          "objective": {
+            "type": "defeat",
+            "target_id": "enemy_field_stalker",
+            "count": 6
+          },
+          "reward_table_id": "reward_contract_watchfield",
+          "unlock_condition": []
+        },
+        {
+          "id": "contract_ridge_beacon",
+          "activity_id": "activity_ridge_defense",
+          "required_level": 6,
+          "repeatable": true,
+          "objective": {
+            "type": "complete_waves",
+            "target_id": "activity_ridge_defense",
+            "count": 3
+          },
+          "reward_table_id": "reward_contract_ridge",
+          "unlock_condition": [
+            "level:6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "board_cinderfall_contracts",
+      "region_id": "region_ashen_highlands",
+      "hub_id": "hub_cinder_rest",
+      "refresh_policy": "fixed_repeatable_pool",
+      "contracts": [
+        {
+          "id": "contract_ash_guard_patrol",
+          "activity_id": "activity_endless_echo",
+          "required_level": 12,
+          "repeatable": true,
+          "objective": {
+            "type": "defeat",
+            "target_id": "enemy_ash_guard",
+            "count": 5
+          },
+          "reward_table_id": "reward_contract_ash",
+          "unlock_condition": [
+            "region_unlocked:region_ashen_highlands"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": {
+    "one_active_board_contract_at_a_time": true,
+    "contract_progress_persists": true,
+    "repeat_claim_blocked": true,
+    "abandon_does_not_grant_rewards": true,
+    "board_available_without_network": true
+  }
+}
