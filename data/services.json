@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "services": [
+    {
+      "id": "service_wayfarer_vendor",
+      "type": "vendor",
+      "npc_id": "npc_tovin",
+      "stock": [
+        "gear_wayfarer_blade",
+        "item_field_ration"
+      ],
+      "currency": "silver_marks"
+    },
+    {
+      "id": "service_field_trainer",
+      "type": "trainer",
+      "npc_id": "npc_mira",
+      "offers": [
+        "attribute_respec",
+        "skill_respec",
+        "basic_training"
+      ],
+      "currency": "silver_marks"
+    },
+    {
+      "id": "service_shrine_crafter",
+      "type": "crafter",
+      "npc_id": "npc_edda",
+      "recipes": [
+        "recipe_guardian_token_repair"
+      ],
+      "currency": "silver_marks"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe_guardian_token_repair",
+      "output": "gear_guardian_token",
+      "ingredients": [
+        {
+          "item_id": "material_woven_fiber",
+          "count": 8
+        },
+        {
+          "item_id": "material_ash_fragment",
+          "count": 2
+        }
+      ],
+      "currency_cost": 120
+    }
+  ],
+  "service_rules": {
+    "check_requirements_before_spend": true,
+    "transaction_atomic": true,
+    "show_cost_before_confirm": true,
+    "insufficient_funds_no_state_change": true
+  }
+}
