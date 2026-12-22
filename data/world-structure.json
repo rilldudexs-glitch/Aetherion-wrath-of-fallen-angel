@@ -137,6 +137,67 @@
           ]
         }
       ]
+    },
+    {
+      "id": "region_lunaris_reach",
+      "island_id": "island_lunaris",
+      "display_name": "Lunaris Reach",
+      "hub_id": "hub_moonhaven",
+      "entry_anchor": "anchor_moonhaven",
+      "zones": [
+        {
+          "id": "zone_moonhaven",
+          "name": "Moonhaven Outpost",
+          "kind": "safe_hub",
+          "level": [
+            20,
+            22
+          ],
+          "safe": true,
+          "landmarks": [
+            "landmark_moonhaven"
+          ]
+        },
+        {
+          "id": "zone_glasswood",
+          "name": "Glasswood Expanse",
+          "kind": "combat_field",
+          "level": [
+            21,
+            24
+          ],
+          "safe": false,
+          "landmarks": [
+            "landmark_glasswood"
+          ]
+        },
+        {
+          "id": "zone_starfall_cliffs",
+          "name": "Starfall Cliffs",
+          "kind": "exploration",
+          "level": [
+            23,
+            26
+          ],
+          "safe": false,
+          "landmarks": [
+            "landmark_starfall_cliffs"
+          ]
+        },
+        {
+          "id": "zone_lunar_sanctum",
+          "name": "Lunar Sanctum",
+          "kind": "trial_approach",
+          "level": [
+            25,
+            30
+          ],
+          "safe": true,
+          "landmarks": [
+            "landmark_lunar_sanctum"
+          ]
+        }
+      ]
     }
   ],
   "islands": [
@@ -154,6 +215,14 @@
         "region_ashen_highlands"
       ],
       "visual_theme": "volcanic highlands, ash trees, dark stone bridges, forge glow",
+      "unlock_default": false
+    },
+    {
+      "id": "island_lunaris",
+      "region_ids": [
+        "region_lunaris_reach"
+      ],
+      "visual_theme": "moonlit anime fantasy island, pale-blue crystal groves, floating stone fragments, silver observatory architecture",
       "unlock_default": false
     }
   ],
@@ -213,6 +282,38 @@
       "anchor_id": "anchor_skyforge",
       "discover_radius": 14,
       "interaction": "discover"
+    },
+    {
+      "id": "landmark_moonhaven",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_moonhaven",
+      "anchor_id": "anchor_moonhaven",
+      "discover_radius": 14,
+      "interaction": "discover"
+    },
+    {
+      "id": "landmark_glasswood",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_glasswood",
+      "anchor_id": "anchor_glasswood",
+      "discover_radius": 12,
+      "interaction": "discover"
+    },
+    {
+      "id": "landmark_starfall_cliffs",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_starfall_cliffs",
+      "anchor_id": "anchor_starfall_cliffs",
+      "discover_radius": 12,
+      "interaction": "discover"
+    },
+    {
+      "id": "landmark_lunar_sanctum",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_lunar_sanctum",
+      "anchor_id": "anchor_lunar_sanctum",
+      "discover_radius": 14,
+      "interaction": "discover"
     }
   ],
   "traversal_links": [
@@ -262,6 +363,27 @@
       "id": "link_road_skyforge",
       "from": "zone_skyforge_road",
       "to": "zone_skyforge",
+      "type": "walk",
+      "bidirectional": true
+    },
+    {
+      "id": "link_moonhaven_glasswood",
+      "from": "zone_moonhaven",
+      "to": "zone_glasswood",
+      "type": "walk",
+      "bidirectional": true
+    },
+    {
+      "id": "link_glasswood_starfall",
+      "from": "zone_glasswood",
+      "to": "zone_starfall_cliffs",
+      "type": "climb_path",
+      "bidirectional": true
+    },
+    {
+      "id": "link_starfall_sanctum",
+      "from": "zone_starfall_cliffs",
+      "to": "zone_lunar_sanctum",
       "type": "walk",
       "bidirectional": true
     }
