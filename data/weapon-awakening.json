@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "awakening": {
+    "unlock_requires": [
+      "level:12",
+      "quest:quest_skyforge_path"
+    ],
+    "currency": "silver_marks",
+    "material_id": "material_resonance_shard",
+    "one_active_awakened_form_per_weapon": true,
+    "reset_policy": "return_materials_partially_no_currency"
+  },
+  "stages": [
+    {
+      "id": "awakening_stage_1",
+      "name": "Resonance I",
+      "cost": {
+        "currency": 250,
+        "materials": [
+          {
+            "item_id": "material_resonance_shard",
+            "count": 3
+          },
+          {
+            "item_id": "material_woven_fiber",
+            "count": 10
+          }
+        ]
+      },
+      "bonus": {
+        "base_stat_multiplier": 1.04,
+        "skill_cooldown_multiplier": 0.98
+      }
+    },
+    {
+      "id": "awakening_stage_2",
+      "name": "Resonance II",
+      "cost": {
+        "currency": 500,
+        "materials": [
+          {
+            "item_id": "material_resonance_shard",
+            "count": 6
+          },
+          {
+            "item_id": "material_ash_fragment",
+            "count": 8
+          }
+        ]
+      },
+      "bonus": {
+        "base_stat_multiplier": 1.08,
+        "skill_damage_multiplier": 1.05
+      }
+    },
+    {
+      "id": "awakening_stage_3",
+      "name": "Resonance III",
+      "cost": {
+        "currency": 900,
+        "materials": [
+          {
+            "item_id": "material_resonance_shard",
+            "count": 12
+          },
+          {
+            "item_id": "material_skyglass",
+            "count": 3
+          }
+        ]
+      },
+      "bonus": {
+        "base_stat_multiplier": 1.12,
+        "skill_damage_multiplier": 1.1
+      }
+    }
+  ],
+  "weapon_paths": [
+    {
+      "weapon_id": "weapon_wayfarer_blade",
+      "path_id": "path_dawn_edge",
+      "name": "Dawn Edge",
+      "passive_id": "passive_dawn_edge",
+      "effect": "guard_counter_damage",
+      "value": 0.08
+    },
+    {
+      "weapon_id": "weapon_ember_greatblade",
+      "path_id": "path_cinder_heart",
+      "name": "Cinder Heart",
+      "passive_id": "passive_cinder_heart",
+      "effect": "break_damage",
+      "value": 0.1
+    },
+    {
+      "weapon_id": "weapon_ridge_polearm",
+      "path_id": "path_storm_reach",
+      "name": "Storm Reach",
+      "passive_id": "passive_storm_reach",
+      "effect": "skill_range",
+      "value": 0.06
+    }
+  ],
+  "safety": {
+    "preview_all_stat_changes": true,
+    "confirm_material_spend": true,
+    "never_randomly_destroy_weapon": true,
+    "unique_weapon_instance_id_required": true
+  }
+}
