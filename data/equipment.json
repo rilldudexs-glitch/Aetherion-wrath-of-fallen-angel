@@ -79,6 +79,51 @@
       "source": [
         "reward_shrine_guardian_first_clear"
       ]
+    },
+    {
+      "id": "gear_rootbound_wrap",
+      "name": "Rootbound Wrap",
+      "slot": "body",
+      "rarity": "rare",
+      "level_requirement": 7,
+      "stats": {
+        "vitality": 5,
+        "defense": 4
+      },
+      "upgrade_max": 5,
+      "source": [
+        "reward_rootbound_first_clear"
+      ]
+    },
+    {
+      "id": "gear_emberwatch_edge",
+      "name": "Emberwatch Edge",
+      "slot": "weapon",
+      "rarity": "epic",
+      "level_requirement": 11,
+      "stats": {
+        "power": 14,
+        "technique": 4
+      },
+      "upgrade_max": 7,
+      "source": [
+        "reward_emberwatch_first_clear"
+      ]
+    },
+    {
+      "id": "gear_stormglass_charm",
+      "name": "Stormglass Charm",
+      "slot": "relic_b",
+      "rarity": "epic",
+      "level_requirement": 16,
+      "stats": {
+        "technique": 7,
+        "energy": 5
+      },
+      "upgrade_max": 7,
+      "source": [
+        "reward_stormglass_first_clear"
+      ]
     }
   ],
   "upgrade": {
