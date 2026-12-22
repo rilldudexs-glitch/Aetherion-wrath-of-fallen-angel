@@ -55,7 +55,10 @@
       "discovered_fast_travel_anchors",
       "dialogue_flags",
       "unlocked_dungeons",
-      "dungeon_first_clear_flags"
+      "dungeon_first_clear_flags",
+      "unlocked_islands",
+      "discovered_island_ids",
+      "lunaris_secret_flags"
     ]
   },
   "progression": {
@@ -111,7 +114,9 @@
       "boss_clear_indices",
       "boss_first_clear_flags",
       "dungeon_best_times",
-      "dungeon_completion_counts"
+      "dungeon_completion_counts",
+      "hidden_boss_records",
+      "lunaris_boss_clear_flags"
     ]
   },
   "reliability": {
