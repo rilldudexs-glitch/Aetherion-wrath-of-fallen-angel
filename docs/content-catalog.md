@@ -30,8 +30,13 @@ All content is original working material. Names, values, level bands, formulas, 
 | `data/loot-inventory.json` | Drop rolls, pickup, inventory, pending claims, duplicate-safe rewards |
 | `data/characters.json` | Player preset, NPC visual profiles, modular outfits, attachment points |
 | `data/animation-rigs.json` | Humanoid rigs, animation sets, clip contracts, animation events |
+| `data/world-structure.json` | Island hierarchy, zones, landmarks, traversal graph, streaming policy |
+| `data/exploration.json` | Discovery, fog of war, collectibles, fast travel anchors |
+| `data/dialogue.json` | NPC dialogue graphs, conditions, quest offers, service routes |
+| `data/dungeons.json` | Dungeon instances, room graphs, boss gates, safe exit rules |
+| `data/spawn-director.json` | Field spawn groups, concurrency budgets, boss trigger rules |
 
-Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`.
+Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`. World, island, exploration, dialogue, dungeon, and spawn contract: see `docs/world-exploration-spec.md`.
 
 ## 2. Dependency flow
 
@@ -91,7 +96,13 @@ Write to a temporary file, verify it, then replace the active save. Keep a previ
 - [ ] Save schema contains all persistent gameplay systems.
 - [ ] All JSON parses successfully.
 
-## 8. Remaining gaps
+## 8. World and exploration foundation
+
+Greenwake Isle is the first playable-region target; Cinderfall Isle is a later unlock. The world graph, landmark discovery, fog-of-war map, fast-travel anchors, NPC dialogue, dungeon room graphs, and spawn director are now catalogued as data contracts. All scene and spawn anchor names remain planned IDs until matching Godot scenes and nodes are implemented.
+
+Persistent exploration state includes discovered landmarks, revealed map tiles, discovered fast-travel anchors, dialogue flags, dungeon unlocks, and first-clear flags. Transient enemy positions and projectiles are not saved.
+
+## 9. Remaining gaps
 
 - Second-region quest chain, full hub services, and encounter population.
 - Full vendor inventories, complete equipment catalog, status effects, and complete skill trees.
