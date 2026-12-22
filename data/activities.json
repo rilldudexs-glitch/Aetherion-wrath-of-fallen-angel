@@ -133,6 +133,87 @@
       "rewards": [
         "reward_ash_guard"
       ]
+    },
+    {
+      "id": "activity_rootbound_depths",
+      "name": "Depths of the Rootbound",
+      "type": "boss_trial",
+      "region_id": "region_verdant_frontier",
+      "entry": {
+        "min_level": 7,
+        "quest_id": "quest_guardian_trial",
+        "party_size": 1
+      },
+      "encounter": {
+        "boss_id": "boss_rootbound_warden",
+        "waves": 1,
+        "solo_scaling": "baseline"
+      },
+      "rules": {
+        "replayable": true,
+        "record_best_time": true,
+        "exit_policy": "return_to_entry_anchor",
+        "failure_policy": "return_to_entry_anchor_keep_persistent_progress:true"
+      },
+      "rewards": [
+        "reward_rootbound_first_clear",
+        "reward_rootbound_repeat"
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "activity_emberwatch_trial",
+      "name": "Emberwatch Gauntlet",
+      "type": "boss_trial",
+      "region_id": "region_ashen_highlands",
+      "entry": {
+        "min_level": 11,
+        "quest_id": "quest_skyforge_path",
+        "party_size": 1
+      },
+      "encounter": {
+        "boss_id": "boss_emberwatch_duelist",
+        "waves": 1,
+        "solo_scaling": "baseline"
+      },
+      "rules": {
+        "replayable": true,
+        "record_best_time": true,
+        "exit_policy": "return_to_entry_anchor",
+        "failure_policy": "return_to_entry_anchor_keep_persistent_progress:true"
+      },
+      "rewards": [
+        "reward_emberwatch_first_clear",
+        "reward_emberwatch_repeat"
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "activity_stormglass_trial",
+      "name": "Stormglass Observatory",
+      "type": "boss_trial",
+      "region_id": "region_ashen_highlands",
+      "entry": {
+        "min_level": 16,
+        "quest_id": "quest_skyforge_path",
+        "party_size": 1
+      },
+      "encounter": {
+        "boss_id": "boss_stormglass_oracle",
+        "waves": 2,
+        "solo_scaling": "baseline"
+      },
+      "rules": {
+        "replayable": true,
+        "record_best_time": true,
+        "exit_policy": "return_to_entry_anchor",
+        "failure_policy": "return_to_entry_anchor_keep_persistent_progress:true"
+      },
+      "rewards": [
+        "reward_stormglass_first_clear",
+        "reward_stormglass_repeat"
+      ],
+      "cooldown_seconds": 0
     }
   ],
   "templates": {
