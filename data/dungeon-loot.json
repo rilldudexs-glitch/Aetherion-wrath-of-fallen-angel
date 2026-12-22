@@ -31,6 +31,12 @@
       "first_clear_reward": "reward_stormglass_first_clear",
       "repeat_reward": "reward_stormglass_repeat",
       "bonus_drop_table_id": "drop_stormglass_oracle"
+    },
+    {
+      "dungeon_id": "dungeon_lunar_sanctum",
+      "first_clear_reward": "reward_lunar_archon_first",
+      "repeat_reward": "reward_lunar_archon_repeat",
+      "bonus_drop_table_id": "drop_lunar_archon"
     }
   ],
   "drop_tables": [
@@ -191,6 +197,37 @@
       "pity": {
         "enabled": true,
         "eligible_clear_count": 16,
+        "guaranteed_entry_item_id": "art_lumenveil_token",
+        "counts_only_completed_repeat_clears": true
+      }
+    },
+    {
+      "id": "drop_lunar_archon",
+      "source_boss_id": "boss_lunar_archon",
+      "rolls": 1,
+      "entries": [
+        {
+          "equipment_id": "gear_lunar_archon_circlet",
+          "weight": 5,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "material_moonshard",
+          "weight": 30,
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item_id": "art_lumenveil_token",
+          "weight": 4,
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "pity": {
+        "enabled": true,
+        "eligible_clear_count": 18,
         "guaranteed_entry_item_id": "art_lumenveil_token",
         "counts_only_completed_repeat_clears": true
       }
