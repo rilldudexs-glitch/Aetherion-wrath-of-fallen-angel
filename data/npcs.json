@@ -23,7 +23,7 @@
       "hub_id": "hub_hearthstead",
       "display_name": "Tovin, Field Supplier",
       "role": "vendor",
-      "interaction_id": "service_field_vendor",
+      "interaction_id": "dialog_field_supplier",
       "quest_ids": [],
       "service_ids": [
         "service_basic_supply"
@@ -36,7 +36,7 @@
       "hub_id": "hub_hearthstead",
       "display_name": "Edda, Training Mentor",
       "role": "trainer",
-      "interaction_id": "service_training",
+      "interaction_id": "dialog_training_mentor",
       "quest_ids": [],
       "service_ids": [
         "service_attribute_help",
@@ -51,7 +51,11 @@
       "display_name": "Rook, Highland Keeper",
       "role": "guide",
       "interaction_id": "dialog_highland_keeper",
-      "quest_ids": [],
+      "quest_ids": [
+        "quest_cinder_bridge",
+        "quest_skyforge_path",
+        "quest_skyforge_echo"
+      ],
       "service_ids": [],
       "character_profile_id": "character_npc_rook"
     }
