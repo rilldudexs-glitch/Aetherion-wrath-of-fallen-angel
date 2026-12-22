@@ -41,8 +41,10 @@ All content is original working material. Names, values, level bands, formulas, 
 | `data/weapon-awakening.json` | Deterministic weapon awakening stages and original specialization paths |
 | `data/equipment-progression.json` | Upgrade ranks, enchantments, sockets, gems, and set bonuses |
 | `data/endgame.json` | Offline endgame gauntlet, material trial, and mastery challenges |
+| `data/innate-arts.json` | Original equipable power arts, active skills, passives, mastery, and VFX limits |
+| `data/dungeon-loot.json` | Dungeon clear rewards, boss bonus drops, pity, and duplicate conversion |
 
-Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`. World, island, exploration, dialogue, dungeon, and spawn contract: see `docs/world-exploration-spec.md`. Offline contracts and world events are defined in `data/contracts.json` and `data/world-events.json`. Mastery, awakening, equipment progression, and endgame contracts are defined in the corresponding new data files; see `docs/progression-mastery-endgame-spec.md`.
+Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`. World, island, exploration, dialogue, dungeon, and spawn contract: see `docs/world-exploration-spec.md`. Offline contracts and world events are defined in `data/contracts.json` and `data/world-events.json`. Mastery, awakening, equipment progression, and endgame contracts are defined in the corresponding new data files; see `docs/progression-mastery-endgame-spec.md`. Innate Arts and dungeon drop rules are defined in `data/innate-arts.json` and `data/dungeon-loot.json`; see `docs/innate-arts-dungeon-loot-spec.md`.
 
 ## 2. Dependency flow
 
@@ -117,7 +119,7 @@ Vendor purchases must show prices and confirm before spending. Training and craf
 ## 10. Remaining gaps
 
 - Second-region quest chain, full hub services, and encounter population.
-- Full vendor inventories, complete equipment catalog, status effects, and complete skill trees.
+- Full vendor inventories, complete equipment catalog, status effects, complete skill trees, and expanded Innate Art roster.
 - A dedicated automated cross-reference validator and in-engine loader.
 - Final EXP curves, mastery rates, awakening costs, combat coefficients, drop weights, and device performance budgets require implementation and playtesting.
 - No asset paths are guaranteed to exist yet; scene paths are planned paths only.
@@ -127,3 +129,8 @@ Vendor purchases must show prices and confirm before spending. Training and craf
 ## 11. Mastery, awakening, equipment, and endgame
 
 Weapon-family and discipline mastery now have separate progression tracks. Weapons can follow deterministic awakening paths; equipment supports bounded upgrades, enchantments, sockets, gems, and set bonuses. Endgame design includes a checkpointed boss gauntlet, a timed material trial, and family-locked mastery challenges. These are offline/local-save systems and remain data contracts until implemented and playtested.
+
+
+## 12. Innate Arts and dungeon loot
+
+Four original Innate Arts are defined: Galeweave, Cinderforge, Stoneward, and Lumenveil. Each has a distinct combat role, three active skills, a passive trait, and mastery milestones. Dungeon completion now has separate first-clear and repeat rewards plus optional boss drop tables with local pity counters and duplicate-token conversion. These systems are designed for offline play and remain unimplemented data contracts.
