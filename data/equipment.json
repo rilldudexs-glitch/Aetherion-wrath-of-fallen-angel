@@ -124,6 +124,22 @@
       "source": [
         "reward_stormglass_first_clear"
       ]
+    },
+    {
+      "id": "gear_lunar_archon_circlet",
+      "name": "Archon's Moon Circlet",
+      "slot": "head",
+      "rarity": "mythic",
+      "level_requirement": 25,
+      "stats": {
+        "technique": 9,
+        "energy": 8,
+        "defense": 4
+      },
+      "upgrade_max": 9,
+      "source": [
+        "reward_lunar_archon_first"
+      ]
     }
   ],
   "upgrade": {
