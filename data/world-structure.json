@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "world_id": "world_wayfarer_reach",
+  "regions": [
+    {
+      "id": "region_verdant_frontier",
+      "island_id": "island_greenwake",
+      "display_name": "Greenwake Isle",
+      "hub_id": "hub_hearthstead",
+      "entry_anchor": "anchor_hearthstead",
+      "zones": [
+        {
+          "id": "zone_hearthstead",
+          "name": "Hearthstead Village",
+          "kind": "safe_hub",
+          "level": [
+            1,
+            3
+          ],
+          "safe": true,
+          "landmarks": [
+            "landmark_hearthstead_square"
+          ]
+        },
+        {
+          "id": "zone_meadow_path",
+          "name": "Meadow Path",
+          "kind": "traversal",
+          "level": [
+            1,
+            4
+          ],
+          "safe": false,
+          "landmarks": [
+            "landmark_old_watchfield"
+          ]
+        },
+        {
+          "id": "zone_old_watchfield",
+          "name": "Old Watchfield",
+          "kind": "combat_field",
+          "level": [
+            1,
+            5
+          ],
+          "safe": false,
+          "landmarks": [
+            "landmark_old_watchfield"
+          ]
+        },
+        {
+          "id": "zone_lookout_ridge",
+          "name": "Lookout Ridge",
+          "kind": "exploration",
+          "level": [
+            3,
+            6
+          ],
+          "safe": false,
+          "landmarks": [
+            "landmark_lookout_ridge"
+          ]
+        },
+        {
+          "id": "zone_stonewake_shrine",
+          "name": "Stonewake Shrine",
+          "kind": "trial_approach",
+          "level": [
+            4,
+            8
+          ],
+          "safe": true,
+          "landmarks": [
+            "landmark_stonewake_shrine"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "region_ashen_highlands",
+      "island_id": "island_cinderfall",
+      "display_name": "Cinderfall Isle",
+      "hub_id": "hub_cinder_rest",
+      "entry_anchor": "anchor_ashen_gate",
+      "zones": [
+        {
+          "id": "zone_cinder_rest",
+          "name": "Cinder Rest",
+          "kind": "safe_hub",
+          "level": [
+            8,
+            10
+          ],
+          "safe": true,
+          "landmarks": [
+            "landmark_cinder_rest"
+          ]
+        },
+        {
+          "id": "zone_cinder_bridge",
+          "name": "Cinder Bridge",
+          "kind": "traversal",
+          "level": [
+            9,
+            12
+          ],
+          "safe": false,
+          "landmarks": [
+            "landmark_cinder_bridge"
+          ]
+        },
+        {
+          "id": "zone_skyforge_road",
+          "name": "Skyforge Road",
+          "kind": "combat_field",
+          "level": [
+            10,
+            14
+          ],
+          "safe": false,
+          "landmarks": [
+            "landmark_skyforge"
+          ]
+        },
+        {
+          "id": "zone_skyforge",
+          "name": "Skyforge",
+          "kind": "trial_approach",
+          "level": [
+            14,
+            16
+          ],
+          "safe": true,
+          "landmarks": [
+            "landmark_skyforge"
+          ]
+        }
+      ]
+    }
+  ],
+  "islands": [
+    {
+      "id": "island_greenwake",
+      "region_ids": [
+        "region_verdant_frontier"
+      ],
+      "visual_theme": "bright coastal grassland, warm village, ancient stonework",
+      "unlock_default": true
+    },
+    {
+      "id": "island_cinderfall",
+      "region_ids": [
+        "region_ashen_highlands"
+      ],
+      "visual_theme": "volcanic highlands, ash trees, dark stone bridges, forge glow",
+      "unlock_default": false
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "landmark_hearthstead_square",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_hearthstead",
+      "anchor_id": "anchor_hearthstead",
+      "discover_radius": 14,
+      "interaction": "discover"
+    },
+    {
+      "id": "landmark_old_watchfield",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_old_watchfield",
+      "anchor_id": "anchor_watchfield",
+      "discover_radius": 12,
+      "interaction": "discover"
+    },
+    {
+      "id": "landmark_lookout_ridge",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_lookout_ridge",
+      "anchor_id": "anchor_lookout_ridge",
+      "discover_radius": 10,
+      "interaction": "discover"
+    },
+    {
+      "id": "landmark_stonewake_shrine",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_stonewake_shrine",
+      "anchor_id": "anchor_shrine",
+      "discover_radius": 12,
+      "interaction": "discover"
+    },
+    {
+      "id": "landmark_cinder_rest",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_cinder_rest",
+      "anchor_id": "anchor_ashen_gate",
+      "discover_radius": 12,
+      "interaction": "discover"
+    },
+    {
+      "id": "landmark_cinder_bridge",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_cinder_bridge",
+      "anchor_id": "anchor_cinder_bridge",
+      "discover_radius": 10,
+      "interaction": "discover"
+    },
+    {
+      "id": "landmark_skyforge",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_skyforge",
+      "anchor_id": "anchor_skyforge",
+      "discover_radius": 14,
+      "interaction": "discover"
+    }
+  ],
+  "traversal_links": [
+    {
+      "id": "link_hearthstead_meadow",
+      "from": "zone_hearthstead",
+      "to": "zone_meadow_path",
+      "type": "walk",
+      "bidirectional": true
+    },
+    {
+      "id": "link_meadow_watchfield",
+      "from": "zone_meadow_path",
+      "to": "zone_old_watchfield",
+      "type": "walk",
+      "bidirectional": true
+    },
+    {
+      "id": "link_meadow_ridge",
+      "from": "zone_meadow_path",
+      "to": "zone_lookout_ridge",
+      "type": "climb_path",
+      "bidirectional": true
+    },
+    {
+      "id": "link_watchfield_shrine",
+      "from": "zone_old_watchfield",
+      "to": "zone_stonewake_shrine",
+      "type": "walk",
+      "bidirectional": true
+    },
+    {
+      "id": "link_cinderrest_bridge",
+      "from": "zone_cinder_rest",
+      "to": "zone_cinder_bridge",
+      "type": "walk",
+      "bidirectional": true
+    },
+    {
+      "id": "link_bridge_skyforge_road",
+      "from": "zone_cinder_bridge",
+      "to": "zone_skyforge_road",
+      "type": "walk",
+      "bidirectional": true
+    },
+    {
+      "id": "link_road_skyforge",
+      "from": "zone_skyforge_road",
+      "to": "zone_skyforge",
+      "type": "walk",
+      "bidirectional": true
+    }
+  ],
+  "streaming": {
+    "load_radius_m": 90,
+    "unload_radius_m": 125,
+    "keep_current_and_adjacent_zones": true,
+    "never_unload_player_zone": true,
+    "spawn_safe_anchor_before_scene_transition": true
+  }
+}
