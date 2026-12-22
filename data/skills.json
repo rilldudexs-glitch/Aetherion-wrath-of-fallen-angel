@@ -1,10 +1,44 @@
 {
   "schema_version": 1,
   "disciplines": [
-    {"id":"discipline_wayfarer","display_name":"Wayfarer","description":"A balanced starter discipline focused on dependable movement and simple skill timing."}
+    {
+      "id": "discipline_wayfarer",
+      "display_name": "Wayfarer",
+      "description": "A balanced starter discipline focused on dependable movement and simple skill timing."
+    }
   ],
   "skills": [
-    {"id":"skill_rising_arc","discipline_id":"discipline_wayfarer","display_name":"Rising Arc","unlock_level":2,"mastery_required":0,"prerequisite_skill_ids":[],"cooldown_seconds":7.0,"resource_cost":12,"role":"focused","description":"A short, committed upward strike with a clear recovery."},
-    {"id":"skill_guarded_step","discipline_id":"discipline_wayfarer","display_name":"Guarded Step","unlock_level":5,"mastery_required":10,"prerequisite_skill_ids":["skill_rising_arc"],"cooldown_seconds":12.0,"resource_cost":16,"role":"defense","description":"A brief defensive reposition that rewards deliberate timing."}
-  ]
+    {
+      "id": "skill_rising_arc",
+      "discipline_id": "discipline_wayfarer",
+      "display_name": "Rising Arc",
+      "unlock_level": 2,
+      "mastery_required": 0,
+      "prerequisite_skill_ids": [],
+      "cooldown_seconds": 7,
+      "resource_cost": 12,
+      "role": "focused",
+      "description": "A short, committed upward strike with a clear recovery."
+    },
+    {
+      "id": "skill_guarded_step",
+      "discipline_id": "discipline_wayfarer",
+      "display_name": "Guarded Step",
+      "unlock_level": 5,
+      "mastery_required": 10,
+      "prerequisite_skill_ids": [
+        "skill_rising_arc"
+      ],
+      "cooldown_seconds": 12,
+      "resource_cost": 16,
+      "role": "defense",
+      "description": "A brief defensive reposition that rewards deliberate timing."
+    }
+  ],
+  "skill_categories": {
+    "discipline_skills": "data/skills.json",
+    "weapon_skills": "data/weapons.json",
+    "innate_art_skills": "data/innate-arts.json",
+    "loadout_change_policy": "safe_zone_only"
+  }
 }
