@@ -1,7 +1,80 @@
 {
   "schema_version": 1,
   "bosses": [
-    {"id":"boss_shrine_guardian","display_name":"Shrine Guardian","region_id":"region_verdant_frontier","level":4,"activity_id":"activity_shrine_trial","health_profile":"boss_intro","phase_ids":["phase_guardian_intro","phase_guardian_shift"],"reward_table_id":"reward_shrine_guardian_first_clear","repeat_reward_table_id":"reward_shrine_guardian_repeat","first_clear_flag":"boss_shrine_guardian_first_clear"},
-    {"id":"boss_skyforge_sentinel","display_name":"Skyforge Sentinel","region_id":"region_ashen_highlands","level":14,"activity_id":"activity_skyforge_trial","health_profile":"boss_standard","phase_ids":["phase_sentinel_guard","phase_sentinel_surge"],"reward_table_id":"reward_skyforge_sentinel_first_clear","repeat_reward_table_id":"reward_skyforge_sentinel_repeat","first_clear_flag":"boss_skyforge_sentinel_first_clear"}
+    {
+      "id": "boss_shrine_guardian",
+      "display_name": "Shrine Guardian",
+      "region_id": "region_verdant_frontier",
+      "level": 4,
+      "activity_id": "activity_shrine_trial",
+      "health_profile": "boss_intro",
+      "phase_ids": [
+        "phase_guardian_intro",
+        "phase_guardian_shift"
+      ],
+      "reward_table_id": "reward_shrine_guardian_first_clear",
+      "repeat_reward_table_id": "reward_shrine_guardian_repeat",
+      "first_clear_flag": "boss_shrine_guardian_first_clear"
+    },
+    {
+      "id": "boss_skyforge_sentinel",
+      "display_name": "Skyforge Sentinel",
+      "region_id": "region_ashen_highlands",
+      "level": 14,
+      "activity_id": "activity_skyforge_trial",
+      "health_profile": "boss_standard",
+      "phase_ids": [
+        "phase_sentinel_guard",
+        "phase_sentinel_surge"
+      ],
+      "reward_table_id": "reward_skyforge_sentinel_first_clear",
+      "repeat_reward_table_id": "reward_skyforge_sentinel_repeat",
+      "first_clear_flag": "boss_skyforge_sentinel_first_clear"
+    },
+    {
+      "id": "boss_rootbound_warden",
+      "display_name": "Rootbound Warden",
+      "region_id": "region_verdant_frontier",
+      "level": 7,
+      "activity_id": "activity_rootbound_depths",
+      "health_profile": "boss_standard",
+      "phase_ids": [
+        "phase_rootbound_guard",
+        "phase_rootbound_overgrowth"
+      ],
+      "reward_table_id": "reward_rootbound_first_clear",
+      "repeat_reward_table_id": "reward_rootbound_repeat",
+      "first_clear_flag": "boss_rootbound_warden_first_clear"
+    },
+    {
+      "id": "boss_emberwatch_duelist",
+      "display_name": "Emberwatch Duelist",
+      "region_id": "region_ashen_highlands",
+      "level": 11,
+      "activity_id": "activity_emberwatch_trial",
+      "health_profile": "boss_standard",
+      "phase_ids": [
+        "phase_emberwatch_form",
+        "phase_emberwatch_blaze"
+      ],
+      "reward_table_id": "reward_emberwatch_first_clear",
+      "repeat_reward_table_id": "reward_emberwatch_repeat",
+      "first_clear_flag": "boss_emberwatch_duelist_first_clear"
+    },
+    {
+      "id": "boss_stormglass_oracle",
+      "display_name": "Stormglass Oracle",
+      "region_id": "region_ashen_highlands",
+      "level": 16,
+      "activity_id": "activity_stormglass_trial",
+      "health_profile": "boss_standard",
+      "phase_ids": [
+        "phase_oracle_focus",
+        "phase_oracle_tempest"
+      ],
+      "reward_table_id": "reward_stormglass_first_clear",
+      "repeat_reward_table_id": "reward_stormglass_repeat",
+      "first_clear_flag": "boss_stormglass_oracle_first_clear"
+    }
   ]
 }
