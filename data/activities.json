@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "balance_note": "All values are original starting targets for playtesting, not verified Sailor Piece values.",
+  "activities": [
+    {
+      "id": "activity_shrine_trial",
+      "name": "Trial of the Quiet Shrine",
+      "type": "boss_trial",
+      "region_id": "region_verdant_frontier",
+      "entry": {
+        "min_level": 5,
+        "quest_id": "quest_shrine_signal",
+        "party_size": 1
+      },
+      "encounter": {
+        "boss_id": "boss_shrine_guardian",
+        "waves": 0,
+        "solo_scaling": "baseline"
+      },
+      "rules": {
+        "replayable": true,
+        "record_best_time": true,
+        "exit_policy": "return_to_entry_anchor",
+        "failure_policy": "return_to_entry_anchor_keep_persistent_progress:true"
+      },
+      "rewards": [
+        "reward_guardian_clear"
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "activity_skyforge_trial",
+      "name": "Skyforge Echo",
+      "type": "boss_trial",
+      "region_id": "region_ashen_highlands",
+      "entry": {
+        "min_level": 14,
+        "quest_id": "quest_skyforge_path",
+        "party_size": 1
+      },
+      "encounter": {
+        "boss_id": "boss_skyforge_sentinel",
+        "waves": 2,
+        "solo_scaling": "baseline"
+      },
+      "rules": {
+        "replayable": true,
+        "record_best_time": true,
+        "exit_policy": "return_to_entry_anchor",
+        "failure_policy": "return_to_entry_anchor_keep_persistent_progress:true"
+      },
+      "rewards": [
+        "reward_skyforge_clear"
+      ],
+      "cooldown_seconds": 0
+    },
+    {
+      "id": "activity_watchfield_sweep",
+      "name": "Watchfield Sweep",
+      "type": "field_contract",
+      "region_id": "region_verdant_frontier",
+      "entry": {
+        "min_level": 1,
+        "party_size": 1
+      },
+      "encounter": {
+        "enemy_groups": [
+          "enemy_field_stalker"
+        ],
+        "target_count": 6
+      },
+      "rules": {
+        "replayable": true,
+        "exit_policy": "walk_out_or_return_to_board"
+      },
+      "rewards": [
+        "reward_watchfield_contract"
+      ]
+    },
+    {
+      "id": "activity_ridge_defense",
+      "name": "Ridge Beacon Defense",
+      "type": "defense",
+      "region_id": "region_verdant_frontier",
+      "entry": {
+        "min_level": 6,
+        "party_size": 1
+      },
+      "encounter": {
+        "waves": 5,
+        "spawn_budget_per_wave": 8,
+        "enemy_groups": [
+          "enemy_field_stalker",
+          "enemy_ridge_scout"
+        ]
+      },
+      "rules": {
+        "replayable": true,
+        "record_highest_wave": true,
+        "exit_policy": "return_to_beacon",
+        "failure_policy": "grant_rewards_for_completed_waves"
+      },
+      "rewards": [
+        "reward_ridge_defense"
+      ]
+    },
+    {
+      "id": "activity_endless_echo",
+      "name": "Endless Echo",
+      "type": "endless_trial",
+      "region_id": "region_ashen_highlands",
+      "entry": {
+        "min_level": 12,
+        "party_size": 1
+      },
+      "encounter": {
+        "waves": "endless",
+        "difficulty_growth_per_wave": 0.08,
+        "enemy_groups": [
+          "enemy_ash_guard"
+        ]
+      },
+      "rules": {
+        "replayable": true,
+        "record_highest_wave": true,
+        "exit_policy": "manual_exit_or_defeat",
+        "failure_policy": "grant_rewards_for_completed_waves"
+      },
+      "rewards": [
+        "reward_endless_echo"
+      ]
+    }
+  ],
+  "templates": {
+    "dungeon": {
+      "room_count_range": [
+        3,
+        6
+      ],
+      "checkpoint_policy": "before_boss",
+      "exit_policy": "always_return_to_entry_anchor",
+      "no_softlock": true
+    },
+    "solo_scaling": {
+      "enabled": true,
+      "scale_health_only": true,
+      "never_scale_boss_damage_above_baseline": true
+    }
+  }
+}
