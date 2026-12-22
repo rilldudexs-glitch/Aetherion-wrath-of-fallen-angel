@@ -31,6 +31,33 @@
         "recipe_guardian_token_repair"
       ],
       "currency": "silver_marks"
+    },
+    {
+      "id": "service_basic_supply",
+      "type": "vendor",
+      "npc_id": "npc_field_supplier",
+      "stock": [
+        "item_field_ration"
+      ],
+      "currency": "silver_marks"
+    },
+    {
+      "id": "service_attribute_help",
+      "type": "trainer",
+      "npc_id": "npc_training_mentor",
+      "offers": [
+        "attribute_respec"
+      ],
+      "currency": "silver_marks"
+    },
+    {
+      "id": "service_starter_skill",
+      "type": "trainer",
+      "npc_id": "npc_training_mentor",
+      "offers": [
+        "basic_training"
+      ],
+      "currency": "silver_marks"
     }
   ],
   "recipes": [
