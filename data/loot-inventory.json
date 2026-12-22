@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "currencies": [
+    {
+      "id": "silver_marks",
+      "integer_only": true,
+      "can_be_negative": false
+    }
+  ],
+  "pickup": {
+    "interaction_radius": 2.2,
+    "auto_pickup_currency": true,
+    "auto_pickup_materials": true,
+    "equipment_requires_confirm": true,
+    "despawn_seconds": 180,
+    "offline_persistence": "persist_unclaimed_activity_rewards_not_world_drops"
+  },
+  "inventory": {
+    "base_capacity": 80,
+    "equipment_uses_one_slot": true,
+    "stackable_item_ids": [
+      "item_field_ration",
+      "material_woven_fiber",
+      "material_ash_fragment"
+    ],
+    "max_stack": 99,
+    "overflow_policy": "send_to_pending_claims_not_delete",
+    "sort_modes": [
+      "category",
+      "rarity",
+      "name",
+      "recently_acquired"
+    ],
+    "filters": [
+      "all",
+      "equipment",
+      "consumables",
+      "materials",
+      "quest_items"
+    ],
+    "duplicate_equipment_policy": "keep_as_separate_item_instances"
+  },
+  "equipment": {
+    "slots": [
+      "weapon",
+      "head",
+      "body",
+      "hands",
+      "legs",
+      "feet",
+      "relic_a",
+      "relic_b"
+    ],
+    "equip_requires_level": true,
+    "show_stat_delta_before_confirm": true,
+    "unequip_policy": "return_to_inventory",
+    "upgrade_failure": "never_destroy_item"
+  },
+  "drop_rules": {
+    "roll_order": [
+      "guaranteed_exp",
+      "guaranteed_currency",
+      "guaranteed_materials",
+      "weighted_optional_rewards"
+    ],
+    "weighted_rolls_per_table": 1,
+    "weights_are_relative": true,
+    "no_hidden_player_specific_rate_changes": true
+  },
+  "reward_claims": {
+    "claim_is_idempotent": true,
+    "unique_claim_key_required": true,
+    "write_claim_record_before_grant": true,
+    "atomic_grant": true,
+    "recovery": "reconcile_incomplete_pending_transaction_without_duplicate_grant",
+    "first_clear_priority": true,
+    "repeat_reward_only_when_first_clear_flag_already_set": true
+  },
+  "pending_claims": {
+    "enabled": true,
+    "capacity": 200,
+    "expires": false,
+    "manual_claim_required": true,
+    "block_new_activity_if_pending_claims_full": true
+  },
+  "pity": {
+    "enabled": false,
+    "design_note": "Add pity only when a specific rare reward and expected attempts are documented."
+  }
+}
