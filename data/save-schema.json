@@ -26,7 +26,8 @@
     "equipment_progression",
     "endgame_records",
     "innate_art_state",
-    "boss_drop_state"
+    "boss_drop_state",
+    "boss_collection_flags"
   ],
   "player": {
     "fields": [
@@ -107,7 +108,10 @@
       "endgame_records",
       "mastery_challenge_medals",
       "boss_drop_pity_counters",
-      "boss_clear_indices"
+      "boss_clear_indices",
+      "boss_first_clear_flags",
+      "dungeon_best_times",
+      "dungeon_completion_counts"
     ]
   },
   "reliability": {
