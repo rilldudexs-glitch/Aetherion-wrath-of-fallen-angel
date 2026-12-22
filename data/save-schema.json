@@ -31,7 +31,10 @@
       "energy",
       "position",
       "rotation",
-      "equipped_items"
+      "equipped_items",
+      "character_preset_id",
+      "cosmetic_appearance",
+      "animation_settings"
     ]
   },
   "world": {
