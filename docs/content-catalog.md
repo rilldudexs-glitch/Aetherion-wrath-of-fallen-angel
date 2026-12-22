@@ -139,3 +139,8 @@ Four original Innate Arts are defined: Galeweave, Cinderforge, Stoneward, and Lu
 ## 13. Expanded boss and dungeon roster
 
 Three additional original boss encounters are catalogued: Rootbound Warden (Verdant Frontier), Emberwatch Duelist (Ashen Highlands), and Stormglass Oracle (Ashen Highlands). Each has a dedicated two-phase pattern, readable telegraphs, a checkpointed dungeon route, first-clear and repeat rewards, and a separate bonus drop table with offline pity tracking. New equipment rewards are linked to their boss sources. All three encounters remain prototype design data; their room anchors, art, animation, and runtime behavior still require implementation and playtesting.
+
+
+## 14. Lunaris Reach and late-game island
+
+Lunaris Reach is a third original island unlocked after level 20 and the Skyforge Echo quest. It contains Moonhaven Outpost, Glasswood Expanse, Starfall Cliffs, and Lunar Sanctum, with four safe travel anchors and one permanent exploration cache. The Lunar Archon is its level-26 capstone boss, supported by a checkpointed solo dungeon, a two-phase encounter, a mythic head equipment reward, Moonshard material drops, and local pity tracking. A hidden-boss endgame challenge is added without daily or online dependencies. All scene paths, anchors, enemies, art, and encounter runtime still require implementation and playtesting; this is design data only.
