@@ -101,5 +101,8 @@
     "stackable_materials": true,
     "equipment_stackable": false,
     "capacity_expansion": "future_feature"
-  }
+  },
+  "progression_file": "data/equipment-progression.json",
+  "enchantment_policy": "see data/equipment-progression.json",
+  "awakening_policy": "see data/weapon-awakening.json"
 }
