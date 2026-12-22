@@ -10,7 +10,7 @@ All content is original working material. Names, values, level bands, formulas, 
 | File | Responsibility |
 |---|---|
 | `data/regions.json` | Region IDs, level bands, scene paths, connections, landmarks |
-| `data/npcs.json` | NPC roles, locations, dialogue/service routes |
+| `data/npcs.json` | NPC roles, locations, dialogue/service routes, character profile links |
 | `data/quests.json` | Prerequisites, objectives, rewards, unlocks |
 | `data/enemies.json` | Enemy archetypes, behavior profiles, spawn groups |
 | `data/bosses.json` | Boss activity, phases, first-clear and repeat rewards |
@@ -28,8 +28,10 @@ All content is original working material. Names, values, level bands, formulas, 
 | `data/weapons.json` | Weapon families, movesets, action windows, scaling, weapon skills |
 | `data/boss-framework.json` | Boss phase templates, attack patterns, telegraphs, director rules |
 | `data/loot-inventory.json` | Drop rolls, pickup, inventory, pending claims, duplicate-safe rewards |
+| `data/characters.json` | Player preset, NPC visual profiles, modular outfits, attachment points |
+| `data/animation-rigs.json` | Humanoid rigs, animation sets, clip contracts, animation events |
 
-Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`.
+Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`.
 
 ## 2. Dependency flow
 
