@@ -1,10 +1,156 @@
 {
   "schema_version": 1,
-  "quest_states": ["locked","available","active","completed","claimed"],
+  "quest_states": [
+    "locked",
+    "available",
+    "active",
+    "completed",
+    "claimed"
+  ],
+  "objective_types": [
+    "interact",
+    "defeat",
+    "activity",
+    "collect",
+    "discover",
+    "deliver"
+  ],
   "quests": [
-    {"id":"quest_frontier_intro","giver_npc_id":"npc_hub_guide","prerequisite_quest_ids":[],"required_level":1,"objective_type":"interact","target_id":"landmark_old_watchfield","target_count":1,"reward_exp":40,"reward_currency":15,"reward_item_ids":["item_field_ration"],"unlock_ids":["quest_clear_watchfield"],"repeatable":false},
-    {"id":"quest_clear_watchfield","giver_npc_id":"npc_hub_guide","prerequisite_quest_ids":["quest_frontier_intro"],"required_level":1,"objective_type":"defeat","target_id":"enemy_field_stalker","target_count":3,"reward_exp":90,"reward_currency":30,"reward_item_ids":["material_woven_fiber"],"unlock_ids":["quest_shrine_signal"],"repeatable":false},
-    {"id":"quest_shrine_signal","giver_npc_id":"npc_hub_guide","prerequisite_quest_ids":["quest_clear_watchfield"],"required_level":2,"objective_type":"interact","target_id":"landmark_stonewake_shrine","target_count":1,"reward_exp":60,"reward_currency":20,"reward_item_ids":[],"unlock_ids":["activity_shrine_trial","quest_guardian_trial"],"repeatable":false},
-    {"id":"quest_guardian_trial","giver_npc_id":"npc_hub_guide","prerequisite_quest_ids":["quest_shrine_signal"],"required_level":3,"objective_type":"activity","target_id":"activity_shrine_trial","target_count":1,"reward_exp":180,"reward_currency":75,"reward_item_ids":["item_guardian_emblem"],"unlock_ids":["region_ashen_highlands"],"repeatable":false}
+    {
+      "id": "quest_frontier_intro",
+      "giver_npc_id": "npc_hub_guide",
+      "prerequisite_quest_ids": [],
+      "required_level": 1,
+      "objective_type": "interact",
+      "target_id": "landmark_old_watchfield",
+      "target_count": 1,
+      "reward_exp": 40,
+      "reward_currency": 15,
+      "reward_item_ids": [
+        "item_field_ration"
+      ],
+      "unlock_ids": [
+        "quest_clear_watchfield"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "quest_clear_watchfield",
+      "giver_npc_id": "npc_hub_guide",
+      "prerequisite_quest_ids": [
+        "quest_frontier_intro"
+      ],
+      "required_level": 1,
+      "objective_type": "defeat",
+      "target_id": "enemy_field_stalker",
+      "target_count": 3,
+      "reward_exp": 90,
+      "reward_currency": 30,
+      "reward_item_ids": [
+        "material_woven_fiber"
+      ],
+      "unlock_ids": [
+        "quest_shrine_signal"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "quest_shrine_signal",
+      "giver_npc_id": "npc_hub_guide",
+      "prerequisite_quest_ids": [
+        "quest_clear_watchfield"
+      ],
+      "required_level": 2,
+      "objective_type": "interact",
+      "target_id": "landmark_stonewake_shrine",
+      "target_count": 1,
+      "reward_exp": 60,
+      "reward_currency": 20,
+      "reward_item_ids": [],
+      "unlock_ids": [
+        "activity_shrine_trial",
+        "quest_guardian_trial"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "quest_guardian_trial",
+      "giver_npc_id": "npc_hub_guide",
+      "prerequisite_quest_ids": [
+        "quest_shrine_signal"
+      ],
+      "required_level": 3,
+      "objective_type": "activity",
+      "target_id": "activity_shrine_trial",
+      "target_count": 1,
+      "reward_exp": 180,
+      "reward_currency": 75,
+      "reward_item_ids": [
+        "item_guardian_emblem"
+      ],
+      "unlock_ids": [
+        "region_ashen_highlands",
+        "quest_cinder_bridge"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "quest_cinder_bridge",
+      "giver_npc_id": "npc_highland_keeper",
+      "prerequisite_quest_ids": [
+        "quest_guardian_trial"
+      ],
+      "required_level": 8,
+      "objective_type": "discover",
+      "target_id": "landmark_cinder_bridge",
+      "target_count": 1,
+      "reward_exp": 120,
+      "reward_currency": 55,
+      "reward_item_ids": [
+        "material_ash_fragment"
+      ],
+      "unlock_ids": [
+        "quest_skyforge_path"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "quest_skyforge_path",
+      "giver_npc_id": "npc_highland_keeper",
+      "prerequisite_quest_ids": [
+        "quest_cinder_bridge"
+      ],
+      "required_level": 10,
+      "objective_type": "defeat",
+      "target_id": "enemy_ash_guard",
+      "target_count": 4,
+      "reward_exp": 220,
+      "reward_currency": 90,
+      "reward_item_ids": [
+        "material_ash_fragment"
+      ],
+      "unlock_ids": [
+        "activity_skyforge_trial"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "quest_skyforge_echo",
+      "giver_npc_id": "npc_highland_keeper",
+      "prerequisite_quest_ids": [
+        "quest_skyforge_path"
+      ],
+      "required_level": 14,
+      "objective_type": "activity",
+      "target_id": "activity_skyforge_trial",
+      "target_count": 1,
+      "reward_exp": 420,
+      "reward_currency": 180,
+      "reward_item_ids": [],
+      "unlock_ids": [
+        "event_cinderfall_surge"
+      ],
+      "repeatable": false
+    }
   ]
 }
