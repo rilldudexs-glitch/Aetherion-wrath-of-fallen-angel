@@ -340,6 +340,51 @@
       ],
       "weighted_optional_rewards": [],
       "pity_group_id": null
+    },
+    {
+      "id": "reward_lunaris_cache",
+      "guaranteed_exp": 180,
+      "guaranteed_currency_min": 45,
+      "guaranteed_currency_max": 65,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_moonshard",
+          "min": 2,
+          "max": 3
+        }
+      ],
+      "weighted_optional_rewards": [],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_lunar_archon_first",
+      "guaranteed_exp": 850,
+      "guaranteed_currency_min": 350,
+      "guaranteed_currency_max": 420,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_moonshard",
+          "min": 8,
+          "max": 10
+        }
+      ],
+      "weighted_optional_rewards": [],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_lunar_archon_repeat",
+      "guaranteed_exp": 240,
+      "guaranteed_currency_min": 100,
+      "guaranteed_currency_max": 140,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_moonshard",
+          "min": 2,
+          "max": 4
+        }
+      ],
+      "weighted_optional_rewards": [],
+      "pity_group_id": null
     }
   ]
 }
