@@ -37,8 +37,12 @@ All content is original working material. Names, values, level bands, formulas, 
 | `data/spawn-director.json` | Field spawn groups, concurrency budgets, boss trigger rules |
 | `data/contracts.json` | Offline bounty boards, repeatable contracts, completion conditions |
 | `data/world-events.json` | Local world events, triggers, encounter rules, cooldowns |
+| `data/mastery-system.json` | Weapon-family and discipline mastery tracks, XP, passive bonuses |
+| `data/weapon-awakening.json` | Deterministic weapon awakening stages and original specialization paths |
+| `data/equipment-progression.json` | Upgrade ranks, enchantments, sockets, gems, and set bonuses |
+| `data/endgame.json` | Offline endgame gauntlet, material trial, and mastery challenges |
 
-Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`. World, island, exploration, dialogue, dungeon, and spawn contract: see `docs/world-exploration-spec.md`. Offline contracts and world events are defined in `data/contracts.json` and `data/world-events.json`.
+Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`. World, island, exploration, dialogue, dungeon, and spawn contract: see `docs/world-exploration-spec.md`. Offline contracts and world events are defined in `data/contracts.json` and `data/world-events.json`. Mastery, awakening, equipment progression, and endgame contracts are defined in the corresponding new data files; see `docs/progression-mastery-endgame-spec.md`.
 
 ## 2. Dependency flow
 
@@ -115,6 +119,11 @@ Vendor purchases must show prices and confirm before spending. Training and craf
 - Second-region quest chain, full hub services, and encounter population.
 - Full vendor inventories, complete equipment catalog, status effects, and complete skill trees.
 - A dedicated automated cross-reference validator and in-engine loader.
-- Final EXP curves, combat coefficients, drop weights, and device performance budgets require implementation and playtesting.
+- Final EXP curves, mastery rates, awakening costs, combat coefficients, drop weights, and device performance budgets require implementation and playtesting.
 - No asset paths are guaranteed to exist yet; scene paths are planned paths only.
 - This repository currently contains design data and specifications, not a compiled or playable build.
+
+
+## 11. Mastery, awakening, equipment, and endgame
+
+Weapon-family and discipline mastery now have separate progression tracks. Weapons can follow deterministic awakening paths; equipment supports bounded upgrades, enchantments, sockets, gems, and set bonuses. Endgame design includes a checkpointed boss gauntlet, a timed material trial, and family-locked mastery challenges. These are offline/local-save systems and remain data contracts until implemented and playtested.
