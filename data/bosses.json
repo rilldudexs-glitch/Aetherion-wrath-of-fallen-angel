@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "bosses": [
+    {"id":"boss_shrine_guardian","display_name":"Shrine Guardian","region_id":"region_verdant_frontier","level":4,"activity_id":"activity_shrine_trial","health_profile":"boss_intro","phase_ids":["phase_guardian_intro","phase_guardian_shift"],"reward_table_id":"reward_shrine_guardian_first_clear","repeat_reward_table_id":"reward_shrine_guardian_repeat","first_clear_flag":"boss_shrine_guardian_first_clear"},
+    {"id":"boss_skyforge_sentinel","display_name":"Skyforge Sentinel","region_id":"region_ashen_highlands","level":14,"activity_id":"activity_skyforge_trial","health_profile":"boss_standard","phase_ids":["phase_sentinel_guard","phase_sentinel_surge"],"reward_table_id":"reward_skyforge_sentinel_first_clear","repeat_reward_table_id":"reward_skyforge_sentinel_repeat","first_clear_flag":"boss_skyforge_sentinel_first_clear"}
+  ]
+}
