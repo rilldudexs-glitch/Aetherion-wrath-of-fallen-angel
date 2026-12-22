@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "balance_note": "Original game tuning placeholders; validate through gameplay tests. These are fictional game mechanics.",
+  "combat_model": {
+    "mode": "real_time_action",
+    "camera": "third_person",
+    "targeting": [
+      "free_aim",
+      "soft_lock",
+      "hard_lock"
+    ],
+    "input_buffer_ms": 180,
+    "combo_reset_seconds": 1.1,
+    "hit_pause_ms": 55,
+    "invulnerability_frames": {
+      "dodge": 18,
+      "guard_counter": 8
+    },
+    "friendly_fire": false
+  },
+  "resources": {
+    "health": {
+      "minimum": 1,
+      "death_at_zero": true
+    },
+    "energy": {
+      "regen_per_second": 6,
+      "regen_delay_after_skill": 1.2
+    },
+    "stamina": {
+      "regen_per_second": 14,
+      "regen_delay_after_action": 0.45
+    }
+  },
+  "damage_pipeline": [
+    "validate_attacker_and_target",
+    "validate_attack_state",
+    "resolve_hit_geometry",
+    "check_invulnerability",
+    "resolve_guard_or_parry",
+    "calculate_base_damage",
+    "apply_attribute_scaling",
+    "apply_skill_multiplier",
+    "apply_defense_reduction",
+    "apply_status_modifiers",
+    "clamp_damage",
+    "apply_damage",
+    "emit_combat_event"
+  ],
+  "formulas": {
+    "base_damage": "(weapon_power + power_attribute * power_scale + skill_flat) * skill_multiplier",
+    "defense_multiplier": "100 / (100 + target_defense)",
+    "final_damage": "max(minimum_damage, base_damage * defense_multiplier * outgoing_modifier * incoming_modifier)",
+    "minimum_damage": 1,
+    "critical_chance_cap": 0.35,
+    "critical_multiplier": 1.5
+  },
+  "actions": [
+    {
+      "id": "action_light_attack",
+      "resource": "none",
+      "cost": 0,
+      "cooldown": 0,
+      "damage_multiplier": 1,
+      "stamina_cost": 0,
+      "interrupt_level": 1,
+      "combo_group": "basic"
+    },
+    {
+      "id": "action_heavy_attack",
+      "resource": "stamina",
+      "cost": 18,
+      "cooldown": 0.7,
+      "damage_multiplier": 1.8,
+      "stamina_cost": 18,
+      "interrupt_level": 2,
+      "combo_group": "heavy"
+    },
+    {
+      "id": "action_dodge",
+      "resource": "stamina",
+      "cost": 22,
+      "cooldown": 0.25,
+      "damage_multiplier": 0,
+      "stamina_cost": 22,
+      "interrupt_level": 0,
+      "invulnerability_frames": 18
+    },
+    {
+      "id": "action_guard",
+      "resource": "stamina_drain",
+      "cost": 4,
+      "damage_multiplier": 0,
+      "guard_damage_reduction": 0.72,
+      "move_speed_multiplier": 0.55
+    },
+    {
+      "id": "action_guard_counter",
+      "resource": "stamina",
+      "cost": 12,
+      "cooldown": 1,
+      "damage_multiplier": 1.35,
+      "interrupt_level": 2,
+      "requires": "successful_guard_timing"
+    }
+  ],
+  "combo_routes": [
+    {
+      "id": "combo_basic_3",
+      "inputs": [
+        "light",
+        "light",
+        "light"
+      ],
+      "damage_multipliers": [
+        1,
+        1.1,
+        1.45
+      ],
+      "endlag_seconds": 0.38
+    },
+    {
+      "id": "combo_heavy_finisher",
+      "inputs": [
+        "light",
+        "light",
+        "heavy"
+      ],
+      "damage_multipliers": [
+        1,
+        1.1,
+        1.9
+      ],
+      "endlag_seconds": 0.52
+    }
+  ],
+  "status_effects": [
+    {
+      "id": "status_slow",
+      "duration_seconds": 2.5,
+      "stacking": "refresh_duration",
+      "effect": {
+        "move_speed_multiplier": 0.7
+      }
+    },
+    {
+      "id": "status_break",
+      "duration_seconds": 1.2,
+      "stacking": "no_stack",
+      "effect": {
+        "cannot_attack": true
+      }
+    },
+    {
+      "id": "status_burn",
+      "duration_seconds": 4,
+      "stacking": "refresh_duration",
+      "effect": {
+        "periodic_damage_ratio": 0.025,
+        "tick_seconds": 1
+      }
+    }
+  ],
+  "boss_rules": {
+    "immune_to_permanent_control": true,
+    "control_duration_multiplier": 0.35,
+    "phase_transition_invulnerable": true,
+    "phase_transition_max_seconds": 1.5,
+    "telegraph_before_major_attack_seconds": 0.8
+  },
+  "fairness": {
+    "no_unavoidable_combo_chain": true,
+    "minimum_recovery_after_player_knockdown_seconds": 0.8,
+    "telegraph_major_attacks": true,
+    "damage_number_clamp": true,
+    "reset_combat_state_on_scene_change": true
+  },
+  "performance": {
+    "max_active_hitboxes": 24,
+    "max_simultaneous_projectiles": 32,
+    "physics_query_budget_per_frame": 48,
+    "pool_hit_effects": true
+  }
+}
