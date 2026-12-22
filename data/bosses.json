@@ -75,6 +75,21 @@
       "reward_table_id": "reward_stormglass_first_clear",
       "repeat_reward_table_id": "reward_stormglass_repeat",
       "first_clear_flag": "boss_stormglass_oracle_first_clear"
+    },
+    {
+      "id": "boss_lunar_archon",
+      "display_name": "Lunar Archon",
+      "region_id": "region_lunaris_reach",
+      "level": 26,
+      "activity_id": "activity_lunar_archon",
+      "health_profile": "boss_endgame",
+      "phase_ids": [
+        "phase_archon_veil",
+        "phase_archon_eclipse"
+      ],
+      "reward_table_id": "reward_lunar_archon_first",
+      "repeat_reward_table_id": "reward_lunar_archon_repeat",
+      "first_clear_flag": "boss_lunar_archon_first_clear"
     }
   ]
 }
