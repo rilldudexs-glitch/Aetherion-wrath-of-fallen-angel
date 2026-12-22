@@ -3,11 +3,11 @@
   "status": "prototype_design_data",
   "balance_note": "Initial tuning targets only. Curves must be playtested on the actual device.",
   "level": {
-    "max_level_prototype": 20,
+    "max_level_prototype": 30,
     "exp_curve": {
       "type": "polynomial",
-      "formula": "base_exp * level^1.35",
-      "base_exp": 80
+      "formula": "base_exp * level^1.42",
+      "base_exp": 90
     },
     "overflow_policy": "store_unspent_exp",
     "level_up": {
@@ -44,24 +44,26 @@
   ],
   "mastery": {
     "enabled": true,
+    "definition_file": "data/mastery-system.json",
     "tracks": [
-      "weapon_mastery",
+      "weapon_family_mastery",
       "discipline_mastery"
     ],
-    "cap_prototype": 10,
+    "cap_prototype": 30,
     "xp_sources": [
-      "combat",
-      "activity_completion",
-      "training_contract"
+      "valid_enemy_defeat",
+      "boss_clear",
+      "activity_completion"
     ],
-    "duplicate_reward_policy": "convert_to_mastery_xp"
+    "duplicate_reward_policy": "idempotent_event_id"
   },
   "skill_tree": {
     "points_per_level": 1,
     "branches": [
       "offense",
       "survival",
-      "mobility"
+      "mobility",
+      "weapon_technique"
     ],
     "respec": {
       "available_at": "trainer_service",
@@ -89,6 +91,18 @@
       ],
       "grants": [
         "activity:activity_skyforge_trial"
+      ]
+    },
+    {
+      "id": "unlock_endgame_echo",
+      "requires": [
+        "level:20",
+        "quest:quest_skyforge_echo"
+      ],
+      "grants": [
+        "activity:endgame_echo_tower",
+        "activity:endgame_material_rift",
+        "activity:endgame_mastery_challenge"
       ]
     }
   ],
