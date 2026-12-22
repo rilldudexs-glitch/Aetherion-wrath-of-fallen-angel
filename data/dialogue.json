@@ -21,6 +21,10 @@
               "next": "mira_first_task"
             },
             {
+              "text": "Any other work?",
+              "next": "mira_contracts"
+            },
+            {
               "text": "I'll be going.",
               "action": "close"
             }
@@ -51,6 +55,21 @@
               "action": "close"
             }
           ]
+        },
+        {
+          "id": "mira_contracts",
+          "speaker": "npc",
+          "text": "The contract board near the square lists repeatable field work. Choose a task that matches your current strength.",
+          "options": [
+            {
+              "text": "Show me the board.",
+              "action": "open_board:board_hearthstead_contracts"
+            },
+            {
+              "text": "Back.",
+              "next": "mira_start"
+            }
+          ]
         }
       ]
     },
@@ -76,6 +95,10 @@
               "next": "rook_advice"
             },
             {
+              "text": "What work is available?",
+              "next": "rook_work"
+            },
+            {
               "text": "Leave.",
               "action": "close"
             }
@@ -89,6 +112,107 @@
             {
               "text": "Thanks.",
               "next": "rook_start"
+            }
+          ]
+        },
+        {
+          "id": "rook_work",
+          "speaker": "npc",
+          "text": "First cross the Cinder Bridge. After that, clear the Ash Guards from the forge road. The Sentinel is no ordinary patrol.",
+          "options": [
+            {
+              "text": "Accept the bridge task.",
+              "action": "offer_quest:quest_cinder_bridge"
+            },
+            {
+              "text": "Show the highland board.",
+              "action": "open_board:board_cinderfall_contracts"
+            },
+            {
+              "text": "Back.",
+              "next": "rook_start"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialog_field_supplier",
+      "npc_id": "npc_field_supplier",
+      "start_node": "tovin_start",
+      "nodes": [
+        {
+          "id": "tovin_start",
+          "speaker": "npc",
+          "text": "Rations, field supplies, and a few useful materials. Nothing fancy, but everything here has a purpose.",
+          "options": [
+            {
+              "text": "Open shop.",
+              "action": "open_service:service_basic_supply"
+            },
+            {
+              "text": "How does crafting work?",
+              "next": "tovin_crafting"
+            },
+            {
+              "text": "Goodbye.",
+              "action": "close"
+            }
+          ]
+        },
+        {
+          "id": "tovin_crafting",
+          "speaker": "npc",
+          "text": "Bring the right materials and a little currency. The service menu shows the exact cost before you confirm.",
+          "options": [
+            {
+              "text": "Open shop.",
+              "action": "open_service:service_basic_supply"
+            },
+            {
+              "text": "Back.",
+              "next": "tovin_start"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialog_training_mentor",
+      "npc_id": "npc_training_mentor",
+      "start_node": "edda_start",
+      "nodes": [
+        {
+          "id": "edda_start",
+          "speaker": "npc",
+          "text": "Training is about building a style that suits your weapon. You can review your attributes and learn the basics here.",
+          "options": [
+            {
+              "text": "Open training.",
+              "action": "open_service:service_attribute_help"
+            },
+            {
+              "text": "Explain skill training.",
+              "next": "edda_skills"
+            },
+            {
+              "text": "Leave.",
+              "action": "close"
+            }
+          ]
+        },
+        {
+          "id": "edda_skills",
+          "speaker": "npc",
+          "text": "Skill training spends only the listed currency and prerequisites. Check the details before confirming.",
+          "options": [
+            {
+              "text": "Open skill training.",
+              "action": "open_service:service_starter_skill"
+            },
+            {
+              "text": "Back.",
+              "next": "edda_start"
             }
           ]
         }
@@ -117,6 +241,7 @@
     "freeze_player_movement": true,
     "close_on_scene_transition": true,
     "validate_option_conditions": true,
-    "actions_must_use_existing_quest_service_ids": true
+    "actions_must_use_existing_quest_service_ids": true,
+    "board_action_must_resolve_board_id": true
   }
 }
