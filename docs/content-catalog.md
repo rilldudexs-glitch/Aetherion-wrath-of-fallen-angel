@@ -35,8 +35,10 @@ All content is original working material. Names, values, level bands, formulas, 
 | `data/dialogue.json` | NPC dialogue graphs, conditions, quest offers, service routes |
 | `data/dungeons.json` | Dungeon instances, room graphs, boss gates, safe exit rules |
 | `data/spawn-director.json` | Field spawn groups, concurrency budgets, boss trigger rules |
+| `data/contracts.json` | Offline bounty boards, repeatable contracts, completion conditions |
+| `data/world-events.json` | Local world events, triggers, encounter rules, cooldowns |
 
-Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`. World, island, exploration, dialogue, dungeon, and spawn contract: see `docs/world-exploration-spec.md`.
+Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`. World, island, exploration, dialogue, dungeon, and spawn contract: see `docs/world-exploration-spec.md`. Offline contracts and world events are defined in `data/contracts.json` and `data/world-events.json`.
 
 ## 2. Dependency flow
 
@@ -102,7 +104,13 @@ Greenwake Isle is the first playable-region target; Cinderfall Isle is a later u
 
 Persistent exploration state includes discovered landmarks, revealed map tiles, discovered fast-travel anchors, dialogue flags, dungeon unlocks, and first-clear flags. Transient enemy positions and projectiles are not saved.
 
-## 9. Remaining gaps
+## 9. NPC, contract, and world-event foundation
+
+Mira guides the Greenwake introduction; Rook provides the Cinderfall quest chain; Tovin exposes the supply vendor; Edda exposes training services. Quest progression now includes the bridge crossing, Ash Guard patrol, and Skyforge trial. Two offline contract boards provide repeatable field work. World events are triggered locally and use saved cooldowns rather than online schedules or daily resets.
+
+Vendor purchases must show prices and confirm before spending. Training and crafting validate requirements before any currency or materials are deducted. Contracts and event rewards use persistent claim IDs to prevent duplicate grants.
+
+## 10. Remaining gaps
 
 - Second-region quest chain, full hub services, and encounter population.
 - Full vendor inventories, complete equipment catalog, status effects, and complete skill trees.
