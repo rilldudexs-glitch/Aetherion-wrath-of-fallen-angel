@@ -34,7 +34,24 @@
         16
       ],
       "connections": [
-        "region_verdant_frontier"
+        "region_verdant_frontier",
+        "region_lunaris_reach"
+      ]
+    },
+    {
+      "region_id": "region_lunaris_reach",
+      "default_unlocked": false,
+      "requires": {
+        "level": 20,
+        "quest_id": "quest_skyforge_echo"
+      },
+      "entry_anchor": "anchor_moonhaven",
+      "recommended_level": [
+        20,
+        30
+      ],
+      "connections": [
+        "region_ashen_highlands"
       ]
     }
   ],
@@ -63,6 +80,26 @@
       "id": "anchor_skyforge",
       "region_id": "region_ashen_highlands",
       "safe": true
+    },
+    {
+      "id": "anchor_moonhaven",
+      "region_id": "region_lunaris_reach",
+      "safe": true
+    },
+    {
+      "id": "anchor_glasswood",
+      "region_id": "region_lunaris_reach",
+      "safe": true
+    },
+    {
+      "id": "anchor_starfall_cliffs",
+      "region_id": "region_lunaris_reach",
+      "safe": true
+    },
+    {
+      "id": "anchor_lunar_sanctum",
+      "region_id": "region_lunaris_reach",
+      "safe": true
     }
   ],
   "portals": [
@@ -73,6 +110,14 @@
       "requires_level": 8,
       "requires_quest": "quest_guardian_trial",
       "destination_anchor": "anchor_ashen_gate"
+    },
+    {
+      "id": "portal_lunaris_reach",
+      "from_region": "region_ashen_highlands",
+      "to_region": "region_lunaris_reach",
+      "requires_level": 20,
+      "requires_quest": "quest_skyforge_echo",
+      "destination_anchor": "anchor_moonhaven"
     }
   ],
   "recovery": {
