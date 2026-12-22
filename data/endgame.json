@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "unlock": {
+    "requires": [
+      "level:20",
+      "quest:quest_skyforge_echo"
+    ],
+    "recommended_power_band": "prototype_endgame"
+  },
+  "modes": [
+    {
+      "id": "endgame_echo_tower",
+      "name": "Echo Tower",
+      "type": "ascending_boss_gauntlet",
+      "floors": 20,
+      "checkpoint_every": 5,
+      "weekly_reset": false,
+      "local_record": "highest_floor",
+      "reward_table_ids": [
+        "reward_endgame_echo_floor",
+        "reward_endgame_echo_boss"
+      ],
+      "rules": {
+        "healing_between_floors": "limited_supply",
+        "boss_damage_scaling_cap": 1.35,
+        "leave_and_resume_at_checkpoint": true
+      }
+    },
+    {
+      "id": "endgame_material_rift",
+      "name": "Resonance Rift",
+      "type": "timed_material_trial",
+      "rounds": 5,
+      "record": "best_clear_time",
+      "reward_table_ids": [
+        "reward_endgame_rift"
+      ],
+      "rules": {
+        "time_limit_seconds": 480,
+        "solo_only": true
+      }
+    },
+    {
+      "id": "endgame_mastery_challenge",
+      "name": "Mastery Challenge",
+      "type": "weapon_family_trials",
+      "requires_mastery_level": 10,
+      "record": "family_medals",
+      "reward_table_ids": [
+        "reward_endgame_mastery"
+      ],
+      "rules": {
+        "weapon_family_locked_per_run": true
+      }
+    }
+  ],
+  "collection": {
+    "categories": [
+      "weapons",
+      "equipment_sets",
+      "boss_records",
+      "landmarks",
+      "titles"
+    ],
+    "completion_rewards": [
+      {
+        "id": "title_wayfarer_complete",
+        "title": "Worldwalker",
+        "requires": "all_first_region_landmarks_and_bosses"
+      }
+    ]
+  },
+  "scaling": {
+    "enemy_health_per_tier": 0.12,
+    "enemy_damage_per_tier": 0.06,
+    "max_tier": 10,
+    "hard_cap_player_damage_multiplier": 2.5
+  },
+  "offline_policy": {
+    "no_daily_login_rewards": true,
+    "no_online_leaderboards": true,
+    "no_server_rotation": true,
+    "all_records_local": true
+  }
+}
