@@ -23,6 +23,10 @@ All content is original working material. Names, values, level bands, formulas, 
 | `data/world-unlocks.json` | Region gates, portals, travel anchors, safe-spawn recovery |
 | `data/services.json` | Vendor, trainer, crafter services and recipe records |
 | `data/save-schema.json` | Save fields, versioning, backup, migration, corruption handling |
+| `data/combat-system.json` | Player actions, damage pipeline, status effects, combat constraints |
+| `data/enemy-ai.json` | Enemy state machine, perception, attack definitions, archetype profiles |
+
+Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs.
 
 ## 2. Dependency flow
 
