@@ -182,6 +182,37 @@
           "movement_profile": "mobile_ranged"
         }
       ]
+    },
+    {
+      "boss_id": "boss_lunar_archon",
+      "template_id": "template_standard",
+      "phases": [
+        {
+          "phase_id": "phase_archon_veil",
+          "health_range": [
+            1,
+            0.5
+          ],
+          "attack_ids": [
+            "boss_attack_archon_lance",
+            "boss_attack_archon_marks"
+          ],
+          "movement_profile": "measured_ranged_control"
+        },
+        {
+          "phase_id": "phase_archon_eclipse",
+          "health_range": [
+            0.5,
+            0
+          ],
+          "attack_ids": [
+            "boss_attack_archon_lance",
+            "boss_attack_archon_marks",
+            "boss_attack_archon_orbit"
+          ],
+          "movement_profile": "mobile_zone_pressure"
+        }
+      ]
     }
   ],
   "attacks": [
@@ -319,6 +350,33 @@
       "recovery_seconds": 1.7,
       "pattern": "staggered_ring_pulses",
       "counterplay": "move_through_visible_gap"
+    },
+    {
+      "id": "boss_attack_archon_lance",
+      "telegraph": "staff_lineup_glow",
+      "telegraph_seconds": 1.25,
+      "active_seconds": 0.28,
+      "recovery_seconds": 1.45,
+      "pattern": "narrow_energy_lane",
+      "counterplay": "move_perpendicular_to_lane"
+    },
+    {
+      "id": "boss_attack_archon_marks",
+      "telegraph": "three_floor_sigils",
+      "telegraph_seconds": 1.45,
+      "active_seconds": 0.3,
+      "recovery_seconds": 1.6,
+      "pattern": "delayed_three_zone_burst",
+      "counterplay": "leave_all_marked_zones"
+    },
+    {
+      "id": "boss_attack_archon_orbit",
+      "telegraph": "orbiting_crystal_flash",
+      "telegraph_seconds": 1.6,
+      "active_seconds": 0.35,
+      "recovery_seconds": 1.8,
+      "pattern": "rotating_outer_ring_with_safe_inner_gap",
+      "counterplay": "move_into_visible_safe_gap"
     }
   ],
   "director": {
