@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "discovery": {
+    "landmark_radius_m": 12,
+    "require_line_of_sight": false,
+    "announce_once": true,
+    "grant_exp_once": true,
+    "default_discovery_exp": 15,
+    "save_immediately": true
+  },
+  "map": {
+    "fog_of_war": true,
+    "reveal_radius_m": 32,
+    "reveal_on_discovery": true,
+    "retain_revealed_tiles": true,
+    "show_undiscovered_landmark_silhouettes": false,
+    "player_marker": true,
+    "quest_markers": true
+  },
+  "fast_travel": {
+    "enabled": true,
+    "requires_discovered_anchor": true,
+    "requires_safe_zone": true,
+    "blocked_states": [
+      "combat",
+      "boss_encounter",
+      "dungeon_instance",
+      "falling",
+      "knockdown"
+    ],
+    "travel_fade_seconds": 0.35,
+    "arrival_grace_seconds": 2,
+    "validate_destination_before_departure": true,
+    "return_to_nearest_safe_anchor_on_invalid_destination": true
+  },
+  "anchors": [
+    {
+      "id": "anchor_hearthstead",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_hearthstead",
+      "safe": true,
+      "fast_travel": true
+    },
+    {
+      "id": "anchor_watchfield",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_old_watchfield",
+      "safe": true,
+      "fast_travel": true
+    },
+    {
+      "id": "anchor_lookout_ridge",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_lookout_ridge",
+      "safe": true,
+      "fast_travel": true
+    },
+    {
+      "id": "anchor_shrine",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_stonewake_shrine",
+      "safe": true,
+      "fast_travel": true
+    },
+    {
+      "id": "anchor_ashen_gate",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_cinder_rest",
+      "safe": true,
+      "fast_travel": true
+    },
+    {
+      "id": "anchor_cinder_bridge",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_cinder_bridge",
+      "safe": true,
+      "fast_travel": true
+    },
+    {
+      "id": "anchor_skyforge",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_skyforge",
+      "safe": true,
+      "fast_travel": true
+    }
+  ],
+  "collectibles": [
+    {
+      "id": "collectible_greenwake_cache_a",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_lookout_ridge",
+      "respawn": "never",
+      "reward_table_id": "reward_exploration_cache"
+    },
+    {
+      "id": "collectible_cinder_cache_a",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_cinder_bridge",
+      "respawn": "never",
+      "reward_table_id": "reward_exploration_cache"
+    }
+  ],
+  "rules": {
+    "discovery_event_idempotent": true,
+    "collectible_claim_persisted": true,
+    "do_not_grant_reward_on_client_visual_only": true,
+    "fast_travel_atomic": true
+  }
+}
