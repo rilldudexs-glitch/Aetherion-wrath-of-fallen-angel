@@ -100,9 +100,9 @@
         "quest:quest_skyforge_echo"
       ],
       "grants": [
-        "activity:endgame_echo_tower",
-        "activity:endgame_material_rift",
-        "activity:endgame_mastery_challenge"
+        "endgame:endgame_echo_tower",
+        "endgame:endgame_material_rift",
+        "endgame:endgame_mastery_challenge"
       ]
     }
   ],
