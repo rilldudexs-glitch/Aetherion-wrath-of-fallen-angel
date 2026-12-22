@@ -277,6 +277,68 @@
           "next": []
         }
       ]
+    },
+    {
+      "id": "dungeon_lunar_sanctum",
+      "activity_id": "activity_lunar_archon",
+      "region_id": "region_lunaris_reach",
+      "entry_anchor": "anchor_lunar_sanctum",
+      "exit_anchor": "anchor_lunar_sanctum",
+      "boss_id": "boss_lunar_archon",
+      "recommended_level": [
+        25,
+        28
+      ],
+      "rooms": [
+        {
+          "id": "room_lunar_entry",
+          "type": "entry",
+          "next": [
+            "room_lunar_gallery"
+          ]
+        },
+        {
+          "id": "room_lunar_gallery",
+          "type": "combat",
+          "enemy_ids": [
+            "enemy_ash_guard"
+          ],
+          "next": [
+            "room_lunar_checkpoint"
+          ]
+        },
+        {
+          "id": "room_lunar_checkpoint",
+          "type": "checkpoint",
+          "next": [
+            "room_lunar_observatory"
+          ]
+        },
+        {
+          "id": "room_lunar_observatory",
+          "type": "combat",
+          "enemy_ids": [
+            "enemy_ridge_scout",
+            "enemy_ash_guard"
+          ],
+          "next": [
+            "room_lunar_arena"
+          ]
+        },
+        {
+          "id": "room_lunar_arena",
+          "type": "boss",
+          "boss_id": "boss_lunar_archon",
+          "next": [
+            "room_lunar_exit"
+          ]
+        },
+        {
+          "id": "room_lunar_exit",
+          "type": "exit",
+          "next": []
+        }
+      ]
     }
   ],
   "instance_rules": {
