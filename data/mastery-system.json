@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "rules": {
+    "xp_awarded_on_valid_defeat_only": true,
+    "anti_afk": true,
+    "duplicate_event_idempotency": true,
+    "offline_local_save": true,
+    "level_cap": 30,
+    "overflow": "retain_until_next_mastery_level"
+  },
+  "tracks": [
+    {
+      "id": "mastery_blade",
+      "type": "weapon_family",
+      "family_id": "family_blade",
+      "name": "Blade Mastery",
+      "max_level": 30,
+      "xp_curve": {
+        "base": 80,
+        "exponent": 1.22
+      },
+      "bonuses": [
+        {
+          "level": 5,
+          "effect": "light_damage",
+          "value": 0.03
+        },
+        {
+          "level": 10,
+          "effect": "stamina_cost_reduction",
+          "value": 0.04
+        },
+        {
+          "level": 20,
+          "effect": "heavy_damage",
+          "value": 0.05
+        },
+        {
+          "level": 30,
+          "effect": "weapon_skill_damage",
+          "value": 0.06
+        }
+      ]
+    },
+    {
+      "id": "mastery_greatblade",
+      "type": "weapon_family",
+      "family_id": "family_greatblade",
+      "name": "Greatblade Mastery",
+      "max_level": 30,
+      "xp_curve": {
+        "base": 90,
+        "exponent": 1.24
+      },
+      "bonuses": [
+        {
+          "level": 5,
+          "effect": "break_power",
+          "value": 0.04
+        },
+        {
+          "level": 10,
+          "effect": "heavy_startup_reduction",
+          "value": 0.03
+        },
+        {
+          "level": 20,
+          "effect": "heavy_damage",
+          "value": 0.06
+        },
+        {
+          "level": 30,
+          "effect": "break_power",
+          "value": 0.08
+        }
+      ]
+    },
+    {
+      "id": "mastery_polearm",
+      "type": "weapon_family",
+      "family_id": "family_polearm",
+      "name": "Polearm Mastery",
+      "max_level": 30,
+      "xp_curve": {
+        "base": 85,
+        "exponent": 1.23
+      },
+      "bonuses": [
+        {
+          "level": 5,
+          "effect": "reach_control",
+          "value": 0.03
+        },
+        {
+          "level": 10,
+          "effect": "stamina_cost_reduction",
+          "value": 0.04
+        },
+        {
+          "level": 20,
+          "effect": "counter_damage",
+          "value": 0.05
+        },
+        {
+          "level": 30,
+          "effect": "skill_damage",
+          "value": 0.06
+        }
+      ]
+    },
+    {
+      "id": "mastery_wayfarer",
+      "type": "discipline",
+      "discipline_id": "discipline_wayfarer",
+      "name": "Wayfarer Discipline",
+      "max_level": 20,
+      "xp_curve": {
+        "base": 100,
+        "exponent": 1.2
+      },
+      "bonuses": [
+        {
+          "level": 5,
+          "effect": "energy_cost_reduction",
+          "value": 0.03
+        },
+        {
+          "level": 10,
+          "effect": "cooldown_reduction",
+          "value": 0.03
+        },
+        {
+          "level": 20,
+          "effect": "skill_damage",
+          "value": 0.05
+        }
+      ]
+    }
+  ],
+  "xp_sources": [
+    {
+      "source": "valid_enemy_defeat",
+      "formula": "enemy_mastery_xp * contribution_factor"
+    },
+    {
+      "source": "boss_clear",
+      "formula": "boss_mastery_xp * contribution_factor"
+    },
+    {
+      "source": "activity_clear",
+      "formula": "activity_mastery_xp"
+    }
+  ],
+  "contribution_factor": {
+    "minimum": 0.25,
+    "maximum": 1,
+    "solo": 1
+  },
+  "unlocks": [
+    {
+      "id": "unlock_family_greatblade",
+      "family_id": "family_greatblade",
+      "requires": [
+        "level:8",
+        "region:region_ashen_highlands"
+      ]
+    },
+    {
+      "id": "unlock_family_polearm",
+      "family_id": "family_polearm",
+      "requires": [
+        "level:10",
+        "quest:quest_cinder_bridge"
+      ]
+    }
+  ],
+  "anti_grind": {
+    "same_target_repeat_xp_multiplier": 0.35,
+    "reset_after_minutes": 10,
+    "minimum_valid_combat_time_seconds": 4
+  }
+}
