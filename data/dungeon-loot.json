@@ -34,10 +34,10 @@
           "max": 1
         },
         {
-          "item_id": "gear_guardian_token",
           "weight": 12,
           "min": 1,
-          "max": 1
+          "max": 1,
+          "equipment_id": "gear_guardian_token"
         }
       ],
       "pity": {
