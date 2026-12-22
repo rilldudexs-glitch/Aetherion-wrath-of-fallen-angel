@@ -1,0 +1,365 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "design_rules": [
+    "Original anime-inspired weapon silhouettes and effects; no copied franchise designs.",
+    "Readable silhouettes and telegraphs at mobile resolution.",
+    "Weapon identity comes from moveset, timing, reach, and scaling."
+  ],
+  "families": [
+    {
+      "id": "family_blade",
+      "role": "balanced",
+      "reach": "medium",
+      "speed": "fast"
+    },
+    {
+      "id": "family_greatblade",
+      "role": "heavy_break",
+      "reach": "long",
+      "speed": "slow"
+    },
+    {
+      "id": "family_polearm",
+      "role": "range_control",
+      "reach": "very_long",
+      "speed": "medium"
+    },
+    {
+      "id": "family_dualblades",
+      "role": "rapid_combo",
+      "reach": "short",
+      "speed": "very_fast"
+    }
+  ],
+  "weapons": [
+    {
+      "id": "weapon_wayfarer_blade",
+      "equipment_id": "gear_wayfarer_blade",
+      "family_id": "family_blade",
+      "name": "Wayfarer Blade",
+      "level_requirement": 1,
+      "base_stats": {
+        "power": 4,
+        "technique": 2
+      },
+      "scaling": {
+        "power": "B",
+        "technique": "B"
+      },
+      "moveset_id": "moveset_wayfarer_blade",
+      "weapon_skill_ids": [
+        "weapon_skill_arc_cut"
+      ],
+      "unlock_source": "starter"
+    },
+    {
+      "id": "weapon_ember_greatblade",
+      "equipment_id": null,
+      "family_id": "family_greatblade",
+      "name": "Ember Greatblade",
+      "level_requirement": 8,
+      "base_stats": {
+        "power": 12,
+        "technique": 1
+      },
+      "scaling": {
+        "power": "A",
+        "technique": "C"
+      },
+      "moveset_id": "moveset_ember_greatblade",
+      "weapon_skill_ids": [
+        "weapon_skill_groundbreak"
+      ],
+      "unlock_source": "craft_or_boss_drop"
+    },
+    {
+      "id": "weapon_ridge_polearm",
+      "equipment_id": null,
+      "family_id": "family_polearm",
+      "name": "Ridge Polearm",
+      "level_requirement": 12,
+      "base_stats": {
+        "power": 7,
+        "technique": 8
+      },
+      "scaling": {
+        "power": "B",
+        "technique": "A"
+      },
+      "moveset_id": "moveset_ridge_polearm",
+      "weapon_skill_ids": [
+        "weapon_skill_spiral_reach"
+      ],
+      "unlock_source": "region_reward"
+    }
+  ],
+  "movesets": [
+    {
+      "id": "moveset_wayfarer_blade",
+      "weapon_id": "weapon_wayfarer_blade",
+      "light_chain": [
+        "light_1",
+        "light_2",
+        "light_3"
+      ],
+      "heavy_action": "heavy_cleave",
+      "air_action": "air_drop",
+      "dodge_followup": "quick_draw",
+      "guard_counter": "returning_edge",
+      "combo_reset_seconds": 1.1
+    },
+    {
+      "id": "moveset_ember_greatblade",
+      "weapon_id": "weapon_ember_greatblade",
+      "light_chain": [
+        "heavy_light_1",
+        "heavy_light_2"
+      ],
+      "heavy_action": "charged_arc",
+      "air_action": "falling_brand",
+      "dodge_followup": "shoulder_turn",
+      "guard_counter": "iron_reply",
+      "combo_reset_seconds": 1.45
+    },
+    {
+      "id": "moveset_ridge_polearm",
+      "weapon_id": "weapon_ridge_polearm",
+      "light_chain": [
+        "reach_1",
+        "reach_2",
+        "reach_3"
+      ],
+      "heavy_action": "vaulting_sweep",
+      "air_action": "sky_pin",
+      "dodge_followup": "retreating_thrust",
+      "guard_counter": "shaft_check",
+      "combo_reset_seconds": 1.25
+    }
+  ],
+  "actions": [
+    {
+      "id": "light_1",
+      "startup": 0.16,
+      "active": 0.12,
+      "recovery": 0.24,
+      "damage_scale": 1,
+      "stamina_cost": 0,
+      "break_scale": 0.8
+    },
+    {
+      "id": "light_2",
+      "startup": 0.18,
+      "active": 0.12,
+      "recovery": 0.26,
+      "damage_scale": 1.08,
+      "stamina_cost": 0,
+      "break_scale": 0.9
+    },
+    {
+      "id": "light_3",
+      "startup": 0.24,
+      "active": 0.16,
+      "recovery": 0.42,
+      "damage_scale": 1.35,
+      "stamina_cost": 4,
+      "break_scale": 1.2
+    },
+    {
+      "id": "heavy_cleave",
+      "startup": 0.42,
+      "active": 0.18,
+      "recovery": 0.55,
+      "damage_scale": 1.8,
+      "stamina_cost": 16,
+      "break_scale": 1.8
+    },
+    {
+      "id": "air_drop",
+      "startup": 0.25,
+      "active": 0.14,
+      "recovery": 0.38,
+      "damage_scale": 1.25,
+      "stamina_cost": 8,
+      "break_scale": 1.1
+    },
+    {
+      "id": "quick_draw",
+      "startup": 0.12,
+      "active": 0.1,
+      "recovery": 0.3,
+      "damage_scale": 0.9,
+      "stamina_cost": 5,
+      "break_scale": 0.6
+    },
+    {
+      "id": "returning_edge",
+      "startup": 0.1,
+      "active": 0.14,
+      "recovery": 0.32,
+      "damage_scale": 1.45,
+      "stamina_cost": 8,
+      "break_scale": 1.4
+    },
+    {
+      "id": "heavy_light_1",
+      "startup": 0.26,
+      "active": 0.16,
+      "recovery": 0.36,
+      "damage_scale": 1.3,
+      "stamina_cost": 0,
+      "break_scale": 1.2
+    },
+    {
+      "id": "heavy_light_2",
+      "startup": 0.34,
+      "active": 0.2,
+      "recovery": 0.52,
+      "damage_scale": 1.65,
+      "stamina_cost": 5,
+      "break_scale": 1.5
+    },
+    {
+      "id": "charged_arc",
+      "startup": 0.7,
+      "active": 0.22,
+      "recovery": 0.7,
+      "damage_scale": 2.4,
+      "stamina_cost": 22,
+      "break_scale": 2.5
+    },
+    {
+      "id": "falling_brand",
+      "startup": 0.32,
+      "active": 0.18,
+      "recovery": 0.48,
+      "damage_scale": 1.8,
+      "stamina_cost": 12,
+      "break_scale": 1.7
+    },
+    {
+      "id": "shoulder_turn",
+      "startup": 0.2,
+      "active": 0.16,
+      "recovery": 0.42,
+      "damage_scale": 1.1,
+      "stamina_cost": 7,
+      "break_scale": 1
+    },
+    {
+      "id": "iron_reply",
+      "startup": 0.16,
+      "active": 0.18,
+      "recovery": 0.44,
+      "damage_scale": 1.8,
+      "stamina_cost": 10,
+      "break_scale": 2
+    },
+    {
+      "id": "reach_1",
+      "startup": 0.2,
+      "active": 0.14,
+      "recovery": 0.28,
+      "damage_scale": 0.95,
+      "stamina_cost": 0,
+      "break_scale": 0.9
+    },
+    {
+      "id": "reach_2",
+      "startup": 0.22,
+      "active": 0.14,
+      "recovery": 0.3,
+      "damage_scale": 1.05,
+      "stamina_cost": 0,
+      "break_scale": 1
+    },
+    {
+      "id": "reach_3",
+      "startup": 0.3,
+      "active": 0.18,
+      "recovery": 0.46,
+      "damage_scale": 1.5,
+      "stamina_cost": 5,
+      "break_scale": 1.5
+    },
+    {
+      "id": "vaulting_sweep",
+      "startup": 0.46,
+      "active": 0.2,
+      "recovery": 0.56,
+      "damage_scale": 1.9,
+      "stamina_cost": 18,
+      "break_scale": 1.8
+    },
+    {
+      "id": "sky_pin",
+      "startup": 0.28,
+      "active": 0.16,
+      "recovery": 0.4,
+      "damage_scale": 1.35,
+      "stamina_cost": 9,
+      "break_scale": 1.2
+    },
+    {
+      "id": "retreating_thrust",
+      "startup": 0.16,
+      "active": 0.12,
+      "recovery": 0.34,
+      "damage_scale": 1,
+      "stamina_cost": 6,
+      "break_scale": 0.8
+    },
+    {
+      "id": "shaft_check",
+      "startup": 0.12,
+      "active": 0.14,
+      "recovery": 0.34,
+      "damage_scale": 1.35,
+      "stamina_cost": 8,
+      "break_scale": 1.6
+    }
+  ],
+  "weapon_skills": [
+    {
+      "id": "weapon_skill_arc_cut",
+      "name": "Arc Cut",
+      "weapon_id": "weapon_wayfarer_blade",
+      "energy_cost": 18,
+      "cooldown": 7,
+      "damage_scale": 2.2,
+      "break_scale": 1.4
+    },
+    {
+      "id": "weapon_skill_groundbreak",
+      "name": "Groundbreak",
+      "weapon_id": "weapon_ember_greatblade",
+      "energy_cost": 26,
+      "cooldown": 12,
+      "damage_scale": 2.8,
+      "break_scale": 2.8
+    },
+    {
+      "id": "weapon_skill_spiral_reach",
+      "name": "Spiral Reach",
+      "weapon_id": "weapon_ridge_polearm",
+      "energy_cost": 22,
+      "cooldown": 9,
+      "damage_scale": 2.35,
+      "break_scale": 1.7
+    }
+  ],
+  "balance": {
+    "scaling_grade_values": {
+      "E": 0.35,
+      "D": 0.55,
+      "C": 0.75,
+      "B": 1,
+      "A": 1.25,
+      "S": 1.5
+    },
+    "no_infinite_combo": true,
+    "stamina_regen_pauses_during_attack": true,
+    "weapon_swap_policy": "safe_state_only",
+    "animation_cancel_policy": "explicit_cancel_windows_only"
+  }
+}
