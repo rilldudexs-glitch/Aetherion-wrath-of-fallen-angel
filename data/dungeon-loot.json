@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "dungeon_rewards": [
+    {
+      "dungeon_id": "dungeon_quiet_shrine",
+      "first_clear_reward": "reward_shrine_guardian_first_clear",
+      "repeat_reward": "reward_shrine_guardian_repeat",
+      "bonus_drop_table_id": "drop_shrine_guardian"
+    },
+    {
+      "dungeon_id": "dungeon_skyforge_echo",
+      "first_clear_reward": "reward_skyforge_sentinel_first_clear",
+      "repeat_reward": "reward_skyforge_sentinel_repeat",
+      "bonus_drop_table_id": "drop_skyforge_sentinel"
+    }
+  ],
+  "drop_tables": [
+    {
+      "id": "drop_shrine_guardian",
+      "source_boss_id": "boss_shrine_guardian",
+      "rolls": 1,
+      "entries": [
+        {
+          "item_id": "art_galeweave_token",
+          "weight": 8,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "material_resonance_shard",
+          "weight": 22,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "gear_guardian_token",
+          "weight": 12,
+          "min": 1,
+          "max": 1
+        }
+      ],
+      "pity": {
+        "enabled": true,
+        "eligible_clear_count": 12,
+        "guaranteed_entry_item_id": "art_galeweave_token",
+        "counts_only_completed_repeat_clears": true
+      }
+    },
+    {
+      "id": "drop_skyforge_sentinel",
+      "source_boss_id": "boss_skyforge_sentinel",
+      "rolls": 1,
+      "entries": [
+        {
+          "item_id": "art_cinderforge_token",
+          "weight": 7,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "art_stoneward_token",
+          "weight": 7,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "art_lumenveil_token",
+          "weight": 3,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "item_id": "material_skyglass",
+          "weight": 28,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "pity": {
+        "enabled": true,
+        "eligible_clear_count": 15,
+        "guaranteed_entry_item_id": "art_cinderforge_token",
+        "counts_only_completed_repeat_clears": true
+      }
+    }
+  ],
+  "collection_rules": {
+    "unique_art_unlock_persists": true,
+    "duplicate_token_conversion_item_id": "material_resonance_shard",
+    "duplicate_token_conversion_count": 2,
+    "first_clear_and_repeat_rolls_are_separate": true,
+    "claim_key": "save_slot_id:source_id:clear_index:drop_table_id"
+  },
+  "farming_rules": {
+    "boss_drop_roll_once_per_completed_clear": true,
+    "no_roll_on_abandon": true,
+    "no_roll_on_defeat": true,
+    "anti_reset_exploit_persist_clear_index": true
+  }
+}
