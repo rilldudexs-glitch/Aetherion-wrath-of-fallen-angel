@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "balance_note": "Initial tuning targets only. Curves must be playtested on the actual device.",
+  "level": {
+    "max_level_prototype": 20,
+    "exp_curve": {
+      "type": "polynomial",
+      "formula": "base_exp * level^1.35",
+      "base_exp": 80
+    },
+    "overflow_policy": "store_unspent_exp",
+    "level_up": {
+      "restore_health": true,
+      "restore_energy": true,
+      "grant_attribute_points": 3
+    }
+  },
+  "attributes": [
+    {
+      "id": "vitality",
+      "name": "Vitality",
+      "effect": "max_health",
+      "per_point": 12
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "effect": "melee_damage",
+      "per_point": 1.5
+    },
+    {
+      "id": "technique",
+      "name": "Technique",
+      "effect": "skill_damage_and_energy_efficiency",
+      "per_point": 1
+    },
+    {
+      "id": "endurance",
+      "name": "Endurance",
+      "effect": "max_energy_and_stamina",
+      "per_point": 8
+    }
+  ],
+  "mastery": {
+    "enabled": true,
+    "tracks": [
+      "weapon_mastery",
+      "discipline_mastery"
+    ],
+    "cap_prototype": 10,
+    "xp_sources": [
+      "combat",
+      "activity_completion",
+      "training_contract"
+    ],
+    "duplicate_reward_policy": "convert_to_mastery_xp"
+  },
+  "skill_tree": {
+    "points_per_level": 1,
+    "branches": [
+      "offense",
+      "survival",
+      "mobility"
+    ],
+    "respec": {
+      "available_at": "trainer_service",
+      "cost_currency": "silver_marks",
+      "cost_base": 100,
+      "confirmation_required": true
+    }
+  },
+  "unlock_rules": [
+    {
+      "id": "unlock_trial_access",
+      "requires": [
+        "level:5",
+        "quest:quest_shrine_signal"
+      ],
+      "grants": [
+        "activity:activity_shrine_trial"
+      ]
+    },
+    {
+      "id": "unlock_skyforge",
+      "requires": [
+        "level:14",
+        "quest:quest_skyforge_path"
+      ],
+      "grants": [
+        "activity:activity_skyforge_trial"
+      ]
+    }
+  ],
+  "anti_exploit": {
+    "server_not_required": true,
+    "validate_rewards_against_activity_state": true,
+    "clamp_negative_values": true,
+    "prevent_duplicate_claims": true
+  }
+}
