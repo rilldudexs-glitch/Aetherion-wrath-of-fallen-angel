@@ -190,5 +190,57 @@
     "then_return_home": true,
     "reset_if_outside_region_bounds": true
   },
-  "multiplayer_not_supported": true
+  "multiplayer_not_supported": true,
+  "attacks": [
+    {
+      "id": "attack_claw_swipe",
+      "kind": "melee_arc",
+      "range": 2.1,
+      "windup_seconds": 0.65,
+      "active_seconds": 0.18,
+      "recovery_seconds": 0.85,
+      "damage_multiplier": 0.9,
+      "telegraph": "short_forward_scratch"
+    },
+    {
+      "id": "attack_scout_bolt",
+      "kind": "projectile",
+      "range": 9,
+      "windup_seconds": 0.9,
+      "active_seconds": 0.12,
+      "recovery_seconds": 1.15,
+      "damage_multiplier": 0.8,
+      "telegraph": "ranged_glow"
+    },
+    {
+      "id": "attack_close_kick",
+      "kind": "melee_line",
+      "range": 2,
+      "windup_seconds": 0.55,
+      "active_seconds": 0.16,
+      "recovery_seconds": 0.9,
+      "damage_multiplier": 0.95,
+      "telegraph": "foot_shift"
+    },
+    {
+      "id": "attack_guard_slam",
+      "kind": "melee_ground",
+      "range": 3,
+      "windup_seconds": 1.1,
+      "active_seconds": 0.25,
+      "recovery_seconds": 1.4,
+      "damage_multiplier": 1.5,
+      "telegraph": "weapon_raise"
+    },
+    {
+      "id": "attack_guard_sweep",
+      "kind": "melee_arc",
+      "range": 2.8,
+      "windup_seconds": 0.85,
+      "active_seconds": 0.2,
+      "recovery_seconds": 1.2,
+      "damage_multiplier": 1.2,
+      "telegraph": "wide_should_turn"
+    }
+  ]
 }
