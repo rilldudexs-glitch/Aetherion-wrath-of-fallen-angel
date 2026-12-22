@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "travel_rules": {
+    "fast_travel_requires_discovery": true,
+    "combat_blocks_travel": true,
+    "activity_instance_blocks_travel": true,
+    "spawn_fallback": "nearest_safe_anchor",
+    "never_spawn_inside_hazard": true
+  },
+  "regions": [
+    {
+      "region_id": "region_verdant_frontier",
+      "default_unlocked": true,
+      "entry_anchor": "anchor_hearthstead",
+      "recommended_level": [
+        1,
+        8
+      ],
+      "connections": [
+        "region_ashen_highlands"
+      ]
+    },
+    {
+      "region_id": "region_ashen_highlands",
+      "default_unlocked": false,
+      "requires": {
+        "level": 8,
+        "quest_id": "quest_guardian_trial"
+      },
+      "entry_anchor": "anchor_ashen_gate",
+      "recommended_level": [
+        8,
+        16
+      ],
+      "connections": [
+        "region_verdant_frontier"
+      ]
+    }
+  ],
+  "anchors": [
+    {
+      "id": "anchor_hearthstead",
+      "region_id": "region_verdant_frontier",
+      "safe": true
+    },
+    {
+      "id": "anchor_watchfield",
+      "region_id": "region_verdant_frontier",
+      "safe": true
+    },
+    {
+      "id": "anchor_shrine",
+      "region_id": "region_verdant_frontier",
+      "safe": true
+    },
+    {
+      "id": "anchor_ashen_gate",
+      "region_id": "region_ashen_highlands",
+      "safe": true
+    },
+    {
+      "id": "anchor_skyforge",
+      "region_id": "region_ashen_highlands",
+      "safe": true
+    }
+  ],
+  "portals": [
+    {
+      "id": "portal_ashen_gate",
+      "from_region": "region_verdant_frontier",
+      "to_region": "region_ashen_highlands",
+      "requires_level": 8,
+      "requires_quest": "quest_guardian_trial",
+      "destination_anchor": "anchor_ashen_gate"
+    }
+  ],
+  "recovery": {
+    "on_invalid_position": "move_to_nearest_safe_anchor",
+    "on_missing_region": "load_default_region",
+    "on_activity_exit": "return_to_activity_entry_anchor"
+  }
+}
