@@ -20,7 +20,11 @@
     "quests",
     "activities",
     "settings",
-    "checksum"
+    "checksum",
+    "mastery_state",
+    "weapon_awakening",
+    "equipment_progression",
+    "endgame_records"
   ],
   "player": {
     "fields": [
@@ -57,7 +61,11 @@
       "unlocked_skills",
       "skill_points",
       "titles",
-      "collection_flags"
+      "collection_flags",
+      "weapon_family_mastery",
+      "discipline_mastery",
+      "mastery_xp",
+      "unlocked_weapon_paths"
     ]
   },
   "inventory": {
@@ -65,7 +73,9 @@
       "currency",
       "items",
       "equipment",
-      "materials"
+      "materials",
+      "gems",
+      "enchanting_materials"
     ]
   },
   "quests": {
@@ -85,7 +95,10 @@
       "contract_progress",
       "claimed_contract_ids",
       "world_event_states",
-      "world_event_cooldowns"
+      "world_event_cooldowns",
+      "endgame_checkpoints",
+      "endgame_records",
+      "mastery_challenge_medals"
     ]
   },
   "reliability": {
@@ -95,12 +108,27 @@
     "unknown_fields": "ignore_and_preserve_when_possible",
     "corrupt_save": "offer_backup_or_new_slot_never_silently_overwrite",
     "migration": "sequential_versioned_migrations",
-    "duplicate_reward_protection": "persistent_claim_id",
+    "duplicate_reward_protection": "persistent_claim_id_and_event_id",
     "position_validation": "region_bounds_and_safe_anchor_fallback"
   },
   "privacy": {
     "offline_only": true,
     "no_telemetry": true,
     "no_account_required": true
+  },
+  "weapon_awakening": {
+    "fields": [
+      "weapon_instance_id",
+      "awakening_stage",
+      "selected_path_id",
+      "unlocked_passive_ids"
+    ]
+  },
+  "equipment_progression": {
+    "fields": [
+      "upgrade_ranks",
+      "enchantment_ranks",
+      "socketed_gem_ids"
+    ]
   }
 }
