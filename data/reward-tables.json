@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "reward_tables": [
+    {"id":"reward_field_stalker","guaranteed_exp":12,"guaranteed_currency_min":2,"guaranteed_currency_max":4,"guaranteed_materials":[{"item_id":"material_woven_fiber","min":1,"max":1}],"weighted_optional_rewards":[],"pity_group_id":null},
+    {"id":"reward_ridge_scout","guaranteed_exp":28,"guaranteed_currency_min":5,"guaranteed_currency_max":8,"guaranteed_materials":[{"item_id":"material_ash_fragment","min":1,"max":1}],"weighted_optional_rewards":[],"pity_group_id":null},
+    {"id":"reward_ash_guard","guaranteed_exp":34,"guaranteed_currency_min":7,"guaranteed_currency_max":10,"guaranteed_materials":[{"item_id":"material_ash_fragment","min":1,"max":2}],"weighted_optional_rewards":[],"pity_group_id":null},
+    {"id":"reward_shrine_guardian_first_clear","guaranteed_exp":120,"guaranteed_currency_min":60,"guaranteed_currency_max":60,"guaranteed_materials":[{"item_id":"material_woven_fiber","min":5,"max":5}],"weighted_optional_rewards":[{"item_id":"item_guardian_emblem","weight":1}],"pity_group_id":null},
+    {"id":"reward_shrine_guardian_repeat","guaranteed_exp":45,"guaranteed_currency_min":18,"guaranteed_currency_max":25,"guaranteed_materials":[{"item_id":"material_woven_fiber","min":2,"max":3}],"weighted_optional_rewards":[],"pity_group_id":null},
+    {"id":"reward_skyforge_sentinel_first_clear","guaranteed_exp":360,"guaranteed_currency_min":150,"guaranteed_currency_max":150,"guaranteed_materials":[{"item_id":"material_ash_fragment","min":8,"max":8}],"weighted_optional_rewards":[],"pity_group_id":null},
+    {"id":"reward_skyforge_sentinel_repeat","guaranteed_exp":110,"guaranteed_currency_min":45,"guaranteed_currency_max":60,"guaranteed_materials":[{"item_id":"material_ash_fragment","min":2,"max":4}],"weighted_optional_rewards":[],"pity_group_id":null}
+  ]
+}
