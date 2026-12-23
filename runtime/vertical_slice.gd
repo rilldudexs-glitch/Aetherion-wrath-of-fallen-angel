@@ -19,6 +19,10 @@ var boss_attack_pattern := 0
 var boss_pattern_timer := 0.0
 var boss_windup := 0.0
 var boss_phase_banner_timer := 0.0
+var camera_shake_timer := 0.0
+var camera_shake_strength := 0.0
+var skill_synergy_timer := 0.0
+var counter_synergy_timer := 0.0
 var enemy_strafe_timer := 0.0
 var enemy_strafe_sign := 1.0
 var enemy_attack_style := 0
@@ -126,6 +130,7 @@ func _build_world() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -28, 0)
 	sun.light_energy = 1.15
+	sun.shadow_enabled = false
 	add_child(sun)
 
 	var ground := StaticBody3D.new()
@@ -389,6 +394,9 @@ func _update_player(delta: float) -> void:
 	enemy_stagger_timer = maxf(0.0, enemy_stagger_timer - delta)
 	boss_stagger_timer = maxf(0.0, boss_stagger_timer - delta)
 	boss_phase_banner_timer = maxf(0.0, boss_phase_banner_timer - delta)
+	camera_shake_timer = maxf(0.0, camera_shake_timer - delta)
+	skill_synergy_timer = maxf(0.0, skill_synergy_timer - delta)
+	counter_synergy_timer = maxf(0.0, counter_synergy_timer - delta)
 	enemy_strafe_timer = maxf(0.0, enemy_strafe_timer - delta)
 	var input_vector := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	input_vector += joystick_vector
@@ -515,6 +523,11 @@ func _try_player_attack() -> void:
 	var airborne := not player.is_on_floor()
 	var damage: float = float(profile.damage[combo_step - 1])
 	var break_power: float = float((profile.get("break", []) as Array)[combo_step - 1])
+	if skill_synergy_timer > 0.0 and combo_step == chain_length:
+		damage *= 1.18
+		break_power *= 1.15
+		skill_synergy_timer = 0.0
+		status_label.text = "DISCIPLINE SYNERGY — finisher empowered!"
 	var reach := float(profile.reach)
 	if airborne:
 		damage *= 1.25
@@ -556,6 +569,11 @@ func _try_heavy_attack(charge_seconds: float = 0.0) -> void:
 		heavy_bonus += float(branch_passive.get("value", 0.0))
 	var damage := float(profile.heavy) * charge_scale
 	var break_power := float(profile.heavy_break) * charge_scale
+	if counter_synergy_timer > 0.0:
+		damage *= 1.2
+		break_power *= 1.2
+		counter_synergy_timer = 0.0
+		status_label.text = "COUNTER SYNERGY — heavy punish!"
 	var counter_scale := 1.0
 	if dodge_counter_timer > 0.0:
 		counter_scale = 1.2
@@ -598,6 +616,10 @@ func _apply_player_hit(damage: float, knockback: float, break_power: float = 10.
 	if distance <= reach + 0.15 and distance > 0.01 and facing.dot(offset.normalized()) > 0.1:
 		var final_damage: float = damage if includes_melee_bonus else damage + ProgressionRuntime.get_melee_damage_bonus()
 		enemy_hp = maxf(0.0, enemy_hp - final_damage)
+		var critical_feedback := attack_style == 4 or attack_style == 6 or (attack_style == 3 and combo_step >= 3)
+		CombatFeedbackRuntime.show_damage(get_tree().current_scene, enemy.global_position + Vector3(0, 2.15, 0), roundi(final_damage), critical_feedback)
+		CombatFeedbackRuntime.spawn_impact(get_tree().current_scene, enemy.global_position + Vector3(0, 0.95, 0), critical_feedback)
+		_trigger_camera_shake(0.075 if boss_active or critical_feedback else 0.035)
 		ultimate_meter = minf(100.0, ultimate_meter + 8.0)
 		if boss_active:
 			boss_break_gauge += break_power
@@ -620,6 +642,10 @@ func _apply_player_hit(damage: float, knockback: float, break_power: float = 10.
 				_defeat_boss()
 			else:
 				_defeat_enemy()
+
+func _trigger_camera_shake(strength: float) -> void:
+	camera_shake_timer = maxf(camera_shake_timer, 0.16)
+	camera_shake_strength = maxf(camera_shake_strength, strength)
 
 func _start_dungeon() -> void:
 	if dungeon_active or boss_active:
@@ -687,6 +713,7 @@ func _update_boss_ai(delta: float) -> void:
 				guard_timer = 0.0
 				boss_stagger_timer = 1.35
 				ultimate_meter = minf(100.0, ultimate_meter + 35.0)
+				counter_synergy_timer = 2.0
 				status_label.text = "BOSS PARRIED! Major punish window."
 			elif distance <= attack_range and dodge_timer <= 0.0:
 				var base_damage := [18.0, 22.0, 27.0][boss_attack_pattern]
@@ -699,6 +726,7 @@ func _update_boss_ai(delta: float) -> void:
 				boss_stagger_timer = 0.55
 				ultimate_meter = minf(100.0, ultimate_meter + 25.0)
 				dodge_counter_timer = 0.72
+				counter_synergy_timer = 2.0
 				status_label.text = "PERFECT DODGE! Guardian exposed — counter ready."
 			else:
 				status_label.text = "Guardian attack missed."
@@ -770,6 +798,11 @@ func _defeat_enemy() -> void:
 	enemy.visible = false
 	enemy.set_physics_process(false)
 	GameEvents.publish("defeat", "enemy_field_stalker")
+	var world_event_result: Dictionary = WorldEventRuntime.register_enemy_defeat("enemy_field_stalker")
+	if bool(world_event_result.get("completed", false)):
+		status_label.text = "World event cleared! Reward claimed."
+	elif bool(world_event_result.get("ok", false)):
+		status_label.text = "World event wave progress: %d/%d" % [int(world_event_result.get("wave", 1)), int(world_event_result.get("wave_count", 2))]
 	ProgressionRuntime.award_enemy_defeat("enemy_field_stalker")
 	MasteryRuntime.award_enemy_defeat("enemy_field_stalker", "enemy_field_stalker:" + str(ProgressionRuntime.reward_sequence))
 	status_label.text = "Field Stalker defeated! Loot added to inventory."
@@ -807,14 +840,20 @@ func _update_enemy(delta: float) -> void:
 				enemy_stagger_timer = 1.25
 				enemy_recovery = 0.9
 				ultimate_meter = minf(100.0, ultimate_meter + 30.0)
+				counter_synergy_timer = 2.0
 				status_label.text = "PARRY! Enemy staggered."
 			elif distance <= ENEMY_ATTACK_RANGE + 0.3 and dodge_timer <= 0.0:
-				player_hp = maxf(0.0, player_hp - ProgressionRuntime.get_incoming_damage(12.0))
+				var stalker_damage: float = [14.0, 9.0, 12.0][enemy_attack_style]
+				var resolved_damage := ProgressionRuntime.get_incoming_damage(stalker_damage)
+				player_hp = maxf(0.0, player_hp - resolved_damage)
+				CombatFeedbackRuntime.show_damage(get_tree().current_scene, player.global_position + Vector3(0, 2.0, 0), roundi(resolved_damage), false)
+				_trigger_camera_shake(0.045)
 			elif perfect_dodge_ready:
 				perfect_dodge_ready = false
 				enemy_stagger_timer = 0.75
 				ultimate_meter = minf(100.0, ultimate_meter + 22.0)
 				dodge_counter_timer = 0.72
+				counter_synergy_timer = 2.0
 				status_label.text = "PERFECT DODGE! Counter window."
 			enemy_recovery = 0.65
 	elif enemy_stagger_timer > 0.0:
@@ -842,10 +881,10 @@ func _update_enemy(delta: float) -> void:
 		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 12.0 * delta)
 		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 12.0 * delta)
 	if enemy_windup <= 0.0 and enemy_recovery <= 0.0 and enemy_attack_timer <= 0.0 and distance <= ENEMY_ATTACK_RANGE:
-		enemy_attack_style = (enemy_attack_style + 1) % 2
-		enemy_windup = 0.72 if enemy_attack_style == 0 else 0.48
-		enemy_attack_timer = 1.9 if enemy_attack_style == 0 else 2.15
-		status_label.text = "Field Stalker: %s" % ("heavy bite — parry or dodge" if enemy_attack_style == 0 else "quick claw — watch the timing")
+		enemy_attack_style = (enemy_attack_style + 1) % 3
+		enemy_windup = [0.72, 0.48, 0.9][enemy_attack_style]
+		enemy_attack_timer = [1.9, 2.15, 2.4][enemy_attack_style]
+		status_label.text = "Field Stalker: %s" % ["heavy bite — parry or dodge", "quick claw — watch the timing", "delayed feint — don't dodge early"][enemy_attack_style]
 	enemy.velocity.y -= GRAVITY * delta
 	enemy.move_and_slide()
 
@@ -853,6 +892,13 @@ func _update_camera(delta: float) -> void:
 	if camera_rig == null or player == null:
 		return
 	var follow_weight := 1.0 - exp(-8.0 * delta)
+	var shake := Vector3.ZERO
+	if camera_shake_timer > 0.0:
+		var phase := elapsed * 72.0
+		shake = Vector3(sin(phase), cos(phase * 0.83), 0.0) * camera_shake_strength * (camera_shake_timer / 0.16)
+	else:
+		camera_shake_strength = 0.0
+	camera.position = Vector3(0, 4.6, 8.2) + shake
 	camera_rig.global_position = camera_rig.global_position.lerp(player.global_position, follow_weight)
 	camera.look_at(player.global_position + Vector3(0, 1.0, 0), Vector3.UP)
 
@@ -949,6 +995,7 @@ func _build_hud() -> void:
 	_add_action_button(layer, "ULTIMATE", Vector2(-450, -205), _request_ultimate)
 	_add_action_button(layer, "SWAP", Vector2(-450, -75), _cycle_weapon)
 	_add_action_button(layer, "SHRINE TRIAL", Vector2(-470, -75), _start_dungeon)
+	_add_action_button(layer, "FIELD EVENT", Vector2(-470, -10), _start_greenwake_event)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
 	discover.position = Vector2(-170, -10)
@@ -1374,6 +1421,7 @@ func _try_cast_skill() -> void:
 	var weapon_result: Dictionary = WeaponSkillRuntime.cast_equipped_skill()
 	if bool(weapon_result.get("ok", false)):
 		_apply_player_hit(float(weapon_result.get("damage", 0.0)), 5.5, 24.0, PLAYER_ATTACK_RANGE + 0.35, true)
+		skill_synergy_timer = 3.0
 		status_label.text = "%s!  •  %.0f damage" % [str(weapon_result.get("name", "Weapon Skill")), float(weapon_result.get("damage", 0.0))]
 		return
 	var result: Dictionary = LoadoutRuntime.try_cast_skill("skill_rising_arc")
@@ -1382,6 +1430,7 @@ func _try_cast_skill() -> void:
 		return
 	var mastery_bonus := MasteryRuntime.get_equipped_weapon_effect("skill_damage")
 	_apply_player_hit(float(result.get("damage", 28.0)) * (1.0 + mastery_bonus), 5.5)
+	skill_synergy_timer = 3.0
 	status_label.text = "%s!  •  %.0f damage" % [str(result.get("name", "Skill")), float(result.get("damage", 28.0))]
 
 func _unlock_and_cast_guarded_step() -> void:
@@ -1471,6 +1520,10 @@ func _request_dodge() -> void:
 
 func _request_jump() -> void:
 	jump_requested = true
+
+func _start_greenwake_event() -> void:
+	var result: Dictionary = WorldEventRuntime.start_event("event_greenwake_field_patrol")
+	status_label.text = str(result.get("reason", "Unusual Field Patrol started — defeat the marked Field Stalkers."))
 
 func _discover_watchfield() -> void:
 	var landmark_position := Vector3(0.0, 0.0, -20.0)
