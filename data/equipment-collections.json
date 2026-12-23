@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "collections": [
+    {
+      "id": "collection_wayfarer",
+      "name": "Wayfarer Legacy",
+      "equipment_ids": [
+        "gear_wayfarer_blade",
+        "gear_watchfield_coat",
+        "gear_guardian_token"
+      ],
+      "reward": {
+        "item_id": "material_resonance_shard",
+        "count": 3,
+        "currency": 150
+      }
+    },
+    {
+      "id": "collection_emberwatch",
+      "name": "Emberwatch Arsenal",
+      "equipment_ids": [
+        "gear_rootbound_wrap",
+        "gear_emberwatch_edge",
+        "gear_stormglass_charm",
+        "gear_lunar_archon_circlet",
+        "gear_skyforge_greaves",
+        "gear_cinderforged_saber"
+      ],
+      "reward": {
+        "item_id": "material_cinder_heart",
+        "count": 2,
+        "currency": 400
+      }
+    }
+  ]
+}
