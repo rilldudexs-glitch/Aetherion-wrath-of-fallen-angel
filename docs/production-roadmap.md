@@ -1,65 +1,70 @@
 # Production Roadmap
 
-This roadmap is for the original offline 3D RPG, not for recreating Sailor Piece content.
+This roadmap covers the original offline 3D action RPG. Research references are used only for broad design patterns; all shipped names, characters, regions, quests, art, and content remain original.
 
 ## Phase 0 — Pre-production
-- [x] Create a separate Sailor Piece research archive.
-- [x] Record evidence labels and known uncertainty.
-- [x] Draft the original game design document.
-- [x] Define offline adaptation and technical architecture.
+- [x] Create a separate research archive and record evidence/uncertainty.
+- [x] Draft the original game design document and offline-first architecture.
 - [x] Define stable data records and balancing rules.
-- [ ] Choose and lock the project title.
-- [ ] Lock engine version and Android renderer after a device test.
+- [x] Set the working project title to Aetherion: Wrath of Fallen Angel.
+- [x] Set the baseline engine to Godot 4.4.1 and Compatibility renderer for low-end Android; final device confirmation remains required.
+- [ ] Finalize scope, engine patch, and renderer after Redmi 7 device testing.
 
-## Phase 1 — Vertical slice
+## Phase 1 — Vertical Slice
 **Goal:** one small but complete playable loop.
-- [ ] Main menu and settings.
-- [ ] Local save slots.
+- [ ] Main menu, settings, and clear new-game flow.
+- [ ] Reliable local save slots, backup, and recovery.
 - [x] Third-person movement and camera prototype.
-- [x] One small region with a safe hub graybox.
-- [x] One NPC interaction and quest chain prototype.
-- [x] One enemy archetype and one boss prototype.
-- [x] EXP, attributes, inventory, one discipline, and active skills.
-- [x] One reward chest / activity reward flow.
-- [ ] Android profiling on a low-end device.
+- [x] Starter hub/region graybox and discovery events.
+- [x] NPC quest chain prototype.
+- [x] Enemy and boss prototypes with combat feedback.
+- [x] EXP, attributes, inventory, mastery, equipment, and active-skill foundations.
+- [x] Reward and activity loop foundations.
+- [ ] Complete the end-to-end start → quest → boss → reward → save → reload acceptance test.
+- [ ] Profile on the target low-end Android device.
 
-## Phase 2 — Core RPG foundation
-- [x] Enemy AI and combat archetype data (actor integration remains).
-- [x] Mastery progression.
-- [x] Skill and weapon progression foundations.
-- [x] Crafting and materials.
-- [ ] Region transition and world map.
-- [x] Side-quest and exploration data foundations.
-- [ ] Reliable save migration.
+## Phase 2 — Core RPG Foundation
+- [x] Data-driven progression, mastery, equipment, crafting, materials, and skill foundations.
+- [x] Enemy archetype and boss phase data; full actor integration remains.
+- [x] Quest, exploration, faction, story, travel, and world-unlock data foundations.
+- [ ] Integrate region transitions, map navigation, and fast-travel anchors into playable scenes.
+- [ ] Finish save migration, transaction safety, and recovery UI.
+- [ ] Validate all progression gates and prevent softlocks.
 
-## Phase 3 — Activities and content
-- [x] Quiet Shrine dungeon graybox.
-- [ ] Repeatable boss challenge UI and all boss actor integrations.
-- [ ] Full defense activity and endless trial runtime.
-- [ ] Endless trial.
-- [ ] More regions and quest hubs.
-- [ ] More equipment and build options.
+## Phase 3 — Activities and Content
+- [x] Quiet Shrine dungeon graybox and first boss encounter loop.
+- [x] Activity, defense, endless-trial, and boss-challenge design data.
+- [ ] Integrate repeatable boss challenge UI and remaining boss actors.
+- [ ] Implement complete defense and endless-trial runtimes.
+- [ ] Build additional playable regions, quest hubs, and traversal routes.
+- [ ] Add and validate equipment/build variety through playable rewards.
 
-## Phase 4 — Polish and release
-- [x] Low-end Android performance preset data and prototype effect caps; device profiling remains.
-- [ ] UI scale and mobile control customization.
-- [ ] Audio, accessibility, and save recovery.
-- [ ] Full progression balance pass.
-- [ ] Offline test with airplane mode.
-- [ ] Clean Android export and release checklist.
+## Phase 4 — Polish and Release
+- [x] Low-end performance preset data, Compatibility renderer baseline, shadow reduction, and transient-effect caps.
+- [ ] Add scalable UI and configurable mobile controls.
+- [ ] Add audio, accessibility options, and save recovery UX.
+- [ ] Complete progression/economy balance and exploit checks.
+- [ ] Run offline/airplane-mode and save-corruption tests.
+- [ ] Complete Android export, install, smoke test, and release checklist.
+- [ ] Measure frame pacing, memory, thermals, and touch responsiveness on target hardware.
 
-## Non-goals for the first playable build
-- Online multiplayer.
-- Guilds, player trading, or global leaderboards.
-- Huge open world with dozens of unfinished regions.
-- Large roster of build modifiers before combat is fun.
-- Monetization systems.
-- Live events that require internet or device-clock tricks.
+## Phase 5 — Post-Release and Expansion
+**Goal:** expand the finished offline game without destabilizing the core campaign.
+- [x] Define offline endgame modes, collection categories, local records, and bounded difficulty scaling in `data/endgame.json`.
+- [ ] Implement Echo Tower checkpoint/resume and local highest-floor records.
+- [ ] Implement Resonance Rift timed trial and local best-time records.
+- [ ] Implement mastery-family challenges and medal records.
+- [ ] Integrate hidden-boss remnant challenges and collection completion rewards.
+- [ ] Add new original regions, quest arcs, bosses, and equipment in tested content packs.
+- [ ] Add optional challenge modifiers with clear rewards and bounded scaling.
+- [ ] Regression-test old saves, offline behavior, and performance after each content expansion.
+- [ ] Publish version notes and maintain a rollback-safe local save format.
 
-## Exit criteria for the vertical slice
-The slice is ready to expand only when:
-1. A new player can start, understand the controls, complete a quest, defeat the boss, receive rewards, save, quit, and load successfully.
-2. The game remains playable offline.
-3. No progression softlock exists in the slice.
-4. Performance is measured on the actual target device.
-5. The full loop is enjoyable before adding large amounts of content.
+## First playable release non-goals
+- Online multiplayer, guilds, player trading, and global leaderboards.
+- Server-timed live events, daily-login pressure, or online-only progression.
+- An enormous unfinished open world or a large modifier roster before the core loop is fun.
+- Monetization systems before the offline game is stable and complete.
+
+## Exit criteria
+A phase is not complete merely because design data exists. Runtime integration, automated/static validation, and relevant in-game tests must pass. The vertical slice is ready to expand only when a new player can start, understand controls, complete a quest, defeat a boss, receive rewards, save, quit, and reload without a progression softlock; the loop must remain offline and performance must be measured on target hardware.
