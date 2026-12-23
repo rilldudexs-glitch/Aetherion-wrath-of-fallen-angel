@@ -36,18 +36,33 @@
           "phase_id": "phase_guardian_intro",
           "health_range": [
             1,
-            0.65
+            0.66
           ],
           "attack_ids": [
             "boss_attack_shrine_slam",
             "boss_attack_shrine_sweep"
           ],
-          "movement_profile": "slow_committed"
+          "movement_profile": "slow_committed",
+          "transition_lock_seconds": 1.35
         },
         {
           "phase_id": "phase_guardian_shift",
           "health_range": [
-            0.65,
+            0.66,
+            0.32
+          ],
+          "attack_ids": [
+            "boss_attack_shrine_slam",
+            "boss_attack_shrine_sweep",
+            "boss_attack_shrine_charge"
+          ],
+          "movement_profile": "aggressive_telegraphed",
+          "transition_lock_seconds": 1.35
+        },
+        {
+          "phase_id": "phase_guardian_desperation",
+          "health_range": [
+            0.32,
             0
           ],
           "attack_ids": [
@@ -55,9 +70,18 @@
             "boss_attack_shrine_sweep",
             "boss_attack_shrine_charge"
           ],
-          "movement_profile": "aggressive_telegraphed"
+          "movement_profile": "fast_committed",
+          "transition_lock_seconds": 1.35
         }
-      ]
+      ],
+      "phase_rules": {
+        "transition_thresholds": [
+          0.66,
+          0.32
+        ],
+        "phase_transition_invulnerability_seconds": 1.35,
+        "attack_repeat_avoidance": true
+      }
     },
     {
       "boss_id": "boss_skyforge_sentinel",
