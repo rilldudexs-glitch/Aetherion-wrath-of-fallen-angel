@@ -459,7 +459,6 @@ func _start_dodge(direction: Vector3) -> void:
 		dodge_direction = -player.global_basis.z
 	player.velocity.x = dodge_direction.x * 10.0
 	player.velocity.z = dodge_direction.z * 10.0
-	dodge_counter_timer = 0.72
 
 func _get_weapon_profile() -> Dictionary:
 	var equipped_id := str(LoadoutRuntime.equipped.get("weapon", "gear_wayfarer_blade"))
@@ -486,7 +485,7 @@ func _try_player_attack() -> void:
 	attack_style = combo_step
 	var airborne := not player.is_on_floor()
 	var damage: float = float(profile.damage[combo_step - 1])
-	var break_power: float = float(profile.break[combo_step - 1])
+	var break_power: float = float((profile.get("break", []) as Array)[combo_step - 1])
 	var reach := float(profile.reach)
 	if airborne:
 		damage *= 1.25
@@ -659,7 +658,8 @@ func _update_boss_ai(delta: float) -> void:
 				perfect_dodge_ready = false
 				boss_stagger_timer = 0.55
 				ultimate_meter = minf(100.0, ultimate_meter + 25.0)
-				status_label.text = "PERFECT DODGE! Guardian exposed."
+				dodge_counter_timer = 0.72
+				status_label.text = "PERFECT DODGE! Guardian exposed — counter ready."
 			else:
 				status_label.text = "Guardian attack missed."
 			boss_pattern_timer = 1.0 if boss_phase == 1 else 0.72
@@ -763,6 +763,7 @@ func _update_enemy(delta: float) -> void:
 				perfect_dodge_ready = false
 				enemy_stagger_timer = 0.75
 				ultimate_meter = minf(100.0, ultimate_meter + 22.0)
+				dodge_counter_timer = 0.72
 				status_label.text = "PERFECT DODGE! Counter window."
 			enemy_recovery = 0.65
 	elif enemy_stagger_timer > 0.0:
