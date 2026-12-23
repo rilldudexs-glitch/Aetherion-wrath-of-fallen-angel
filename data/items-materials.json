@@ -162,6 +162,15 @@
       "stack_limit": 1,
       "sell_value": 0,
       "description": "A map fragment recovered from a hidden cache."
+    },
+    {
+      "id": "material_cinder_heart",
+      "display_name": "Cinder Heart",
+      "category": "material",
+      "rarity": "epic",
+      "stack_limit": 99,
+      "sell_value": 25,
+      "description": "A concentrated core used for weapon awakening and advanced refinement."
     }
   ],
   "recipes": [
