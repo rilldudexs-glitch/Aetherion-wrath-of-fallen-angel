@@ -205,7 +205,7 @@ func get_weapon_awakening_passive(item_id: String) -> Dictionary:
 	return {"active": true, "path_id": str(path.get("path_id", "")), "name": str(path.get("name", "")), "passive_id": str(path.get("passive_id", "")), "effect": str(path.get("effect", "")), "value": float(path.get("value", 0.0)), "stage": int(awakening_stages[item_id])}
 
 func get_equipment_collection_summary() -> Dictionary:
-	var collections := _read_json("res://data/equipment-collections.json").get("collections", [])
+	var collections: Array = _read_json("res://data/equipment-collections.json").get("collections", [])
 	var result: Array = []
 	for collection in collections:
 		var members: Array = collection.get("equipment_ids", [])
