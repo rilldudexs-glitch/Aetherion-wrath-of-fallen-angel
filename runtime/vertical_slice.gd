@@ -51,6 +51,18 @@ var dodge_requested := false
 var attack_key_was_down := false
 var heavy_requested := false
 var skill_requested := false
+var parry_key_was_down := false
+var ultimate_key_was_down := false
+var parry_requested := false
+var ultimate_requested := false
+var guard_timer := 0.0
+var perfect_dodge_ready := false
+var enemy_stagger_timer := 0.0
+var boss_stagger_timer := 0.0
+var enemy_break_gauge := 0.0
+var boss_break_gauge := 0.0
+var ultimate_meter := 0.0
+var combat_state_label: Label
 var skill_key_was_down := false
 var heavy_key_was_down := false
 var combo_step := 0
@@ -353,6 +365,9 @@ func _update_player(delta: float) -> void:
 		combo_step = 0
 	attack_anim = maxf(0.0, attack_anim - delta)
 	dodge_timer = maxf(0.0, dodge_timer - delta)
+	guard_timer = maxf(0.0, guard_timer - delta)
+	enemy_stagger_timer = maxf(0.0, enemy_stagger_timer - delta)
+	boss_stagger_timer = maxf(0.0, boss_stagger_timer - delta)
 	var input_vector := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	input_vector += joystick_vector
 	input_vector = input_vector.limit_length(1.0)
@@ -383,6 +398,16 @@ func _update_player(delta: float) -> void:
 		_try_player_attack()
 	attack_key_was_down = attack_key_down
 	attack_requested = false
+	var parry_key_down := Input.is_key_pressed(KEY_G)
+	if parry_requested or (parry_key_down and not parry_key_was_down):
+		_start_parry()
+	parry_key_was_down = parry_key_down
+	parry_requested = false
+	var ultimate_key_down := Input.is_key_pressed(KEY_L)
+	if ultimate_requested or (ultimate_key_down and not ultimate_key_was_down):
+		_try_ultimate()
+	ultimate_key_was_down = ultimate_key_down
+	ultimate_requested = false
 	var heavy_key_down := Input.is_key_pressed(KEY_K)
 	if heavy_requested or (heavy_key_down and not heavy_key_was_down):
 		_try_heavy_attack()
@@ -410,6 +435,7 @@ func _start_dodge(direction: Vector3) -> void:
 	if dodge_timer > 0.0:
 		return
 	dodge_timer = 0.38
+	perfect_dodge_ready = (enemy_windup > 0.0 and enemy_windup <= 0.3) or (boss_windup > 0.0 and boss_windup <= 0.3)
 	var dodge_direction := direction
 	if dodge_direction.length() < 0.1:
 		dodge_direction = -player.global_basis.z
@@ -427,12 +453,16 @@ func _try_player_attack() -> void:
 	attack_anim = 0.24
 	attack_anim_total = 0.24
 	attack_style = combo_step
+	var airborne := not player.is_on_floor()
 	var damage: float = [20.0, 23.0, 30.0][combo_step - 1]
+	if airborne:
+		damage *= 1.25
+		attack_style = 5
 	var mastery_bonus := MasteryRuntime.get_equipped_weapon_effect("light_damage")
 	var branch_passive := WeaponSkillRuntime.get_selected_branch_passive()
 	if str(branch_passive.get("effect", "")) == "light_damage":
 		mastery_bonus += float(branch_passive.get("value", 0.0))
-	_apply_player_hit(damage * (1.0 + mastery_bonus), 2.0 + float(combo_step) * 0.35)
+	_apply_player_hit(damage * (1.0 + mastery_bonus), 2.0 + float(combo_step) * 0.35, 9.0 + float(combo_step) * 4.0)
 	status_label.text = "Combo %d / 3  •  %d damage" % [combo_step, int(damage)]
 
 func _try_heavy_attack() -> void:
@@ -448,18 +478,33 @@ func _try_heavy_attack() -> void:
 	var branch_passive := WeaponSkillRuntime.get_selected_branch_passive()
 	if str(branch_passive.get("effect", "")) == "heavy_damage":
 		heavy_bonus += float(branch_passive.get("value", 0.0))
-	_apply_player_hit(36.0 * (1.0 + heavy_bonus), 4.8)
+	_apply_player_hit(36.0 * (1.0 + heavy_bonus), 4.8, 28.0)
 	status_label.text = "Heavy strike  •  mastery enhanced"
 
-func _apply_player_hit(damage: float, knockback: float) -> void:
+func _apply_player_hit(damage: float, knockback: float, break_power: float = 10.0, reach: float = PLAYER_ATTACK_RANGE, includes_melee_bonus: bool = false) -> void:
 	if enemy_defeated:
 		return
 	var offset := enemy.global_position - player.global_position
 	var distance := offset.length()
 	var facing := -player.global_basis.z
-	if distance <= PLAYER_ATTACK_RANGE + 0.15 and distance > 0.01 and facing.dot(offset.normalized()) > 0.1:
-		var final_damage: float = damage + ProgressionRuntime.get_melee_damage_bonus()
+	if distance <= reach + 0.15 and distance > 0.01 and facing.dot(offset.normalized()) > 0.1:
+		var final_damage: float = damage if includes_melee_bonus else damage + ProgressionRuntime.get_melee_damage_bonus()
 		enemy_hp = maxf(0.0, enemy_hp - final_damage)
+		ultimate_meter = minf(100.0, ultimate_meter + 8.0)
+		if boss_active:
+			boss_break_gauge += break_power
+			if boss_break_gauge >= 130.0:
+				boss_break_gauge = 0.0
+				boss_stagger_timer = 1.15
+				boss_windup = 0.0
+				status_label.text = "GUARDIAN BROKEN — punish window!"
+		else:
+			enemy_break_gauge += break_power
+			if enemy_break_gauge >= 50.0:
+				enemy_break_gauge = 0.0
+				enemy_stagger_timer = 1.0
+				enemy_windup = 0.0
+				status_label.text = "ENEMY STAGGERED — follow up!"
 		enemy.velocity = -facing * knockback
 		enemy_hit_stun = 0.28
 		if enemy_hp <= 0.0:
@@ -525,9 +570,19 @@ func _update_boss_ai(delta: float) -> void:
 		boss_windup = maxf(0.0, boss_windup - delta)
 		if boss_windup <= 0.0:
 			var attack_range := 3.6 if boss_attack_pattern == 0 else 4.8
-			if distance <= attack_range and dodge_timer <= 0.0:
+			if guard_timer > 0.0:
+				guard_timer = 0.0
+				boss_stagger_timer = 1.35
+				ultimate_meter = minf(100.0, ultimate_meter + 35.0)
+				status_label.text = "BOSS PARRIED! Major punish window."
+			elif distance <= attack_range and dodge_timer <= 0.0:
 				player_hp = maxf(0.0, player_hp - ProgressionRuntime.get_incoming_damage(18.0 if boss_phase == 1 else 24.0))
 				status_label.text = "Guardian hit! Dodge the next telegraph."
+			elif perfect_dodge_ready:
+				perfect_dodge_ready = false
+				boss_stagger_timer = 0.55
+				ultimate_meter = minf(100.0, ultimate_meter + 25.0)
+				status_label.text = "PERFECT DODGE! Guardian exposed."
 			else:
 				status_label.text = "Guardian attack missed."
 			boss_pattern_timer = 1.0 if boss_phase == 1 else 0.72
@@ -536,7 +591,10 @@ func _update_boss_ai(delta: float) -> void:
 		boss_windup = 0.9 if boss_phase == 1 else 0.68
 		status_label.text = "GUARDIAN WINDUP: %s — DODGE!" % ("HEAVY SLAM" if boss_attack_pattern == 0 else "WIDE SWEEP")
 	var desired_speed := 1.8 if boss_phase == 1 else 2.6
-	if distance > 2.5 and boss_windup <= 0.0:
+	if boss_stagger_timer > 0.0:
+		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 16.0 * delta)
+		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 16.0 * delta)
+	elif distance > 2.5 and boss_windup <= 0.0:
 		var direction := offset.normalized()
 		enemy.velocity.x = direction.x * desired_speed
 		enemy.velocity.z = direction.z * desired_speed
@@ -616,9 +674,23 @@ func _update_enemy(delta: float) -> void:
 	if enemy_windup > 0.0:
 		enemy_windup = maxf(0.0, enemy_windup - delta)
 		if enemy_windup == 0.0:
-			if distance <= ENEMY_ATTACK_RANGE + 0.3 and dodge_timer <= 0.0:
+			if guard_timer > 0.0:
+				guard_timer = 0.0
+				enemy_stagger_timer = 1.25
+				enemy_recovery = 0.9
+				ultimate_meter = minf(100.0, ultimate_meter + 30.0)
+				status_label.text = "PARRY! Enemy staggered."
+			elif distance <= ENEMY_ATTACK_RANGE + 0.3 and dodge_timer <= 0.0:
 				player_hp = maxf(0.0, player_hp - ProgressionRuntime.get_incoming_damage(12.0))
+			elif perfect_dodge_ready:
+				perfect_dodge_ready = false
+				enemy_stagger_timer = 0.75
+				ultimate_meter = minf(100.0, ultimate_meter + 22.0)
+				status_label.text = "PERFECT DODGE! Counter window."
 			enemy_recovery = 0.65
+	elif enemy_stagger_timer > 0.0:
+		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 14.0 * delta)
+		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 14.0 * delta)
 	elif enemy_hit_stun > 0.0:
 		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 5.0 * delta)
 		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 5.0 * delta)
@@ -703,12 +775,16 @@ func _build_hud() -> void:
 	health_label.add_theme_font_size_override("font_size", 16)
 	layer.add_child(health_label)
 	status_label = Label.new()
-	status_label.text = "Move: WASD / joystick  •  Attack: J  •  Dodge: Shift  •  Jump: Space"
+	status_label.text = "Move • Attack J • Heavy K • Dodge Shift • Parry G • Ultimate L"
 	status_label.position = Vector2(20, 88)
 	status_label.add_theme_font_size_override("font_size", 14)
 	layer.add_child(status_label)
 	quest_tracker_label = Label.new()
-	quest_tracker_label.position = Vector2(20, 116)
+	combat_state_label = Label.new()
+	combat_state_label.position = Vector2(20, 142)
+	combat_state_label.add_theme_font_size_override("font_size", 15)
+	layer.add_child(combat_state_label)
+	quest_tracker_label.position = Vector2(20, 166)
 	quest_tracker_label.custom_minimum_size = Vector2(430, 42)
 	quest_tracker_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	quest_tracker_label.add_theme_font_size_override("font_size", 15)
@@ -721,6 +797,8 @@ func _build_hud() -> void:
 	_add_action_button(layer, "HEAVY", Vector2(-310, -75), _request_heavy)
 	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)
 	_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
+	_add_action_button(layer, "PARRY", Vector2(-450, -140), _request_parry)
+	_add_action_button(layer, "ULTIMATE", Vector2(-450, -205), _request_ultimate)
 	_add_action_button(layer, "SHRINE TRIAL", Vector2(-470, -75), _start_dungeon)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
@@ -1090,13 +1168,34 @@ func _unlock_and_cast_rising_arc() -> void:
 	_try_cast_skill()
 	_refresh_inventory_panel()
 
+func _request_parry() -> void:
+	_start_parry()
+
+func _start_parry() -> void:
+	guard_timer = 0.32
+	status_label.text = "Parry stance — time it with the enemy strike."
+
+func _request_ultimate() -> void:
+	ultimate_requested = true
+
+func _try_ultimate() -> void:
+	if ultimate_meter < 100.0:
+		status_label.text = "Ultimate meter needs 100% charge."
+		return
+	ultimate_meter = 0.0
+	attack_anim = 0.72
+	attack_anim_total = 0.72
+	attack_style = 6
+	_apply_player_hit(58.0 + ProgressionRuntime.get_melee_damage_bonus() * 2.0, 8.0, 55.0, 4.0, true)
+	status_label.text = "FALLEN STAR — Ultimate unleashed!"
+
 func _request_skill() -> void:
 	skill_requested = true
 
 func _try_cast_skill() -> void:
 	var weapon_result: Dictionary = WeaponSkillRuntime.cast_equipped_skill()
 	if bool(weapon_result.get("ok", false)):
-		_apply_player_hit(float(weapon_result.get("damage", 0.0)), 5.5)
+		_apply_player_hit(float(weapon_result.get("damage", 0.0)), 5.5, 24.0, PLAYER_ATTACK_RANGE + 0.35, true)
 		status_label.text = "%s!  •  %.0f damage" % [str(weapon_result.get("name", "Weapon Skill")), float(weapon_result.get("damage", 0.0))]
 		return
 	var result: Dictionary = LoadoutRuntime.try_cast_skill("skill_rising_arc")
@@ -1208,6 +1307,8 @@ func _get_world_zone_name() -> String:
 func _update_hud() -> void:
 	zone_label.text = _get_world_zone_name()
 	health_label.text = "HP %d/%d   LV.%d   EXP %d/%d   SILVER %d" % [roundi(player_hp), ProgressionRuntime.get_max_health(), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
+	if combat_state_label != null:
+		combat_state_label.text = "ULTIMATE %d%%   |   BREAK %d%%" % [roundi(ultimate_meter), roundi((boss_break_gauge / 130.0 if boss_active else enemy_break_gauge / 50.0) * 100.0)]
 	_update_quest_tracker()
 
 func _update_quest_tracker() -> void:
