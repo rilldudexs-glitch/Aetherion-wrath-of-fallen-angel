@@ -10,11 +10,10 @@
       "health_profile": "hp_small",
       "behavior_profile": "behavior_patrol_approach_windup_recover",
       "reward_table_id": "reward_field_stalker",
-      "mastery_xp": 12,
+      "mastery_xp": 8,
       "spawn_group": "spawn_old_watchfield",
       "leash_radius": 18,
-      "ai_profile_id": "ai_field_stalker",
-      "mastery_xp": 8
+      "ai_profile_id": "ai_field_stalker"
     },
     {
       "id": "enemy_ridge_scout",
@@ -25,11 +24,10 @@
       "health_profile": "hp_small",
       "behavior_profile": "behavior_keep_distance_reposition",
       "reward_table_id": "reward_ridge_scout",
-      "mastery_xp": 18,
+      "mastery_xp": 16,
       "spawn_group": "spawn_cinder_slope",
       "leash_radius": 22,
-      "ai_profile_id": "ai_ridge_scout",
-      "mastery_xp": 16
+      "ai_profile_id": "ai_ridge_scout"
     },
     {
       "id": "enemy_ash_guard",
@@ -40,11 +38,10 @@
       "health_profile": "hp_medium",
       "behavior_profile": "behavior_slow_approach_guarded_strike",
       "reward_table_id": "reward_ash_guard",
-      "mastery_xp": 24,
+      "mastery_xp": 20,
       "spawn_group": "spawn_skyforge_road",
       "leash_radius": 20,
-      "ai_profile_id": "ai_ash_guard",
-      "mastery_xp": 20
+      "ai_profile_id": "ai_ash_guard"
     }
   ]
 }
