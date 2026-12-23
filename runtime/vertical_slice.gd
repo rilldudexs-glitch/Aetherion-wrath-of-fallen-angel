@@ -523,11 +523,12 @@ func _try_player_attack() -> void:
 	var airborne := not player.is_on_floor()
 	var damage: float = float(profile.damage[combo_step - 1])
 	var break_power: float = float((profile.get("break", []) as Array)[combo_step - 1])
+	var synergy_finisher := false
 	if skill_synergy_timer > 0.0 and combo_step == chain_length:
 		damage *= 1.18
 		break_power *= 1.15
 		skill_synergy_timer = 0.0
-		status_label.text = "DISCIPLINE SYNERGY — finisher empowered!"
+		synergy_finisher = true
 	var reach := float(profile.reach)
 	if airborne:
 		damage *= 1.25
@@ -547,7 +548,7 @@ func _try_player_attack() -> void:
 		if enemy != null and not enemy_defeated and enemy.global_position.distance_to(player.global_position) <= reach + 0.3:
 			enemy.velocity.y = maxf(enemy.velocity.y, 3.0)
 			enemy_hit_stun = maxf(enemy_hit_stun, 0.38)
-	status_label.text = "%s combo %d/%d%s" % [str(profile.family).capitalize(), combo_step, chain_length, " • dodge counter" if counter_bonus > 1.0 else ""]
+	status_label.text = "%s combo %d/%d%s%s" % [str(profile.family).capitalize(), combo_step, chain_length, " • dodge counter" if counter_bonus > 1.0 else "", " • SKILL SYNERGY" if synergy_finisher else ""]
 
 func _try_heavy_attack(charge_seconds: float = 0.0) -> void:
 	if weapon_swap_cooldown > 0.0:
@@ -569,17 +570,17 @@ func _try_heavy_attack(charge_seconds: float = 0.0) -> void:
 		heavy_bonus += float(branch_passive.get("value", 0.0))
 	var damage := float(profile.heavy) * charge_scale
 	var break_power := float(profile.heavy_break) * charge_scale
+	var counter_synergy := counter_synergy_timer > 0.0
 	if counter_synergy_timer > 0.0:
 		damage *= 1.2
 		break_power *= 1.2
 		counter_synergy_timer = 0.0
-		status_label.text = "COUNTER SYNERGY — heavy punish!"
 	var counter_scale := 1.0
 	if dodge_counter_timer > 0.0:
 		counter_scale = 1.2
 		dodge_counter_timer = 0.0
 	_apply_player_hit(damage * (1.0 + heavy_bonus) * counter_scale, 4.8, break_power * counter_scale, float(profile.heavy_reach))
-	status_label.text = "%s heavy%s" % [str(profile.family).capitalize(), " • charged" if charge_seconds >= 0.65 else ""]
+	status_label.text = "%s heavy%s%s" % [str(profile.family).capitalize(), " • charged" if charge_seconds >= 0.65 else "", " • COUNTER SYNERGY" if counter_synergy else ""]
  
 func _cycle_weapon() -> void:
 	if attack_anim > 0.0 or dodge_timer > 0.0 or weapon_swap_cooldown > 0.0:
@@ -616,7 +617,7 @@ func _apply_player_hit(damage: float, knockback: float, break_power: float = 10.
 	if distance <= reach + 0.15 and distance > 0.01 and facing.dot(offset.normalized()) > 0.1:
 		var final_damage: float = damage if includes_melee_bonus else damage + ProgressionRuntime.get_melee_damage_bonus()
 		enemy_hp = maxf(0.0, enemy_hp - final_damage)
-		var critical_feedback := attack_style == 4 or attack_style == 6 or (attack_style == 3 and combo_step >= 3)
+		var critical_feedback := attack_style == 4 or attack_style == 6 or (combo_step >= int(_get_weapon_profile().get("chain", 3)) and combo_step > 0)
 		CombatFeedbackRuntime.show_damage(get_tree().current_scene as Node3D, enemy.global_position + Vector3(0, 2.15, 0), roundi(final_damage), critical_feedback)
 		CombatFeedbackRuntime.spawn_impact(get_tree().current_scene as Node3D, enemy.global_position + Vector3(0, 0.95, 0), critical_feedback)
 		_trigger_camera_shake(0.075 if boss_active or critical_feedback else 0.035)
