@@ -34,3 +34,8 @@ A Godot 4.x starter project now exists at the repository root. It uses the Compa
 The project now launches `scenes/vertical_slice.tscn` by default. The scene builds a small procedural Greenwake training field, a capsule placeholder player, a follow camera, keyboard movement, basic touch-direction buttons, and a discovery button that publishes the Old Watchfield quest event.
 
 This is a **graybox movement prototype**, not yet the full RPG. It has no authored character model/animations, combat system, enemies, quest reward receiver, island streaming, or Android export package. The earlier event test harness remains available at `scenes/runtime_test.tscn`. The new scene and scripts have been committed but have not been compiled or run in Godot in this environment.
+
+
+### Combat graybox update
+
+The 3D vertical slice now includes a simple procedural humanoid placeholder with a visible blade, basic movement bob/arm swing, one Field Stalker training enemy, a short telegraphed enemy attack, player HP, light attack, dodge, jump, and touch buttons. Defeating the Field Stalker publishes the existing `defeat / enemy_field_stalker` quest event. All models are primitive graybox meshes and the combat values are prototype tuning only.
