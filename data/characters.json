@@ -145,6 +145,20 @@
       "outfit_id": "outfit_starwind_shipwright",
       "animation_set_id": "animset_npc_vendor",
       "expression_profile": "inventive_friendly"
+    },
+    {
+      "id": "character_npc_kael",
+      "npc_id": "npc_wayfarer_rival",
+      "rig_id": "rig_humanoid_standard",
+      "silhouette": "asymmetric short mantle, fitted travel layers, single shoulder guard and chart case",
+      "palette": [
+        "deep_indigo",
+        "smoke_gray",
+        "copper"
+      ],
+      "outfit_id": "outfit_rival_wayfarer",
+      "animation_set_id": "animset_npc_mentor",
+      "expression_profile": "guarded_confident"
     }
   ],
   "outfit_definitions": [
@@ -285,6 +299,23 @@
         "tool_harness",
         "sailcloth_roll",
         "dock_boots"
+      ],
+      "equipment_visual_slots": [
+        "head",
+        "body",
+        "hands",
+        "legs",
+        "feet"
+      ]
+    },
+    {
+      "id": "outfit_rival_wayfarer",
+      "pieces": [
+        "rival_travel_coat",
+        "asymmetric_shoulder_guard",
+        "chart_case",
+        "fitted_trousers",
+        "field_boots"
       ],
       "equipment_visual_slots": [
         "head",
