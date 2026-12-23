@@ -818,7 +818,10 @@ func _defeat_enemy() -> void:
 	if bool(world_event_result.get("completed", false)):
 		status_label.text = "World event cleared! Reward claimed."
 	elif bool(world_event_result.get("ok", false)):
-		status_label.text = "World event wave progress: %d/%d" % [int(world_event_result.get("wave", 1)), int(world_event_result.get("wave_count", 2))]
+		if world_event_result.has("defeats"):
+			status_label.text = "FIELD EVENT — Wave %d enemies %d/%d" % [int(world_event_result.get("wave", 1)), int(world_event_result.get("defeats", 0)), int(world_event_result.get("required", 3))]
+		else:
+			status_label.text = "FIELD EVENT — Wave %d/%d" % [int(world_event_result.get("wave", 1)), int(world_event_result.get("wave_count", 2))]
 	if dungeon_active:
 		await get_tree().create_timer(1.3).timeout
 		_advance_dungeon_wave()
