@@ -4,7 +4,7 @@ Status: early implementation scaffold; requires Godot 4.x import and device test
 
 ## Included
 - GameEvents: typed local event bus for gameplay events, region entry, and quest completion.
-- QuestRuntime: loads data/quests.json, checks prerequisites and level gates, tracks active/completed quests and objective progress, and emits reward events.
+- QuestRuntime: loads data/quests.json, checks prerequisites and level gates, tracks active/completed/claimed quests and objective progress, and emits reward events only when the player claims them from the quest giver.
 - StoryRuntime: loads data/story-campaign.json, tracks chapter completion, story flags, dialogue choices, seen cutscenes, and ending variant.
 - CutsceneController: presents campaign beats as lightweight subtitles with a visible skip button and keyboard skip input.
 - RuntimeBootstrap: checks required data files at startup.
@@ -16,7 +16,7 @@ Call GameEvents.publish("defeat", enemy_id, 1) after a confirmed enemy defeat. U
 
 Call GameEvents.enter_region(region_id, hub_id) after the player is safely placed in a region. Cutscenes are requested through StoryRuntime.cutscene_requested and presented by CutsceneController as subtitle cards. This first pass does not animate the gameplay camera; camera blocking and character acting remain future work.
 
-Quest reward amounts are emitted via QuestRuntime.quest_reward_ready. Connect the inventory and progression layer to apply rewards exactly once; this scaffold does not yet grant currency, EXP, or items itself.
+Quest objectives first enter the completed state. The player must return to the assigned NPC and call QuestRuntime.claim_quest(quest_id); only then does QuestRuntime.quest_reward_ready emit EXP, currency, and item rewards to the progression layer. Prerequisite quests unlock after the prior quest is claimed. Older saves without claimed_quest_ids treat their existing completed quests as already claimed to prevent duplicate rewards.
 
 ## Important limits
 - The runtime is a starter scaffold, not a finished game.
