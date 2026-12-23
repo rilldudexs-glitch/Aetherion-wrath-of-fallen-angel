@@ -1050,6 +1050,8 @@ func _on_progression_changed(_level: int, _current: int, _next: int, _currency: 
 	_refresh_inventory_panel()
 
 func _on_loadout_changed() -> void:
+	LoadoutRuntime.energy = mini(LoadoutRuntime.energy, LoadoutRuntime.get_max_energy())
+	LoadoutRuntime.energy_changed.emit(LoadoutRuntime.energy, LoadoutRuntime.get_max_energy())
 	var updated_max := ProgressionRuntime.get_max_health()
 	player_hp = clampf(player_hp + float(updated_max - cached_max_health), 0.0, float(updated_max))
 	cached_max_health = updated_max
