@@ -306,7 +306,7 @@ func _try_player_attack() -> void:
 	combo_window = 0.82
 	attack_cooldown = 0.24
 	attack_anim = 0.24
-	var damage := [20.0, 23.0, 30.0][combo_step - 1]
+	var damage: float = [20.0, 23.0, 30.0][combo_step - 1]
 	_apply_player_hit(damage, 2.0 + float(combo_step) * 0.35)
 	status_label.text = "Combo %d / 3  •  %d damage" % [combo_step, int(damage)]
 
