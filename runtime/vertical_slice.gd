@@ -294,7 +294,7 @@ func _build_player() -> void:
 func _build_enemy() -> void:
 	enemy = CharacterBody3D.new()
 	enemy.name = "ShrineGuardian"
-	enemy.position = Vector3(2.5, 1.0, -5.0)
+	enemy.position = Vector3(2.5, 1.0, -18.0)
 	var collider := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.42
@@ -376,7 +376,7 @@ func _update_player(delta: float) -> void:
 			enemy_defeated = false
 			enemy_hp = 60.0
 			enemy.scale = Vector3.ONE
-			enemy.global_position = Vector3(2.5, 1.0, -5.0)
+			enemy.global_position = Vector3(2.5, 1.0, -18.0)
 			enemy.visible = true
 			status_label.text = "Dungeon failed. Returned to Greenwake."
 		else:
@@ -535,7 +535,7 @@ func _defeat_boss() -> void:
 		status_label.text = "Quiet Shrine cleared! Returned to Greenwake."
 	enemy.scale = Vector3.ONE
 	enemy_hp = 60.0
-	enemy.global_position = Vector3(2.5, 1.0, -5.0)
+	enemy.global_position = Vector3(2.5, 1.0, -18.0)
 	enemy.visible = true
 	enemy.set_physics_process(true)
 	enemy_defeated = false
@@ -557,7 +557,7 @@ func _defeat_enemy() -> void:
 		return
 	await get_tree().create_timer(3.0).timeout
 	enemy_hp = 60.0
-	enemy.global_position = Vector3(2.5, 1.0, -5.0)
+	enemy.global_position = Vector3(2.5, 1.0, -18.0)
 	enemy.visible = true
 	enemy.set_physics_process(true)
 	enemy_defeated = false
@@ -920,8 +920,13 @@ func _request_jump() -> void:
 	jump_requested = true
 
 func _discover_watchfield() -> void:
+	var landmark_position := Vector3(0.0, 0.0, -20.0)
+	var distance := Vector2(player.global_position.x - landmark_position.x, player.global_position.z - landmark_position.z).length()
+	if distance > 5.5:
+		status_label.text = "Travel to the Old Watchfield marker to discover this area."
+		return
 	GameEvents.publish("interact", "landmark_old_watchfield")
-	status_label.text = "Old Watchfield discovery event sent to QuestRuntime."
+	status_label.text = "Old Watchfield discovered! Quest progress updated."
 
 func _get_world_zone_name() -> String:
 	if dungeon_active:
