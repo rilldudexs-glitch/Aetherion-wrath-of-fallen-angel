@@ -482,17 +482,21 @@ func _build_inventory_panel(layer: CanvasLayer) -> void:
 		button.pressed.connect(_spend_attribute.bind(attribute_id))
 		attribute_row.add_child(button)
 	var gear_button := Button.new()
-\tgear_button.text = "EQUIP STARTER BLADE"
-\tgear_button.pressed.connect(_equip_starter_blade)
-\tcontent.add_child(gear_button)
-\tvar skill_button := Button.new()
-\tskill_button.text = "UNLOCK / CAST RISING ARC"
-\tskill_button.pressed.connect(_unlock_and_cast_rising_arc)
-\tcontent.add_child(skill_button)
-\tloadout_text = Label.new()
-\tloadout_text.text = LoadoutRuntime.get_equipment_summary()
-\tcontent.add_child(loadout_text)
-\tvar close_button := Button.new()
+	gear_button.text = "EQUIP STARTER BLADE"
+	gear_button.pressed.connect(_equip_starter_blade)
+	content.add_child(gear_button)
+	var skill_button := Button.new()
+	skill_button.text = "UNLOCK / CAST RISING ARC"
+	skill_button.pressed.connect(_unlock_and_cast_rising_arc)
+	content.add_child(skill_button)
+	var guarded_button := Button.new()
+	guarded_button.text = "UNLOCK / CAST GUARDED STEP (LV.5)"
+	guarded_button.pressed.connect(_unlock_and_cast_guarded_step)
+	content.add_child(guarded_button)
+	loadout_text = Label.new()
+	loadout_text.text = LoadoutRuntime.get_equipment_summary()
+	content.add_child(loadout_text)
+	var close_button := Button.new()
 	close_button.text = "CLOSE"
 	close_button.pressed.connect(_toggle_inventory_panel)
 	content.add_child(close_button)
@@ -515,13 +519,17 @@ func _equip_starter_blade() -> void:
 \tLoadoutRuntime.unlock_skill("skill_rising_arc")
 \t_try_cast_skill()
 \t_refresh_inventory_panel()\n\nfunc _request_skill() -> void:
-\tskill_requested = true\n\nfunc _try_cast_skill() -> void:
-\tvar result: Dictionary = LoadoutRuntime.try_cast_skill("skill_rising_arc")
-\tif not bool(result.get("ok", false)):
-\t\tstatus_label.text = str(result.get("reason", "Skill gagal."))
-\t\treturn
-\t_apply_player_hit(float(result.get("damage", 28.0)), 5.5)
-\tstatus_label.text = "%s!  •  %.0f damage" % [str(result.get("name", "Skill")), float(result.get("damage", 28.0))]\n\nfunc _unlock_and_cast_guarded_step() -> void:
+	skill_requested = true
+
+func _try_cast_skill() -> void:
+	var result: Dictionary = LoadoutRuntime.try_cast_skill("skill_rising_arc")
+	if not bool(result.get("ok", false)):
+		status_label.text = str(result.get("reason", "Skill gagal."))
+		return
+	_apply_player_hit(float(result.get("damage", 28.0)), 5.5)
+	status_label.text = "%s!  •  %.0f damage" % [str(result.get("name", "Skill")), float(result.get("damage", 28.0))]
+
+func _unlock_and_cast_guarded_step() -> void:
 	LoadoutRuntime.unlock_skill("skill_guarded_step")
 	var result: Dictionary = LoadoutRuntime.try_cast_skill("skill_guarded_step")
 	if not bool(result.get("ok", false)):
