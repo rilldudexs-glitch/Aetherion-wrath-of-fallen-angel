@@ -54,3 +54,8 @@ The prototype now loads enemy-to-reward-table mappings from `data/enemies.json` 
 ### Equipment, loadout, and first active skill
 
 A lightweight `LoadoutRuntime` now reads the authored equipment and discipline-skill catalogs. It tracks owned/equipped gear by slot, checks level requirements, applies equipped Power to the prototype's melee hit calculation, persists the loadout separately, and adds an Energy pool with regeneration and cooldown handling for the first active discipline skill, Rising Arc. The BAG panel exposes starter-blade equip and Rising Arc unlock/cast controls; a touch SKILL button and keyboard L key are also available. This is the first runtime slice only: equipment drops, full gear acquisition, visual weapon swapping, all other skills, defense/stat integration, and balance validation remain future work. Godot compilation and device testing have not yet been performed.
+
+
+### Second active skill and defensive reposition
+
+The loadout skill runtime now returns each skill's authored role. The vertical-slice UI includes a Guarded Step unlock/cast control (level 5 gate from the skill catalog). Casting it consumes Energy, starts its catalog cooldown, and performs a short defensive reposition using the prototype dodge window. This is still a simple graybox behavior rather than a final animation or true guard/parry system. The earlier keyboard/touch skill input and panel controls were also normalized to real source line breaks after an editing-format issue was found. Godot compilation/device validation remains outstanding.
