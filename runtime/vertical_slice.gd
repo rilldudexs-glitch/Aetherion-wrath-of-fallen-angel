@@ -14,6 +14,11 @@ var touch_dirs := {"up": false, "down": false, "left": false, "right": false}
 var attack_requested := false
 var dodge_requested := false
 var attack_key_was_down := false
+var heavy_requested := false
+var heavy_key_was_down := false
+var combo_step := 0
+var combo_window := 0.0
+var enemy_hit_stun := 0.0
 var dodge_key_was_down := false
 var jump_requested := false
 var player_hp := 100.0
@@ -232,6 +237,9 @@ func _physics_process(delta: float) -> void:
 
 func _update_player(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	combo_window = maxf(0.0, combo_window - delta)
+	if combo_window <= 0.0:
+		combo_step = 0
 	attack_anim = maxf(0.0, attack_anim - delta)
 	dodge_timer = maxf(0.0, dodge_timer - delta)
 	var input_vector := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -267,6 +275,11 @@ func _update_player(delta: float) -> void:
 		_try_player_attack()
 	attack_key_was_down = attack_key_down
 	attack_requested = false
+	var heavy_key_down := Input.is_key_pressed(KEY_K)
+	if heavy_requested or (heavy_key_down and not heavy_key_was_down):
+		_try_heavy_attack()
+	heavy_key_was_down = heavy_key_down
+	heavy_requested = false
 	player.move_and_slide()
 	if player_hp <= 0:
 		player_hp = 100.0
@@ -287,16 +300,36 @@ func _start_dodge(direction: Vector3) -> void:
 func _try_player_attack() -> void:
 	if attack_cooldown > 0.0:
 		return
-	attack_cooldown = 0.48
-	attack_anim = 0.28
+	if combo_window <= 0.0:
+		combo_step = 0
+	combo_step = mini(combo_step + 1, 3)
+	combo_window = 0.82
+	attack_cooldown = 0.24
+	attack_anim = 0.24
+	var damage := [20.0, 23.0, 30.0][combo_step - 1]
+	_apply_player_hit(damage, 2.0 + float(combo_step) * 0.35)
+	status_label.text = "Combo %d / 3  •  %d damage" % [combo_step, int(damage)]
+
+func _try_heavy_attack() -> void:
+	if attack_cooldown > 0.0:
+		return
+	combo_step = 0
+	combo_window = 0.0
+	attack_cooldown = 0.78
+	attack_anim = 0.42
+	_apply_player_hit(36.0, 4.8)
+	status_label.text = "Heavy strike  •  36 damage"
+
+func _apply_player_hit(damage: float, knockback: float) -> void:
 	if enemy_defeated:
 		return
 	var offset := enemy.global_position - player.global_position
 	var distance := offset.length()
 	var facing := -player.global_basis.z
-	if distance <= PLAYER_ATTACK_RANGE and facing.dot(offset.normalized()) > 0.15:
-		enemy_hp = maxf(0.0, enemy_hp - PLAYER_ATTACK_DAMAGE)
-		enemy.velocity = -facing * 1.8
+	if distance <= PLAYER_ATTACK_RANGE + 0.15 and distance > 0.01 and facing.dot(offset.normalized()) > 0.1:
+		enemy_hp = maxf(0.0, enemy_hp - damage)
+		enemy.velocity = -facing * knockback
+		enemy_hit_stun = 0.28
 		if enemy_hp <= 0.0:
 			_defeat_enemy()
 
@@ -307,7 +340,8 @@ func _defeat_enemy() -> void:
 	enemy.visible = false
 	enemy.set_physics_process(false)
 	GameEvents.publish("defeat", "enemy_field_stalker")
-	status_label.text = "Field Stalker defeated! Quest defeat event sent."
+	ProgressionRuntime.award_enemy_defeat("enemy_field_stalker", 12, randi_range(2, 4), "material_woven_fiber", 1)
+	status_label.text = "Field Stalker defeated! +12 EXP, +Silver, +Woven Fiber."
 	await get_tree().create_timer(3.0).timeout
 	enemy_hp = 60.0
 	enemy.global_position = Vector3(2.5, 1.0, -5.0)
@@ -321,6 +355,7 @@ func _update_enemy(delta: float) -> void:
 	if enemy_defeated or player_hp <= 0.0:
 		return
 	enemy_recovery = maxf(0.0, enemy_recovery - delta)
+	enemy_hit_stun = maxf(0.0, enemy_hit_stun - delta)
 	enemy_attack_timer = maxf(0.0, enemy_attack_timer - delta)
 	var offset := player.global_position - enemy.global_position
 	var distance := offset.length()
@@ -332,6 +367,9 @@ func _update_enemy(delta: float) -> void:
 			if distance <= ENEMY_ATTACK_RANGE + 0.3 and dodge_timer <= 0.0:
 				player_hp = maxf(0.0, player_hp - 12.0)
 			enemy_recovery = 0.65
+	elif enemy_hit_stun > 0.0:
+		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 5.0 * delta)
+		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 5.0 * delta)
 	elif distance > ENEMY_ATTACK_RANGE and distance < 13.0 and enemy_recovery <= 0.0:
 		var direction := offset.normalized()
 		enemy.velocity.x = direction.x * 2.2
@@ -385,6 +423,7 @@ func _build_hud() -> void:
 	_add_action_button(layer, "JUMP", Vector2(-170, -205), _request_jump)
 	_add_action_button(layer, "DODGE", Vector2(-170, -140), _request_dodge)
 	_add_action_button(layer, "ATTACK", Vector2(-170, -75), _request_attack)
+	_add_action_button(layer, "HEAVY", Vector2(-310, -75), _request_heavy)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
 	discover.position = Vector2(-170, -10)
@@ -423,6 +462,9 @@ func _add_action_button(layer: CanvasLayer, caption: String, offset: Vector2, ca
 func _request_attack() -> void:
 	attack_requested = true
 
+func _request_heavy() -> void:
+	heavy_requested = true
+
 func _request_dodge() -> void:
 	dodge_requested = true
 
@@ -434,4 +476,4 @@ func _discover_watchfield() -> void:
 	status_label.text = "Old Watchfield discovery event sent to QuestRuntime."
 
 func _update_hud() -> void:
-	health_label.text = "HP  %d / 100     FIELD STALKER  %d / 60" % [roundi(player_hp), roundi(enemy_hp)]
+	health_label.text = "HP  %d / 100     FIELD STALKER  %d / 60     LV.%d  EXP %d/%d  SILVER %d" % [roundi(player_hp), roundi(enemy_hp), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
