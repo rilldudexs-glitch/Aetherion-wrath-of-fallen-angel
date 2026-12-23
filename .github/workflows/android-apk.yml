@@ -121,6 +121,9 @@ jobs:
       - name: Run quest runtime regression tests
         run: godot --headless --path . --script res://tests/quest_runtime_test.gd
 
+      - name: Run loadout runtime regression tests
+        run: godot --headless --path . --script res://tests/loadout_runtime_test.gd
+
       - name: Export debug APK
         run: |
           mkdir -p build
