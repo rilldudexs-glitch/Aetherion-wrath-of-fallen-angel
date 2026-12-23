@@ -3,6 +3,7 @@ extends Node
 const MAX_FLOATERS := 8
 
 var active_floaters := 0
+var active_impacts := 0
 
 func show_damage(parent: Node3D, world_position: Vector3, amount: int, critical: bool = false) -> void:
 	if parent == null or active_floaters >= MAX_FLOATERS:
@@ -26,7 +27,7 @@ func show_damage(parent: Node3D, world_position: Vector3, amount: int, critical:
 	)
 
 func spawn_impact(parent: Node3D, world_position: Vector3, heavy: bool = false) -> void:
-	if parent == null:
+	if parent == null or active_impacts >= 8:
 		return
 	var pulse := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
@@ -41,8 +42,12 @@ func spawn_impact(parent: Node3D, world_position: Vector3, heavy: bool = false) 
 	pulse.position = world_position
 	pulse.scale = Vector3.ONE * 0.25
 	parent.add_child(pulse)
+	active_impacts += 1
 	var tween := pulse.create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(pulse, "scale", Vector3.ONE * (1.65 if heavy else 1.05), 0.2)
 	tween.tween_property(material, "albedo_color:a", 0.0, 0.2)
-	tween.chain().tween_callback(pulse.queue_free)
+	tween.chain().tween_callback(func() -> void:
+		active_impacts = maxi(0, active_impacts - 1)
+		pulse.queue_free()
+	)
