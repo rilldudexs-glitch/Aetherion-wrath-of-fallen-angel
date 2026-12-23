@@ -45,6 +45,8 @@ All content is original working material. Names, values, level bands, formulas, 
 | `data/dungeon-loot.json` | Dungeon clear rewards, boss bonus drops, pity, and duplicate conversion |
 | `data/sea-travel.json` | Offline port routes, island sailing transitions, vessel upgrades, and travel validation |
 | `data/world-secrets.json` | Persistent hidden caches, environmental puzzles, sealed chambers, and clue progression |
+| `data/factions.json` | Offline faction reputation, rank thresholds, and unlock rewards |
+| `data/faction-quests.json` | Branching faction assignment chains and one-time rewards |
 
 Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`. World, island, exploration, dialogue, dungeon, and spawn contract: see `docs/world-exploration-spec.md`. Offline contracts and world events are defined in `data/contracts.json` and `data/world-events.json`. Mastery, awakening, equipment progression, and endgame contracts are defined in the corresponding new data files; see `docs/progression-mastery-endgame-spec.md`. Innate Arts and dungeon drop rules are defined in `data/innate-arts.json` and `data/dungeon-loot.json`; see `docs/innate-arts-dungeon-loot-spec.md`.
 
@@ -155,3 +157,10 @@ The three islands are connected through safe port-to-port sailing routes. Travel
 ## 16. World secrets and exploration puzzles
 
 Three original secrets are defined across Greenwake, Cinderfall, and Lunaris: a hidden root cellar cache, a forge-echo chamber puzzle, and a sealed starwell. Clues appear through local exploration, each puzzle step is persisted, and each reward can be claimed only once per save. No secret requires online schedules, daily resets, or multiplayer.
+
+
+## 17. Island factions and reputation
+
+Three original groups now connect the island arcs: the Hearthwardens of Greenwake, the Ember Compact of Cinderfall, and the Astral Archive of Lunaris. Each has a local contact, repeatable reputation sources tied to existing contracts/events/activities/secrets, five reputation ranks, and cosmetic/title rewards. Reputation never decays and is earned only from validated local completion events.
+
+Each faction has a two-step assignment chain with persistent objective progress and one-time reward claims. These assignments are separate from the main quest chain, so faction progress is optional and cannot block the core story. Three faction contacts and a Lunaris shipwright have original character profiles, outfits, and dialogue. The shipwright service offers two cosmetic vessel upgrades with transaction checks; upgrades provide no combat stats.
