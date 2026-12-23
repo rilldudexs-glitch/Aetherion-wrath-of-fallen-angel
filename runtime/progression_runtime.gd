@@ -186,7 +186,8 @@ func award_boss_clear(boss_id: String) -> void:
 	_award_reward_table(table_id, reward_id)
 	if first_clear:
 		LoadoutRuntime.own_equipment(str(definition[2]))
-	_save()\n
+	_save()
+
 func _award_reward_table(table_id: String, reward_id: String) -> void:
 	if not reward_catalog.has(table_id) or applied_reward_ids.has(reward_id):
 		return
@@ -213,7 +214,8 @@ func _award_reward_table(table_id: String, reward_id: String) -> void:
 			roll -= maxf(0.0, float(drop.get("weight", 0.0)))
 			if roll <= 0.0:
 				add_item(str(drop.get("item_id", "")), 1)
-				break\n
+				break
+
 func _on_quest_reward_ready(_quest_id: String, exp_amount: int, currency_amount: int, item_ids: Array) -> void:
 	add_exp(exp_amount, "quest")
 	add_currency(currency_amount)
