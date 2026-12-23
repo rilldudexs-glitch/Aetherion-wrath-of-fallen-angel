@@ -29,7 +29,9 @@
     "boss_drop_state",
     "boss_collection_flags",
     "sea_travel_state",
-    "world_secret_state"
+    "world_secret_state",
+    "faction_state",
+    "faction_quest_state"
   ],
   "player": {
     "fields": [
@@ -81,7 +83,10 @@
       "unlocked_innate_art_ids",
       "equipped_innate_art_id",
       "equipped_art_passive_ids",
-      "innate_art_mastery"
+      "innate_art_mastery",
+      "faction_reputation",
+      "faction_rank_ids",
+      "unlocked_faction_cosmetics"
     ]
   },
   "inventory": {
@@ -122,7 +127,11 @@
       "dungeon_best_times",
       "dungeon_completion_counts",
       "hidden_boss_records",
-      "lunaris_boss_clear_flags"
+      "lunaris_boss_clear_flags",
+      "completed_faction_quest_ids",
+      "active_faction_quest_ids",
+      "faction_quest_objective_progress",
+      "claimed_faction_quest_reward_keys"
     ]
   },
   "reliability": {
@@ -184,6 +193,21 @@
       "secret_step_flags",
       "completed_secret_ids",
       "claimed_secret_reward_keys"
+    ]
+  },
+  "faction_state": {
+    "fields": [
+      "reputation_by_faction_id",
+      "rank_by_faction_id",
+      "claimed_reputation_source_keys"
+    ]
+  },
+  "faction_quest_state": {
+    "fields": [
+      "active_quest_ids",
+      "completed_quest_ids",
+      "objective_progress",
+      "claimed_reward_keys"
     ]
   }
 }
