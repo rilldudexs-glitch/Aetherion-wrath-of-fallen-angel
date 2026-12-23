@@ -28,7 +28,10 @@
       "type": "crafter",
       "npc_id": "npc_training_mentor",
       "recipes": [
-        "recipe_guardian_token_repair"
+        "recipe_verdant_core",
+        "recipe_ember_core",
+        "recipe_sky_core",
+        "recipe_cinderforged_saber"
       ],
       "currency": "silver_marks"
     },
@@ -38,7 +41,10 @@
       "npc_id": "npc_field_supplier",
       "stock": [
         "item_field_ration",
-        "material_woven_fiber"
+        "material_woven_fiber",
+        "material_ash_fragment",
+        "material_verdant_amber",
+        "material_cinder_ore"
       ],
       "currency": "silver_marks",
       "price_list": [
@@ -53,6 +59,24 @@
           "buy_price": 6,
           "sell_price": 2,
           "stock_limit": 40
+        },
+        {
+          "item_id": "material_ash_fragment",
+          "buy_price": 14,
+          "sell_price": 5,
+          "stock_limit": 20
+        },
+        {
+          "item_id": "material_verdant_amber",
+          "buy_price": 22,
+          "sell_price": 8,
+          "stock_limit": 12
+        },
+        {
+          "item_id": "material_cinder_ore",
+          "buy_price": 25,
+          "sell_price": 9,
+          "stock_limit": 12
         }
       ]
     },
@@ -135,5 +159,41 @@
     "sell_price_must_not_exceed_buy_price": true,
     "stock_reset": "never_in_first_offline_slice",
     "prevent_duplicate_transaction_ids": true
+  },
+  "salvage_rules": {
+    "currency_reward_by_rarity": {
+      "common": 5,
+      "uncommon": 10,
+      "rare": 22,
+      "epic": 45,
+      "mythic": 90
+    },
+    "material_yield_by_rarity": {
+      "common": {
+        "item_id": "material_woven_fiber",
+        "count": 1
+      },
+      "uncommon": {
+        "item_id": "material_woven_fiber",
+        "count": 2
+      },
+      "rare": {
+        "item_id": "material_ash_fragment",
+        "count": 2
+      },
+      "epic": {
+        "item_id": "material_resonance_shard",
+        "count": 1
+      },
+      "mythic": {
+        "item_id": "material_resonance_shard",
+        "count": 2
+      }
+    },
+    "restrictions": [
+      "cannot_dismantle_equipped",
+      "cannot_dismantle_unknown",
+      "cannot_dismantle_quest_items"
+    ]
   }
 }
