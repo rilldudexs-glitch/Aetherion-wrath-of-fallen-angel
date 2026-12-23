@@ -1,6 +1,6 @@
 # Character, Rig & Animation Framework — Prototype v1
 
-**Status:** Design data and implementation contract; no character models or animation files are included yet.
+**Status:** Design contract plus procedural graybox locomotion/combo pass; authored character models and animation files are still not included.
 
 ## Character identity
 `data/characters.json` defines the player preset, original NPC visual profiles, modular outfit definitions, and attachment points. Gameplay identity is separate from cosmetic appearance. Hair, outfit colors, accessories, and equipment visuals must not change stats, collision, or hitbox size.
@@ -35,3 +35,7 @@ Player first-slice clips: idle, walk, run, jump, fall, land, dodge, three light 
 - Missing animation clips fall back safely without stopping gameplay.
 - Cosmetic changes do not modify combat stats, collision, or hitboxes.
 - Low graphics settings can disable secondary cloth motion and reduce distant NPC animation updates.
+
+
+## Current graybox animation implementation
+The player placeholder now uses pivoted leg nodes and a weapon-arm pivot. Runtime procedural motion drives alternating leg strides, arm counter-swing, run bob, airborne pose, a slight movement lean, dodge compression, and distinct timing/rotation profiles for the three-hit light combo and heavy strike. These motions are temporary procedural placeholders and do not satisfy the final authored clip list above. The next character milestone remains replacing the primitive silhouette with an original low-cost humanoid model on a shared rig, then binding authored idle/locomotion/combat clips while keeping gameplay hit windows independent from animation playback.
