@@ -313,8 +313,19 @@ func _update_player(delta: float) -> void:
 	player.move_and_slide()
 	if player_hp <= 0:
 		player_hp = float(ProgressionRuntime.get_max_health())
+		if dungeon_active:
+			dungeon_active = false
+			boss_active = false
+			boss_hp_label.visible = false
+			enemy_defeated = false
+			enemy_hp = 60.0
+			enemy.scale = Vector3.ONE
+			enemy.global_position = Vector3(2.5, 1.0, -5.0)
+			enemy.visible = true
+			status_label.text = "Dungeon failed. Returned to Greenwake."
+		else:
+			status_label.text = "You recovered at the training field."
 		player.global_position = Vector3(0, 1.1, 3)
-		status_label.text = "You recovered at the training field."
 		GameEvents.publish("player", "training_recovered")
 
 func _start_dodge(direction: Vector3) -> void:
@@ -418,37 +429,39 @@ func _update_boss_ai(delta: float) -> void:
 	var offset := player.global_position - enemy.global_position
 	var distance := offset.length()
 	if distance > 0.05:
-	\tenemy.rotation.y = atan2(-offset.normalized().x, -offset.normalized().z)
+		enemy.rotation.y = atan2(-offset.normalized().x, -offset.normalized().z)
 	boss_pattern_timer = maxf(0.0, boss_pattern_timer - delta)
 	if boss_windup > 0.0:
-	\tboss_windup = maxf(0.0, boss_windup - delta)
-	\tif boss_windup <= 0.0:
-	\t\tvar attack_range := 3.6 if boss_attack_pattern == 0 else 4.8
-	\t\tif distance <= attack_range and dodge_timer <= 0.0:
-	\t\t\tplayer_hp = maxf(0.0, player_hp - (18.0 if boss_phase == 1 else 24.0))
-	\t\t\tstatus_label.text = "Guardian hit! Dodge the next telegraph."
-	\t\telse:
-	\t\t\tstatus_label.text = "Guardian attack missed."
-	\t\tboss_pattern_timer = 1.0 if boss_phase == 1 else 0.72
+		boss_windup = maxf(0.0, boss_windup - delta)
+		if boss_windup <= 0.0:
+			var attack_range := 3.6 if boss_attack_pattern == 0 else 4.8
+			if distance <= attack_range and dodge_timer <= 0.0:
+				player_hp = maxf(0.0, player_hp - (18.0 if boss_phase == 1 else 24.0))
+				status_label.text = "Guardian hit! Dodge the next telegraph."
+			else:
+				status_label.text = "Guardian attack missed."
+			boss_pattern_timer = 1.0 if boss_phase == 1 else 0.72
 	elif boss_pattern_timer <= 0.0:
-	\tboss_attack_pattern = (boss_attack_pattern + 1) % 2
-	\tboss_windup = 0.9 if boss_phase == 1 else 0.68
-	\tstatus_label.text = "GUARDIAN WINDUP: %s — DODGE!" % ("HEAVY SLAM" if boss_attack_pattern == 0 else "WIDE SWEEP")
+		boss_attack_pattern = (boss_attack_pattern + 1) % 2
+		boss_windup = 0.9 if boss_phase == 1 else 0.68
+		status_label.text = "GUARDIAN WINDUP: %s — DODGE!" % ("HEAVY SLAM" if boss_attack_pattern == 0 else "WIDE SWEEP")
 	var desired_speed := 1.8 if boss_phase == 1 else 2.6
 	if distance > 2.5 and boss_windup <= 0.0:
-	\tvar direction := offset.normalized()
-	\tenemy.velocity.x = direction.x * desired_speed
-	\tenemy.velocity.z = direction.z * desired_speed
+		var direction := offset.normalized()
+		enemy.velocity.x = direction.x * desired_speed
+		enemy.velocity.z = direction.z * desired_speed
 	else:
-	\tenemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 10.0 * delta)
-	\tenemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 10.0 * delta)
+		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 10.0 * delta)
+		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 10.0 * delta)
 	enemy.velocity.y -= GRAVITY * delta
 	enemy.move_and_slide()
-	_update_boss_hp_label()\n\nfunc _update_boss_hp_label() -> void:
+	_update_boss_hp_label()\n
+func _update_boss_hp_label() -> void:
 	if boss_hp_label != null:
-	\tboss_hp_label.text = "SHRINE GUARDIAN  •  PHASE %d  •  HP %d / %d" % [boss_phase, int(enemy_hp), int(boss_max_hp)]\n\nfunc _defeat_boss() -> void:
+		boss_hp_label.text = "SHRINE GUARDIAN  •  PHASE %d  •  HP %d / %d" % [boss_phase, int(enemy_hp), int(boss_max_hp)]\n
+func _defeat_boss() -> void:
 	if boss_reward_claimed:
-	\treturn
+		return
 	boss_reward_claimed = true
 	enemy_defeated = true
 	enemy.visible = false
@@ -469,7 +482,8 @@ func _update_boss_ai(delta: float) -> void:
 	enemy.set_physics_process(true)
 	enemy_defeated = false
 	boss_phase = 1
-	boss_phase_transitioned = false\n\nfunc _defeat_enemy() -> void:
+	boss_phase_transitioned = false\n
+func _defeat_enemy() -> void:
 	if enemy_defeated:
 		return
 	enemy_defeated = true
