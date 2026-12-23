@@ -447,7 +447,7 @@ func _apply_player_hit(damage: float, knockback: float) -> void:
 	var distance := offset.length()
 	var facing := -player.global_basis.z
 	if distance <= PLAYER_ATTACK_RANGE + 0.15 and distance > 0.01 and facing.dot(offset.normalized()) > 0.1:
-		var final_damage: float = damage + ProgressionRuntime.get_melee_damage_bonus() + float(LoadoutRuntime.get_equipment_stat("power")) * 1.5
+		var final_damage: float = damage + ProgressionRuntime.get_melee_damage_bonus()
 		enemy_hp = maxf(0.0, enemy_hp - final_damage)
 		enemy.velocity = -facing * knockback
 		enemy_hit_stun = 0.28
@@ -515,7 +515,7 @@ func _update_boss_ai(delta: float) -> void:
 		if boss_windup <= 0.0:
 			var attack_range := 3.6 if boss_attack_pattern == 0 else 4.8
 			if distance <= attack_range and dodge_timer <= 0.0:
-				player_hp = maxf(0.0, player_hp - (18.0 if boss_phase == 1 else 24.0))
+				player_hp = maxf(0.0, player_hp - ProgressionRuntime.get_incoming_damage(18.0 if boss_phase == 1 else 24.0))
 				status_label.text = "Guardian hit! Dodge the next telegraph."
 			else:
 				status_label.text = "Guardian attack missed."
@@ -606,7 +606,7 @@ func _update_enemy(delta: float) -> void:
 		enemy_windup = maxf(0.0, enemy_windup - delta)
 		if enemy_windup == 0.0:
 			if distance <= ENEMY_ATTACK_RANGE + 0.3 and dodge_timer <= 0.0:
-				player_hp = maxf(0.0, player_hp - 12.0)
+				player_hp = maxf(0.0, player_hp - ProgressionRuntime.get_incoming_damage(12.0))
 			enemy_recovery = 0.65
 	elif enemy_hit_stun > 0.0:
 		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 5.0 * delta)
@@ -670,6 +670,7 @@ func _build_hud() -> void:
 	add_child(layer)
 	ProgressionRuntime.progression_changed.connect(_on_progression_changed)
 	ProgressionRuntime.attributes_changed.connect(_on_attributes_changed)
+	LoadoutRuntime.loadout_changed.connect(_on_loadout_changed)
 	cached_max_health = ProgressionRuntime.get_max_health()
 	player_hp = float(cached_max_health)
 	var title := Label.new()
@@ -1046,6 +1047,12 @@ func _claim_pending_items() -> void:
 	_refresh_inventory_panel()
 
 func _on_progression_changed(_level: int, _current: int, _next: int, _currency: int) -> void:
+	_refresh_inventory_panel()
+
+func _on_loadout_changed() -> void:
+	var updated_max := ProgressionRuntime.get_max_health()
+	player_hp = clampf(player_hp + float(updated_max - cached_max_health), 0.0, float(updated_max))
+	cached_max_health = updated_max
 	_refresh_inventory_panel()
 
 func _on_attributes_changed(_points_left: int) -> void:
