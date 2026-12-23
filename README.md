@@ -69,3 +69,8 @@ The training-field graybox now has a gated Shrine Guardian trial after the Field
 ### Quiet Shrine dungeon graybox
 
 The vertical slice now includes an enclosed Quiet Shrine arena reachable from the **ENTER DUNGEON** HUD control. The instance prototype runs three enemy waves followed by the Shrine Guardian boss room. Wave enemies reuse the Field Stalker placeholder and reward table with a small HP increase per wave. Defeating the boss grants the existing first-clear/repeat reward path and returns the player to Greenwake; being defeated inside the instance resets the run and returns the player to the field. The room is built from a few primitive meshes and reuses the existing enemy actor to keep the prototype lightweight. This is a single-room graybox representation of the larger authored dungeon graph, not yet a full room-by-room traversal or checkpoint system. Godot compilation and Android device testing have not been performed.
+
+
+### Greenwake open-world starter area
+
+The graybox has been refocused around the open-world loop: Hearthstead starter village, a visible road leading toward Meadow Path and Old Watchfield, simple low-cost village houses and tree clusters, and a larger walkable ground footprint. The HUD reports the current broad zone (Hearthstead, Meadow Path, Old Watchfield, Stonewake approach, or Greenwake wilds). The Shrine Trial remains an optional activity control rather than the main world progression. This is still a single-scene prototype with placeholder geometry; the other islands, real NPC interactions, streaming, boats, and production assets are not implemented in the runtime yet. No Godot compile or Android device test has been performed.
