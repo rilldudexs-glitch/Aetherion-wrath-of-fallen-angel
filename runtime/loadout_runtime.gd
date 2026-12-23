@@ -189,6 +189,12 @@ func awaken_weapon(item_id: String) -> Dictionary:
 	loadout_changed.emit()
 	return {"ok": true, "stage": int(quote.next_stage), "message": "Weapon awakening berhasil."}
 
+func get_weapon_awakening_passive(item_id: String) -> Dictionary:
+	if not awakening_catalog.has(item_id) or int(awakening_stages.get(item_id, 0)) <= 0:
+		return {"active": false}
+	var path: Dictionary = awakening_catalog[item_id]
+	return {"active": true, "path_id": str(path.get("path_id", "")), "name": str(path.get("name", "")), "passive_id": str(path.get("passive_id", "")), "effect": str(path.get("effect", "")), "value": float(path.get("value", 0.0)), "stage": int(awakening_stages[item_id])}
+
 func get_equipment_collection_summary() -> Dictionary:
 	var collections := _read_json("res://data/equipment-collections.json").get("collections", [])
 	var result: Array = []
@@ -270,7 +276,8 @@ func _get_equipment_stat_for_loadout(stat_id: String, loadout: Dictionary) -> in
 				if int(str(stage.get("id", "")).get_slice("_", 2)) == awakened:
 					base_multiplier = float(stage.get("bonus", {}).get("base_stat_multiplier", 1.0))
 					break
-		total += int(round(float(base_value) * base_multiplier)) + int(floor(float(base_value) * 0.05 * float(rank))) + refined
+		var refinement_bonus := refined if not stats.is_empty() and str(stats.keys()[0]) == stat_id else 0
+		total += int(round(float(base_value) * base_multiplier)) + int(floor(float(base_value) * 0.05 * float(rank))) + refinement_bonus
 		for enchant_id in enchantment_ranks.get(item_id, {}).keys():
 			var enchant: Dictionary = enchantment_catalog.get(str(enchant_id), {})
 			if str(enchant.get("stat", "")) == stat_id:
