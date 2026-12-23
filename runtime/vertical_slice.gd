@@ -101,7 +101,8 @@ func _build_world() -> void:
 	_add_block(Vector3(0, 1, -12), Vector3(8, 2, 2), Color(0.42, 0.46, 0.52))
 	_add_block(Vector3(-10, 1.2, -7), Vector3(3, 2.4, 3), Color(0.52, 0.39, 0.25))
 	_add_block(Vector3(10, 0.8, -9), Vector3(4, 1.6, 4), Color(0.48, 0.48, 0.43))
-	_add_hearthstead_village()\n\t_add_marker(Vector3(0, 0.1, -20), "OLD WATCHFIELD")
+	_add_hearthstead_village()
+	_add_marker(Vector3(0, 0.1, -20), "OLD WATCHFIELD")
 	_add_dungeon_arena()
 
 func _add_hearthstead_village() -> void:
@@ -609,7 +610,11 @@ func _build_hud() -> void:
 	boss_hp_label.add_theme_font_size_override("font_size", 16)
 	boss_hp_label.visible = false
 	layer.add_child(boss_hp_label)
-	zone_label = Label.new()\n\tzone_label.position = Vector2(20, 43)\n\tzone_label.add_theme_font_size_override("font_size", 16)\n\tlayer.add_child(zone_label)\n\thealth_label = Label.new()
+	zone_label = Label.new()
+	zone_label.position = Vector2(20, 43)
+	zone_label.add_theme_font_size_override("font_size", 16)
+	layer.add_child(zone_label)
+	health_label = Label.new()
 	health_label.position = Vector2(20, 64)
 	health_label.add_theme_font_size_override("font_size", 16)
 	layer.add_child(health_label)
@@ -810,4 +815,5 @@ func _get_world_zone_name() -> String:
 	return "GREENWAKE WILDS  /  EXPLORE"
 
 func _update_hud() -> void:
-	zone_label.text = _get_world_zone_name()\n\thealth_label.text = "HP %d/%d   LV.%d   EXP %d/%d   SILVER %d" % [roundi(player_hp), ProgressionRuntime.get_max_health(), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
+	zone_label.text = _get_world_zone_name()
+	health_label.text = "HP %d/%d   LV.%d   EXP %d/%d   SILVER %d" % [roundi(player_hp), ProgressionRuntime.get_max_health(), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
