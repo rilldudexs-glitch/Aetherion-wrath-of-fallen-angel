@@ -196,13 +196,74 @@
       "visibility": "hidden",
       "respawn": "never",
       "reward_table_id": "reward_chest_starfall_hidden"
+    },
+    {
+      "id": "chest_shrine_treasure",
+      "dungeon_id": "dungeon_quiet_shrine",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_stonewake_shrine",
+      "type": "dungeon_treasure",
+      "visibility": "hidden",
+      "respawn": "per_run",
+      "reward_table_id": "reward_chest_dungeon_shrine"
+    },
+    {
+      "id": "chest_skyforge_treasure",
+      "dungeon_id": "dungeon_skyforge_echo",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_skyforge",
+      "type": "dungeon_treasure",
+      "visibility": "hidden",
+      "respawn": "per_run",
+      "reward_table_id": "reward_chest_dungeon_skyforge"
+    },
+    {
+      "id": "chest_rootbound_treasure",
+      "dungeon_id": "dungeon_rootbound_depths",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_stonewake_shrine",
+      "type": "dungeon_treasure",
+      "visibility": "hidden",
+      "respawn": "per_run",
+      "reward_table_id": "reward_chest_dungeon_rootbound"
+    },
+    {
+      "id": "chest_emberwatch_treasure",
+      "dungeon_id": "dungeon_emberwatch",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_skyforge",
+      "type": "dungeon_treasure",
+      "visibility": "hidden",
+      "respawn": "per_run",
+      "reward_table_id": "reward_chest_dungeon_emberwatch"
+    },
+    {
+      "id": "chest_stormglass_treasure",
+      "dungeon_id": "dungeon_stormglass_observatory",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_skyforge",
+      "type": "dungeon_treasure",
+      "visibility": "hidden",
+      "respawn": "per_run",
+      "reward_table_id": "reward_chest_dungeon_stormglass"
+    },
+    {
+      "id": "chest_lunar_treasure",
+      "dungeon_id": "dungeon_lunar_sanctum",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_lunar_sanctum",
+      "type": "dungeon_treasure",
+      "visibility": "hidden",
+      "respawn": "per_run",
+      "reward_table_id": "reward_chest_dungeon_lunar"
     }
   ],
   "chest_rules": {
     "interaction_radius_m": 2.5,
-    "hidden_chests_require_discovery": true,
+    "hidden_chests_require_discovery": false,
     "one_claim_per_respawn_cycle": true,
     "daily_reset_timezone": "UTC",
-    "dungeon_chests_require_active_run_id": true
+    "dungeon_chests_require_active_run_id": true,
+    "hidden_chest_policy": "No map marker; player must locate and interact with the chest in-world."
   }
 }
