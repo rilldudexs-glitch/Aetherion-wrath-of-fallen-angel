@@ -25,6 +25,10 @@ var equipment_progression: Dictionary = {}
 var upgrade_ranks: Dictionary = {}
 var enchantment_ranks: Dictionary = {}
 var socketed_gems: Dictionary = {}
+var refinement_ranks: Dictionary = {}
+var awakening_stages: Dictionary = {}
+var awakening_catalog: Dictionary = {}
+var claimed_collection_rewards: Array[String] = []
 
 func _ready() -> void:
 	_load_catalogs()
@@ -53,6 +57,10 @@ func _load_catalogs() -> void:
 	for entry in equipment_progression_catalog.get("enchantments", []):
 		if entry is Dictionary and entry.has("id"):
 			enchantment_catalog[str(entry.id)] = entry
+	var awakening_data := _read_json("res://data/weapon-awakening.json")
+	for path_entry in awakening_data.get("weapon_paths", []):
+		if path_entry is Dictionary and path_entry.has("weapon_id"):
+			awakening_catalog[str(path_entry.weapon_id)] = path_entry
 	var weapon_data = _read_json(WEAPONS_PATH)
 	for entry in weapon_data.get("weapon_skills", []):
 		if entry is Dictionary and entry.has("id"):
@@ -87,6 +95,134 @@ func equip(item_id: String) -> bool:
 	_save()
 	loadout_changed.emit()
 	return true
+
+
+func _get_awakening_data() -> Dictionary:
+	return _read_json("res://data/weapon-awakening.json")
+
+func get_refinement_quote(item_id: String) -> Dictionary:
+	if not equipment_catalog.has(item_id) or not owned_equipment.has(item_id):
+		return {"ok": false, "reason": "Equipment tidak dimiliki."}
+	var current := int(refinement_ranks.get(item_id, 0))
+	if current >= 5:
+		return {"ok": false, "reason": "Refinement sudah maksimum."}
+	var next_rank := current + 1
+	var shard_cost := next_rank * 2
+	var fiber_cost := next_rank * 3
+	var silver_cost := next_rank * 75
+	return {"ok": true, "item_id": item_id, "next_rank": next_rank, "materials": [{"item_id": "material_resonance_shard", "count": shard_cost}, {"item_id": "material_woven_fiber", "count": fiber_cost}], "currency_cost": silver_cost}
+
+func refine_equipment(item_id: String) -> Dictionary:
+	var quote := get_refinement_quote(item_id)
+	if not bool(quote.get("ok", false)):
+		return quote
+	for ingredient in quote.materials:
+		if int(ProgressionRuntime.inventory.get(str(ingredient.item_id), 0)) < int(ingredient.count):
+			return {"ok": false, "reason": "Material refinement tidak cukup."}
+	if ProgressionRuntime.currency < int(quote.currency_cost):
+		return {"ok": false, "reason": "Silver Marks tidak cukup."}
+	for ingredient in quote.materials:
+		var material_id := str(ingredient.item_id)
+		var remaining := int(ProgressionRuntime.inventory.get(material_id, 0)) - int(ingredient.count)
+		if remaining > 0:
+			ProgressionRuntime.inventory[material_id] = remaining
+		else:
+			ProgressionRuntime.inventory.erase(material_id)
+		ProgressionRuntime.inventory_changed.emit(material_id, maxi(0, remaining))
+	ProgressionRuntime.currency -= int(quote.currency_cost)
+	refinement_ranks[item_id] = int(quote.next_rank)
+	ProgressionRuntime._save()
+	ProgressionRuntime._emit_state()
+	_save()
+	loadout_changed.emit()
+	return {"ok": true, "rank": int(quote.next_rank), "message": "Refinement berhasil."}
+
+func get_awakening_quote(item_id: String) -> Dictionary:
+	if not equipment_catalog.has(item_id) or not owned_equipment.has(item_id):
+		return {"ok": false, "reason": "Weapon tidak dimiliki."}
+	if str(equipment_catalog[item_id].get("slot", "")) != "weapon":
+		return {"ok": false, "reason": "Awakening hanya tersedia untuk weapon."}
+	var awakening_data := _get_awakening_data()
+	var rules: Dictionary = awakening_data.get("awakening", {})
+	if ProgressionRuntime.level < 12:
+		return {"ok": false, "reason": "Awakening terbuka mulai level 12."}
+	var required_quest := "quest_skyforge_path"
+	if QuestRuntime.get_state(required_quest) not in ["completed", "claimed"]:
+		return {"ok": false, "reason": "Selesaikan quest Skyforge Path terlebih dahulu."}
+	var current := int(awakening_stages.get(item_id, 0))
+	var stages: Array = awakening_data.get("stages", [])
+	if current >= stages.size():
+		return {"ok": false, "reason": "Awakening sudah maksimum."}
+	var stage: Dictionary = stages[current]
+	var costs: Dictionary = stage.get("cost", {})
+	var materials: Array = costs.get("materials", [])
+	for ingredient in materials:
+		if int(ProgressionRuntime.inventory.get(str(ingredient.item_id), 0)) < int(ingredient.count):
+			return {"ok": false, "reason": "Material awakening tidak cukup."}
+	var currency_cost := int(costs.get("currency", 0))
+	if ProgressionRuntime.currency < currency_cost:
+		return {"ok": false, "reason": "Silver Marks tidak cukup."}
+	return {"ok": true, "item_id": item_id, "next_stage": current + 1, "stage": stage, "materials": materials, "currency_cost": currency_cost}
+
+func awaken_weapon(item_id: String) -> Dictionary:
+	var quote := get_awakening_quote(item_id)
+	if not bool(quote.get("ok", false)):
+		return quote
+	for ingredient in quote.materials:
+		var material_id := str(ingredient.item_id)
+		var remaining := int(ProgressionRuntime.inventory.get(material_id, 0)) - int(ingredient.count)
+		if remaining < 0:
+			return {"ok": false, "reason": "Material awakening tidak cukup."}
+	for ingredient in quote.materials:
+		var material_id := str(ingredient.item_id)
+		var remaining := int(ProgressionRuntime.inventory.get(material_id, 0)) - int(ingredient.count)
+		if remaining > 0:
+			ProgressionRuntime.inventory[material_id] = remaining
+		else:
+			ProgressionRuntime.inventory.erase(material_id)
+		ProgressionRuntime.inventory_changed.emit(material_id, maxi(0, remaining))
+	ProgressionRuntime.currency -= int(quote.currency_cost)
+	awakening_stages[item_id] = int(quote.next_stage)
+	ProgressionRuntime._save()
+	ProgressionRuntime._emit_state()
+	_save()
+	loadout_changed.emit()
+	return {"ok": true, "stage": int(quote.next_stage), "message": "Weapon awakening berhasil."}
+
+func get_equipment_collection_summary() -> Dictionary:
+	var collections := _read_json("res://data/equipment-collections.json").get("collections", [])
+	var result: Array = []
+	for collection in collections:
+		var members: Array = collection.get("equipment_ids", [])
+		var owned_count := 0
+		for item_id in members:
+			if owned_equipment.has(str(item_id)):
+				owned_count += 1
+		result.append({"id": str(collection.get("id", "")), "name": str(collection.get("name", "Collection")), "owned": owned_count, "total": members.size(), "complete": not members.is_empty() and owned_count == members.size(), "reward_claimed": claimed_collection_rewards.has(str(collection.get("id", "")))})
+	return {"collections": result, "owned_total": owned_equipment.size(), "catalog_total": equipment_catalog.size()}
+
+func claim_equipment_collection_reward(collection_id: String) -> Dictionary:
+	var collections := _read_json("res://data/equipment-collections.json").get("collections", [])
+	for collection in collections:
+		if str(collection.get("id", "")) != collection_id:
+			continue
+		if claimed_collection_rewards.has(collection_id):
+			return {"ok": false, "reason": "Reward collection sudah diklaim."}
+		var members: Array = collection.get("equipment_ids", [])
+		for item_id in members:
+			if not owned_equipment.has(str(item_id)):
+				return {"ok": false, "reason": "Collection belum lengkap."}
+		var reward: Dictionary = collection.get("reward", {})
+		var item_id := str(reward.get("item_id", ""))
+		var count := int(reward.get("count", 0))
+		if not item_id.is_empty() and count > 0:
+			ProgressionRuntime.add_item(item_id, count)
+		ProgressionRuntime.add_currency(int(reward.get("currency", 0)))
+		claimed_collection_rewards.append(collection_id)
+		ProgressionRuntime._save()
+		_save()
+		return {"ok": true, "message": "Collection reward berhasil diklaim.", "reward": reward}
+	return {"ok": false, "reason": "Collection tidak ditemukan."}
 
 func get_equipment_summary() -> String:
 	var lines: PackedStringArray = ["EQUIPPED GEAR"]
@@ -125,7 +261,16 @@ func _get_equipment_stat_for_loadout(stat_id: String, loadout: Dictionary) -> in
 		var stats: Dictionary = gear.get("stats", {})
 		var base_value := int(stats.get(stat_id, 0))
 		var rank := int(upgrade_ranks.get(item_id, 0))
-		total += base_value + int(floor(float(base_value) * 0.05 * float(rank)))
+		var refined := int(refinement_ranks.get(item_id, 0))
+		var awakened := int(awakening_stages.get(item_id, 0))
+		var base_multiplier := 1.0
+		if awakened > 0:
+			var stages: Array = _get_awakening_data().get("stages", [])
+			for stage in stages:
+				if int(str(stage.get("id", "")).get_slice("_", 2)) == awakened:
+					base_multiplier = float(stage.get("bonus", {}).get("base_stat_multiplier", 1.0))
+					break
+		total += int(round(float(base_value) * base_multiplier)) + int(floor(float(base_value) * 0.05 * float(rank))) + refined
 		for enchant_id in enchantment_ranks.get(item_id, {}).keys():
 			var enchant: Dictionary = enchantment_catalog.get(str(enchant_id), {})
 			if str(enchant.get("stat", "")) == stat_id:
@@ -384,6 +529,9 @@ func _load_save() -> void:
 	upgrade_ranks = parsed.get("upgrade_ranks", {})
 	enchantment_ranks = parsed.get("enchantment_ranks", {})
 	socketed_gems = parsed.get("socketed_gems", {})
+	refinement_ranks = parsed.get("refinement_ranks", {})
+	awakening_stages = parsed.get("awakening_stages", {})
+	claimed_collection_rewards.assign(parsed.get("claimed_collection_rewards", []))
 	for item_id in equipped.values():
 		if not equipment_catalog.has(str(item_id)):
 			equipped.erase(str(item_id))
@@ -398,5 +546,8 @@ func _save() -> void:
 			"energy": energy,
 			"upgrade_ranks": upgrade_ranks,
 			"enchantment_ranks": enchantment_ranks,
-			"socketed_gems": socketed_gems
+			"socketed_gems": socketed_gems,
+			"refinement_ranks": refinement_ranks,
+			"awakening_stages": awakening_stages,
+			"claimed_collection_rewards": claimed_collection_rewards
 		}))
