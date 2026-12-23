@@ -719,7 +719,7 @@ func _update_boss_ai(delta: float) -> void:
 	if boss_windup > 0.0:
 		boss_windup = maxf(0.0, boss_windup - delta)
 		if boss_windup <= 0.0:
-			var attack_range := [3.6, 5.2, 6.4][boss_attack_pattern]
+			var attack_range: float = [3.6, 5.2, 6.4][boss_attack_pattern]
 			if guard_timer > 0.0 and distance <= ENEMY_ATTACK_RANGE + 0.3:
 				guard_timer = 0.0
 				boss_stagger_timer = 1.35
@@ -727,10 +727,10 @@ func _update_boss_ai(delta: float) -> void:
 				counter_synergy_timer = 2.0
 				status_label.text = "BOSS PARRIED! Major punish window."
 			elif distance <= attack_range and dodge_timer <= 0.0:
-				var base_damage := [18.0, 22.0, 27.0][boss_attack_pattern]
+				var base_damage: float = [18.0, 22.0, 27.0][boss_attack_pattern]
 				var phase_scale := 1.0 + float(boss_phase - 1) * 0.16
 				player_hp = maxf(0.0, player_hp - ProgressionRuntime.get_incoming_damage(base_damage * phase_scale))
-				var attack_name := ["slam", "sweep", "rush"][boss_attack_pattern]
+				var attack_name: String = ["slam", "sweep", "rush"][boss_attack_pattern]
 				status_label.text = "Guardian %s connected!" % attack_name
 			elif perfect_dodge_ready:
 				perfect_dodge_ready = false
@@ -746,13 +746,13 @@ func _update_boss_ai(delta: float) -> void:
 		boss_attack_pattern = (boss_attack_pattern + 1) % 3
 		boss_windup = [0.92, 0.76, 0.62][boss_phase - 1]
 		status_label.text = "GUARDIAN PHASE %d: %s — DODGE!" % [boss_phase, ["HEAVY SLAM", "WIDE SWEEP", "RUSH STRIKE"][boss_attack_pattern]]
-	var desired_speed := [1.8, 2.35, 2.9][boss_phase - 1]
+	var desired_speed: float = [1.8, 2.35, 2.9][boss_phase - 1]
 	if boss_stagger_timer > 0.0 or boss_phase_banner_timer > 0.0:
 		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 16.0 * delta)
 		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 16.0 * delta)
 	elif distance > 2.5 and boss_windup <= 0.0:
 		var direction := offset.normalized()
-		var approach_speed := desired_speed * (1.45 if boss_attack_pattern == 2 else 1.0)
+		var approach_speed: float = desired_speed * (1.45 if boss_attack_pattern == 2 else 1.0)
 		enemy.velocity.x = direction.x * approach_speed
 		enemy.velocity.z = direction.z * approach_speed
 	else:
