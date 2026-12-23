@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="Wayfarer Offline RPG Runtime"
+config/name="Aetherion: Wrath of Fallen Angel"
 run/main_scene="res://scenes/vertical_slice.tscn"
 
 [autoload]
