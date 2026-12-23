@@ -181,7 +181,23 @@
         }
       ],
       "weighted_optional_rewards": [],
-      "pity_group_id": null
+      "pity_group_id": "skyforge_sentinel_gear",
+      "equipment_drop_chance": 0.11,
+      "equipment_drop_pool": [
+        {
+          "item_id": "gear_skyforge_greaves",
+          "weight": 100
+        }
+      ],
+      "pity_chance_step": 0.025,
+      "pity_guarantee_after": 8,
+      "rarity_weight_multipliers": {
+        "common": 1,
+        "uncommon": 0.9,
+        "rare": 0.65,
+        "epic": 0.28,
+        "mythic": 0.08
+      }
     },
     {
       "id": "reward_contract_watchfield",
@@ -351,7 +367,23 @@
         }
       ],
       "weighted_optional_rewards": [],
-      "pity_group_id": null
+      "pity_group_id": "rootbound_warden_gear",
+      "equipment_drop_chance": 0.1,
+      "equipment_drop_pool": [
+        {
+          "item_id": "gear_rootbound_wrap",
+          "weight": 100
+        }
+      ],
+      "pity_chance_step": 0.025,
+      "pity_guarantee_after": 8,
+      "rarity_weight_multipliers": {
+        "common": 1,
+        "uncommon": 0.9,
+        "rare": 0.65,
+        "epic": 0.28,
+        "mythic": 0.08
+      }
     },
     {
       "id": "reward_emberwatch_first_clear",
@@ -381,7 +413,23 @@
         }
       ],
       "weighted_optional_rewards": [],
-      "pity_group_id": null
+      "pity_group_id": "emberwatch_duelist_gear",
+      "equipment_drop_chance": 0.12,
+      "equipment_drop_pool": [
+        {
+          "item_id": "gear_emberwatch_edge",
+          "weight": 100
+        }
+      ],
+      "pity_chance_step": 0.03,
+      "pity_guarantee_after": 7,
+      "rarity_weight_multipliers": {
+        "common": 1,
+        "uncommon": 0.9,
+        "rare": 0.65,
+        "epic": 0.28,
+        "mythic": 0.08
+      }
     },
     {
       "id": "reward_stormglass_first_clear",
@@ -411,7 +459,23 @@
         }
       ],
       "weighted_optional_rewards": [],
-      "pity_group_id": null
+      "pity_group_id": "stormglass_oracle_gear",
+      "equipment_drop_chance": 0.13,
+      "equipment_drop_pool": [
+        {
+          "item_id": "gear_stormglass_charm",
+          "weight": 100
+        }
+      ],
+      "pity_chance_step": 0.035,
+      "pity_guarantee_after": 7,
+      "rarity_weight_multipliers": {
+        "common": 1,
+        "uncommon": 0.9,
+        "rare": 0.65,
+        "epic": 0.28,
+        "mythic": 0.08
+      }
     },
     {
       "id": "reward_lunaris_cache",
@@ -456,7 +520,23 @@
         }
       ],
       "weighted_optional_rewards": [],
-      "pity_group_id": null
+      "pity_group_id": "lunar_archon_gear",
+      "equipment_drop_chance": 0.08,
+      "equipment_drop_pool": [
+        {
+          "item_id": "gear_lunar_archon_circlet",
+          "weight": 100
+        }
+      ],
+      "pity_chance_step": 0.04,
+      "pity_guarantee_after": 6,
+      "rarity_weight_multipliers": {
+        "common": 1,
+        "uncommon": 0.9,
+        "rare": 0.65,
+        "epic": 0.28,
+        "mythic": 0.08
+      }
     },
     {
       "id": "reward_exploration_cache",
