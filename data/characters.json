@@ -89,6 +89,62 @@
       "outfit_id": "outfit_highland_keeper",
       "animation_set_id": "animset_npc_guide",
       "expression_profile": "reserved_watchful"
+    },
+    {
+      "id": "character_npc_sera",
+      "npc_id": "npc_greenwake_envoy",
+      "rig_id": "rig_humanoid_standard",
+      "silhouette": "weathered ranger mantle with leaf-shaped shoulder clasp",
+      "palette": [
+        "forest_green",
+        "linen",
+        "bronze"
+      ],
+      "outfit_id": "outfit_hearthwarden_envoy",
+      "animation_set_id": "animset_npc_guide",
+      "expression_profile": "steady_optimistic"
+    },
+    {
+      "id": "character_npc_dain",
+      "npc_id": "npc_cinder_syndic",
+      "rig_id": "rig_humanoid_standard",
+      "silhouette": "highland trade coat with ember-glass ledger case",
+      "palette": [
+        "rust",
+        "charcoal",
+        "sand"
+      ],
+      "outfit_id": "outfit_ember_compact_factor",
+      "animation_set_id": "animset_npc_vendor",
+      "expression_profile": "shrewd_composed"
+    },
+    {
+      "id": "character_npc_ilyra",
+      "npc_id": "npc_lunaris_astrologer",
+      "rig_id": "rig_humanoid_standard",
+      "silhouette": "long observatory robe with floating chart charms",
+      "palette": [
+        "midnight_blue",
+        "silver",
+        "pale_violet"
+      ],
+      "outfit_id": "outfit_astral_archivist",
+      "animation_set_id": "animset_npc_mentor",
+      "expression_profile": "curious_measured"
+    },
+    {
+      "id": "character_npc_pavo",
+      "npc_id": "npc_lunaris_shipwright",
+      "rig_id": "rig_humanoid_standard",
+      "silhouette": "short shipwright jacket with tool harness and folded sailcloth",
+      "palette": [
+        "deep_teal",
+        "cream",
+        "copper"
+      ],
+      "outfit_id": "outfit_starwind_shipwright",
+      "animation_set_id": "animset_npc_vendor",
+      "expression_profile": "inventive_friendly"
     }
   ],
   "outfit_definitions": [
@@ -165,6 +221,70 @@
         "weather_gloves",
         "highland_trousers",
         "highland_boots"
+      ],
+      "equipment_visual_slots": [
+        "head",
+        "body",
+        "hands",
+        "legs",
+        "feet"
+      ]
+    },
+    {
+      "id": "outfit_hearthwarden_envoy",
+      "pieces": [
+        "ranger_mantle",
+        "field_tunic",
+        "utility_belt",
+        "trail_boots"
+      ],
+      "equipment_visual_slots": [
+        "head",
+        "body",
+        "hands",
+        "legs",
+        "feet"
+      ]
+    },
+    {
+      "id": "outfit_ember_compact_factor",
+      "pieces": [
+        "highland_trade_coat",
+        "ember_glass_case",
+        "travel_trousers",
+        "highland_boots"
+      ],
+      "equipment_visual_slots": [
+        "head",
+        "body",
+        "hands",
+        "legs",
+        "feet"
+      ]
+    },
+    {
+      "id": "outfit_astral_archivist",
+      "pieces": [
+        "observatory_robe",
+        "chart_charm_set",
+        "soft_gloves",
+        "archive_boots"
+      ],
+      "equipment_visual_slots": [
+        "head",
+        "body",
+        "hands",
+        "legs",
+        "feet"
+      ]
+    },
+    {
+      "id": "outfit_starwind_shipwright",
+      "pieces": [
+        "shipwright_jacket",
+        "tool_harness",
+        "sailcloth_roll",
+        "dock_boots"
       ],
       "equipment_visual_slots": [
         "head",
