@@ -10,7 +10,8 @@
       "health_profile": "boss_intro",
       "phase_ids": [
         "phase_guardian_intro",
-        "phase_guardian_shift"
+        "phase_guardian_shift",
+        "phase_guardian_desperation"
       ],
       "reward_table_id": "reward_shrine_guardian_first_clear",
       "repeat_reward_table_id": "reward_shrine_guardian_repeat",
