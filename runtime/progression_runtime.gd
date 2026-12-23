@@ -168,7 +168,6 @@ func award_enemy_defeat(enemy_id: String) -> void:
 			var minimum := int(drop.get("min", 0))
 			var maximum := maxi(minimum, int(drop.get("max", minimum)))
 			add_item(str(drop.get("item_id", "")), randi_range(minimum, maximum))
-	var equipment_message := _roll_equipment_drop(reward)
 	var optional_drops: Array = reward.get("weighted_optional_rewards", [])
 	var total_weight := 0.0
 	for drop in optional_drops:
@@ -212,6 +211,7 @@ func _award_reward_table(table_id: String, reward_id: String) -> void:
 		applied_reward_ids.pop_front()
 	var reward: Dictionary = reward_catalog[table_id]
 	add_exp(int(reward.get("guaranteed_exp", 0)), reward_id)
+	var equipment_message := _roll_equipment_drop(reward)
 	var minimum := int(reward.get("guaranteed_currency_min", 0))
 	var maximum := maxi(minimum, int(reward.get("guaranteed_currency_max", minimum)))
 	add_currency(randi_range(minimum, maximum))
