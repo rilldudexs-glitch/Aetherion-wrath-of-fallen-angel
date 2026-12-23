@@ -126,6 +126,42 @@
       "stack_limit": 999,
       "sell_value": 18,
       "description": "A cool, luminous fragment gathered around Lunaris Reach."
+    },
+    {
+      "id": "material_verdant_amber",
+      "display_name": "Verdant Amber",
+      "category": "material",
+      "rarity": "uncommon",
+      "stack_limit": 99,
+      "sell_value": 8,
+      "description": "A resinous shard found in the old forests."
+    },
+    {
+      "id": "material_cinder_ore",
+      "display_name": "Cinder Ore",
+      "category": "material",
+      "rarity": "uncommon",
+      "stack_limit": 99,
+      "sell_value": 9,
+      "description": "A heat-tempered ore from the Ashen Highlands."
+    },
+    {
+      "id": "material_lunar_dust",
+      "display_name": "Lunar Dust",
+      "category": "material",
+      "rarity": "rare",
+      "stack_limit": 99,
+      "sell_value": 16,
+      "description": "Fine luminous dust gathered in Lunaris Reach."
+    },
+    {
+      "id": "relic_sealed_map",
+      "display_name": "Sealed Explorer Map",
+      "category": "quest",
+      "rarity": "rare",
+      "stack_limit": 1,
+      "sell_value": 0,
+      "description": "A map fragment recovered from a hidden cache."
     }
   ],
   "recipes": [
