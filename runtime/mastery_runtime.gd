@@ -17,6 +17,7 @@ var enemy_mastery_xp: Dictionary = {}
 var boss_mastery_xp: Dictionary = {}
 var activity_mastery_xp: Dictionary = {}
 var applied_event_ids: Array[String] = []
+var boss_event_sequence: int = 0
 
 func _ready() -> void:
 	_load_catalog()
@@ -79,8 +80,9 @@ func get_xp_required(track_id: String, for_level: int = -1) -> int:
 func award_enemy_defeat(enemy_id: String, event_id: String) -> void:
 	_award_source_xp(enemy_id, enemy_mastery_xp, event_id)
 
-func award_boss_clear(boss_id: String, event_id: String) -> void:
-	_award_source_xp(boss_id, boss_mastery_xp, event_id)
+func award_boss_clear(boss_id: String) -> void:
+	boss_event_sequence += 1
+	_award_source_xp(boss_id, boss_mastery_xp, "boss:%s:%d" % [boss_id, boss_event_sequence])
 
 func award_activity_clear(activity_id: String, event_id: String) -> void:
 	_award_source_xp(activity_id, activity_mastery_xp, event_id)
@@ -155,11 +157,13 @@ func _load_save() -> void:
 			xp = 0
 		track_state[track_id] = {"level": level, "xp": xp}
 	applied_event_ids.assign(parsed.get("applied_event_ids", []))
+	boss_event_sequence = maxi(0, int(parsed.get("boss_event_sequence", 0)))
 
 func _save() -> void:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify({
 			"tracks": track_state,
-			"applied_event_ids": applied_event_ids
+			"applied_event_ids": applied_event_ids,
+			"boss_event_sequence": boss_event_sequence
 		}))
