@@ -115,8 +115,11 @@ func get_max_energy() -> int:
 	return MAX_ENERGY + ProgressionRuntime.get_max_energy_bonus()
 
 func get_equipment_stat(stat_id: String) -> int:
+	return _get_equipment_stat_for_loadout(stat_id, equipped)
+
+func _get_equipment_stat_for_loadout(stat_id: String, loadout: Dictionary) -> int:
 	var total := 0
-	for item_value in equipped.values():
+	for item_value in loadout.values():
 		var item_id := str(item_value)
 		var gear: Dictionary = equipment_catalog.get(item_id, {})
 		var stats: Dictionary = gear.get("stats", {})
@@ -128,12 +131,70 @@ func get_equipment_stat(stat_id: String) -> int:
 			if str(enchant.get("stat", "")) == stat_id:
 				total += int(enchant.get("value_per_rank", 0)) * int(enchantment_ranks[item_id][enchant_id])
 		for gem_id in socketed_gems.get(item_id, []):
-			var gem_stat := _gem_stat_bonus(str(gem_id), stat_id)
-			total += gem_stat
-	for bonus in get_active_set_bonuses():
-		if str(bonus.get("effect", "")) == "stat_bonus" and str(bonus.get("stat", "")) == stat_id:
-			total += int(bonus.get("value", 0))
+			total += _gem_stat_bonus(str(gem_id), stat_id)
+	var set_counts: Dictionary = {}
+	for item_value in loadout.values():
+		var gear: Dictionary = equipment_catalog.get(str(item_value), {})
+		var set_id := str(gear.get("set_id", ""))
+		if not set_id.is_empty():
+			set_counts[set_id] = int(set_counts.get(set_id, 0)) + 1
+	for bonus in equipment_progression_catalog.get("set_bonuses", []):
+		if bonus is Dictionary and str(bonus.get("effect", "")) == "stat_bonus" and str(bonus.get("stat", "")) == stat_id:
+			if int(set_counts.get(str(bonus.get("set_id", "")), 0)) >= int(bonus.get("pieces", 999)):
+				total += int(bonus.get("value", 0))
 	return total
+
+func get_equipment_comparison(item_id: String) -> Dictionary:
+	if not equipment_catalog.has(item_id) or not owned_equipment.has(item_id):
+		return {"ok": false, "reason": "Equipment tidak dimiliki atau tidak ditemukan."}
+	var gear: Dictionary = equipment_catalog[item_id]
+	var slot := str(gear.get("slot", ""))
+	if slot.is_empty():
+		return {"ok": false, "reason": "Equipment tidak memiliki slot valid."}
+	if ProgressionRuntime.level < int(gear.get("level_requirement", 1)):
+		return {"ok": false, "reason": "Level belum memenuhi syarat equipment."}
+	var before := equipped.duplicate(true)
+	var after := equipped.duplicate(true)
+	after[slot] = item_id
+	var stats := ["vitality", "power", "technique", "endurance", "defense", "energy"]
+	var changes: Dictionary = {}
+	for stat_id in stats:
+		var old_value := _get_equipment_stat_for_loadout(stat_id, before)
+		var new_value := _get_equipment_stat_for_loadout(stat_id, after)
+		var delta := new_value - old_value
+		if delta != 0:
+			changes[stat_id] = delta
+	var previous_id := str(before.get(slot, ""))
+	return {
+		"ok": true,
+		"item_id": item_id,
+		"item_name": str(gear.get("name", item_id)),
+		"slot": slot,
+		"replaces_item_id": previous_id,
+		"replaces_item_name": str(equipment_catalog.get(previous_id, {}).get("name", "Empty")),
+		"stat_changes": changes,
+		"set_bonuses_after": _get_active_set_bonuses_for_loadout(after)
+	}
+
+func _get_active_set_bonuses_for_loadout(loadout: Dictionary) -> Array[Dictionary]:
+	var active: Array[Dictionary] = []
+	var counts: Dictionary = {}
+	for item_value in loadout.values():
+		var gear: Dictionary = equipment_catalog.get(str(item_value), {})
+		var set_id := str(gear.get("set_id", ""))
+		if not set_id.is_empty():
+			counts[set_id] = int(counts.get(set_id, 0)) + 1
+	for entry in equipment_progression_catalog.get("set_bonuses", []):
+		if not entry is Dictionary:
+			continue
+		var set_id := str(entry.get("set_id", ""))
+		var required := int(entry.get("pieces", 0))
+		var equipped_count := int(counts.get(set_id, 0))
+		if not set_id.is_empty() and required > 0 and equipped_count >= required:
+			var bonus: Dictionary = entry.duplicate(true)
+			bonus["equipped_pieces"] = equipped_count
+			active.append(bonus)
+	return active
 
 func get_equipped_set_counts() -> Dictionary:
 	var counts: Dictionary = {}
