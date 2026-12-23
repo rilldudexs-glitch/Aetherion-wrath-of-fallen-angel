@@ -59,3 +59,8 @@ A lightweight `LoadoutRuntime` now reads the authored equipment and discipline-s
 ### Second active skill and defensive reposition
 
 The loadout skill runtime now returns each skill's authored role. The vertical-slice UI includes a Guarded Step unlock/cast control (level 5 gate from the skill catalog). Casting it consumes Energy, starts its catalog cooldown, and performs a short defensive reposition using the prototype dodge window. This is still a simple graybox behavior rather than a final animation or true guard/parry system. The earlier keyboard/touch skill input and panel controls were also normalized to real source line breaks after an editing-format issue was found. Godot compilation/device validation remains outstanding.
+
+
+### First boss arena prototype — Shrine Guardian
+
+The training-field graybox now has a gated Shrine Guardian trial after the Field Stalker is defeated. The Guardian has a 420 HP bar, two phases with a 50% transition, two alternating telegraphed attack patterns, and phase-two tempo/damage increases. A first-clear reward path uses the existing Shrine Guardian reward tables, persists first-clear state, and grants the Guardian Token equipment item. This is a prototype arena encounter: attacks are proximity checks rather than authored hitboxes, the boss uses the existing primitive humanoid placeholder, and no Godot build/device test has been run.
