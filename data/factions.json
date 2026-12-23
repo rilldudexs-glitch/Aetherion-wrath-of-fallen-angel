@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "system_id": "offline_faction_reputation",
+  "rules": {
+    "offline_only": true,
+    "rep_awarded_on_valid_completion_only": true,
+    "rep_claims_idempotent": true,
+    "rep_never_decays": true,
+    "no_daily_reset": true,
+    "one_active_faction_quest_per_faction": true,
+    "quest_rewards_claimed_separately": true
+  },
+  "ranks": [
+    {
+      "id": "rank_unknown",
+      "min_reputation": 0,
+      "label": "Unknown"
+    },
+    {
+      "id": "rank_recognized",
+      "min_reputation": 100,
+      "label": "Recognized"
+    },
+    {
+      "id": "rank_trusted",
+      "min_reputation": 300,
+      "label": "Trusted"
+    },
+    {
+      "id": "rank_respected",
+      "min_reputation": 650,
+      "label": "Respected"
+    },
+    {
+      "id": "rank_renowned",
+      "min_reputation": 1100,
+      "label": "Renowned"
+    }
+  ],
+  "factions": [
+    {
+      "id": "faction_hearthwardens",
+      "name": "Hearthwardens",
+      "region_id": "region_verdant_frontier",
+      "hub_id": "hub_hearthstead",
+      "contact_npc_id": "npc_greenwake_envoy",
+      "theme": "protect settlements and keep old roads safe",
+      "rep_sources": [
+        {
+          "type": "contract",
+          "id": "contract_watchfield_clearance",
+          "amount": 18
+        },
+        {
+          "type": "contract",
+          "id": "contract_ridge_beacon",
+          "amount": 24
+        },
+        {
+          "type": "world_event",
+          "id": "event_greenwake_field_patrol",
+          "amount": 35
+        },
+        {
+          "type": "secret",
+          "id": "secret_greenwake_rootcellar",
+          "amount": 20
+        }
+      ],
+      "rank_rewards": [
+        {
+          "rank_id": "rank_recognized",
+          "reward_id": "title_roadfriend"
+        },
+        {
+          "rank_id": "rank_trusted",
+          "reward_id": "cosmetic_hearthwarden_cloak"
+        },
+        {
+          "rank_id": "rank_respected",
+          "reward_id": "vessel_paint_greenwake"
+        },
+        {
+          "rank_id": "rank_renowned",
+          "reward_id": "title_guardian_of_roads"
+        }
+      ]
+    },
+    {
+      "id": "faction_ember_compact",
+      "name": "Ember Compact",
+      "region_id": "region_ashen_highlands",
+      "hub_id": "hub_cinder_rest",
+      "contact_npc_id": "npc_cinder_syndic",
+      "theme": "restore highland routes and maintain the old forge wards",
+      "rep_sources": [
+        {
+          "type": "contract",
+          "id": "contract_ash_guard_patrol",
+          "amount": 22
+        },
+        {
+          "type": "world_event",
+          "id": "event_cinderfall_surge",
+          "amount": 40
+        },
+        {
+          "type": "boss",
+          "id": "boss_emberwatch_duelist",
+          "amount": 45
+        },
+        {
+          "type": "secret",
+          "id": "secret_cinder_echo_chamber",
+          "amount": 25
+        }
+      ],
+      "rank_rewards": [
+        {
+          "rank_id": "rank_recognized",
+          "reward_id": "title_ashwalker"
+        },
+        {
+          "rank_id": "rank_trusted",
+          "reward_id": "cosmetic_ember_compact_scarf"
+        },
+        {
+          "rank_id": "rank_respected",
+          "reward_id": "vessel_paint_cinderfall"
+        },
+        {
+          "rank_id": "rank_renowned",
+          "reward_id": "title_keeper_of_the_forge"
+        }
+      ]
+    },
+    {
+      "id": "faction_astral_archive",
+      "name": "Astral Archive",
+      "region_id": "region_lunaris_reach",
+      "hub_id": "hub_moonhaven",
+      "contact_npc_id": "npc_lunaris_astrologer",
+      "theme": "record the strange lights and preserve the forgotten knowledge of Lunaris",
+      "rep_sources": [
+        {
+          "type": "activity",
+          "id": "activity_lunar_archon",
+          "amount": 50
+        },
+        {
+          "type": "secret",
+          "id": "secret_lunaris_starwell",
+          "amount": 35
+        },
+        {
+          "type": "landmark",
+          "id": "landmark_starfall_cliffs",
+          "amount": 12
+        }
+      ],
+      "rank_rewards": [
+        {
+          "rank_id": "rank_recognized",
+          "reward_id": "title_stargazer"
+        },
+        {
+          "rank_id": "rank_trusted",
+          "reward_id": "cosmetic_astral_mantle"
+        },
+        {
+          "rank_id": "rank_respected",
+          "reward_id": "vessel_paint_lunaris"
+        },
+        {
+          "rank_id": "rank_renowned",
+          "reward_id": "title_voice_of_the_archive"
+        }
+      ]
+    }
+  ],
+  "reputation_limits": {
+    "per_source_claim_once": true,
+    "maximum_reputation_per_faction": 1500,
+    "duplicate_source_event_ignored": true
+  }
+}
