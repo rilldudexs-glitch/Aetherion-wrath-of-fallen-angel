@@ -70,6 +70,10 @@ func register_enemy_defeat(enemy_id: String) -> Dictionary:
 	if active_event_id.is_empty():
 		return {"ok": false, "reason": "Tidak ada event aktif."}
 	var definition: Dictionary = event_catalog.get(active_event_id, {})
+	var duration := int(definition.get("duration_seconds", 0))
+	if duration > 0 and int(Time.get_unix_time_from_system()) - active_started_at > duration:
+		abort_active_event()
+		return {"ok": false, "reason": "World event expired."}
 	var encounter: Dictionary = definition.get("encounter", {})
 	if str(encounter.get("enemy_id", "")) != enemy_id:
 		return {"ok": false, "reason": "Musuh ini bukan target event."}
