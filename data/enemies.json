@@ -12,7 +12,8 @@
       "reward_table_id": "reward_field_stalker",
       "spawn_group": "spawn_old_watchfield",
       "leash_radius": 18,
-      "ai_profile_id": "ai_field_stalker"
+      "ai_profile_id": "ai_field_stalker",
+      "mastery_xp": 8
     },
     {
       "id": "enemy_ridge_scout",
@@ -25,7 +26,8 @@
       "reward_table_id": "reward_ridge_scout",
       "spawn_group": "spawn_cinder_slope",
       "leash_radius": 22,
-      "ai_profile_id": "ai_ridge_scout"
+      "ai_profile_id": "ai_ridge_scout",
+      "mastery_xp": 16
     },
     {
       "id": "enemy_ash_guard",
@@ -38,7 +40,8 @@
       "reward_table_id": "reward_ash_guard",
       "spawn_group": "spawn_skyforge_road",
       "leash_radius": 20,
-      "ai_profile_id": "ai_ash_guard"
+      "ai_profile_id": "ai_ash_guard",
+      "mastery_xp": 20
     }
   ]
 }
