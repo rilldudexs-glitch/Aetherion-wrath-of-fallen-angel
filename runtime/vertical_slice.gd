@@ -490,8 +490,11 @@ func _get_weapon_profile() -> Dictionary:
 func _try_player_attack() -> void:
 	if weapon_swap_cooldown > 0.0:
 		return
+	if dodge_timer > 0.0 or parry_anim > 0.0 or guard_timer > 0.0:
+		attack_buffer_timer = 0.5
+		return
 	if attack_cooldown > 0.0:
-		attack_buffer_timer = 0.24
+		attack_buffer_timer = 0.5
 		return
 	var profile := _get_weapon_profile()
 	var chain_length := int(profile.get("chain", 3))
@@ -1415,7 +1418,7 @@ func _process_combat_buffers(direction: Vector3) -> void:
 		parry_buffer_timer = 0.0
 		_start_parry()
 		return
-	if attack_buffer_timer > 0.0 and attack_cooldown <= 0.0 and attack_anim <= 0.0:
+	if attack_buffer_timer > 0.0 and attack_cooldown <= 0.0 and attack_anim <= 0.0 and dodge_timer <= 0.0 and parry_anim <= 0.0 and guard_timer <= 0.0:
 		attack_buffer_timer = 0.0
 		_try_player_attack()
 
