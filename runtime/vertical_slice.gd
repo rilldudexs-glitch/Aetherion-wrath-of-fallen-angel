@@ -13,12 +13,14 @@ var health_label: Label
 var inventory_panel: PanelContainer
 var inventory_text: Label
 var attribute_text: Label
+var loadout_text: Label
 var inventory_panel_open := false
 var touch_dirs := {"up": false, "down": false, "left": false, "right": false}
 var attack_requested := false
 var dodge_requested := false
 var attack_key_was_down := false
 var heavy_requested := false
+var skill_requested := false
 var heavy_key_was_down := false
 var combo_step := 0
 var combo_window := 0.0
@@ -332,7 +334,7 @@ func _apply_player_hit(damage: float, knockback: float) -> void:
 	var distance := offset.length()
 	var facing := -player.global_basis.z
 	if distance <= PLAYER_ATTACK_RANGE + 0.15 and distance > 0.01 and facing.dot(offset.normalized()) > 0.1:
-		var final_damage := damage + ProgressionRuntime.get_melee_damage_bonus()
+		var final_damage := damage + ProgressionRuntime.get_melee_damage_bonus() + float(LoadoutRuntime.get_equipment_stat("power")) * 1.5
 		enemy_hp = maxf(0.0, enemy_hp - final_damage)
 		enemy.velocity = -facing * knockback
 		enemy_hit_stun = 0.28
@@ -434,7 +436,7 @@ func _build_hud() -> void:
 	_add_action_button(layer, "DODGE", Vector2(-170, -140), _request_dodge)
 	_add_action_button(layer, "ATTACK", Vector2(-170, -75), _request_attack)
 	_add_action_button(layer, "HEAVY", Vector2(-310, -75), _request_heavy)
-	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)
+	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)\n\t_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
 	discover.position = Vector2(-170, -10)
@@ -477,7 +479,7 @@ func _build_inventory_panel(layer: CanvasLayer) -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_spend_attribute.bind(attribute_id))
 		attribute_row.add_child(button)
-	var close_button := Button.new()
+	var gear_button := Button.new()\n\tgear_button.text = "EQUIP STARTER BLADE"\n\tgear_button.pressed.connect(_equip_starter_blade)\n\tcontent.add_child(gear_button)\n\tvar skill_button := Button.new()\n\tskill_button.text = "UNLOCK / CAST RISING ARC"\n\tskill_button.pressed.connect(_unlock_and_cast_rising_arc)\n\tcontent.add_child(skill_button)\n\tloadout_text = Label.new()\n\tloadout_text.text = LoadoutRuntime.get_equipment_summary()\n\tcontent.add_child(loadout_text)\n\tvar close_button := Button.new()
 	close_button.text = "CLOSE"
 	close_button.pressed.connect(_toggle_inventory_panel)
 	content.add_child(close_button)
@@ -494,7 +496,7 @@ func _refresh_inventory_panel() -> void:
 	if attribute_text != null:
 		attribute_text.text = ProgressionRuntime.get_attribute_summary()
 
-func _spend_attribute(attribute_id: String) -> void:
+func _equip_starter_blade() -> void:\n\tLoadoutRuntime.equip("gear_wayfarer_blade")\n\t_refresh_inventory_panel()\n\nfunc _unlock_and_cast_rising_arc() -> void:\n\tLoadoutRuntime.unlock_skill("skill_rising_arc")\n\t_try_cast_skill()\n\t_refresh_inventory_panel()\n\nfunc _request_skill() -> void:\n\tskill_requested = true\n\nfunc _try_cast_skill() -> void:\n\tvar result: Dictionary = LoadoutRuntime.try_cast_skill("skill_rising_arc")\n\tif not bool(result.get("ok", false)):\n\t\tstatus_label.text = str(result.get("reason", "Skill gagal."))\n\t\treturn\n\t_apply_player_hit(float(result.get("damage", 28.0)), 5.5)\n\tstatus_label.text = "%s!  •  %.0f damage" % [str(result.get("name", "Skill")), float(result.get("damage", 28.0))]\n\nfunc _spend_attribute(attribute_id: String) -> void:
 	if ProgressionRuntime.spend_attribute(attribute_id):
 		_refresh_inventory_panel()
 
