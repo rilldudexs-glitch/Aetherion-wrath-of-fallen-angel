@@ -45,13 +45,22 @@ func _save_records() -> bool:
 	file.store_string(JSON.stringify(payload))
 	file.flush()
 	file = null
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-	var error: Error = DirAccess.rename_absolute(
-		ProjectSettings.globalize_path(SAVE_PATH + ".tmp"),
-		ProjectSettings.globalize_path(SAVE_PATH)
-	)
-	return error == OK
+	var save_path: String = ProjectSettings.globalize_path(SAVE_PATH)
+	var temp_path: String = ProjectSettings.globalize_path(SAVE_PATH + ".tmp")
+	var backup_path: String = ProjectSettings.globalize_path(SAVE_PATH + ".bak")
+	if FileAccess.file_exists(backup_path):
+		DirAccess.remove_absolute(backup_path)
+	var had_previous: bool = FileAccess.file_exists(save_path)
+	if had_previous:
+		var backup_error: Error = DirAccess.rename_absolute(save_path, backup_path)
+		if backup_error != OK:
+			return false
+	var replace_error: Error = DirAccess.rename_absolute(temp_path, save_path)
+	if replace_error != OK:
+		if had_previous:
+			DirAccess.rename_absolute(backup_path, save_path)
+		return false
+	return true
 
 func get_record(mode_id: String) -> Dictionary:
 	var value: Variant = records.get(mode_id, {})
