@@ -34,11 +34,11 @@ func _process(delta: float) -> void:
 	energy_regen_accumulator += 8.0 * delta
 	if energy_regen_accumulator >= 1.0:
 		var whole_energy := int(energy_regen_accumulator)
-		energy = mini(MAX_ENERGY, energy + whole_energy)
+		energy = mini(get_max_energy(), energy + whole_energy)
 		energy_regen_accumulator -= float(whole_energy)
 	for skill_id in skill_cooldowns.keys():
 		skill_cooldowns[skill_id] = maxf(0.0, float(skill_cooldowns[skill_id]) - delta)
-	emit_signal("energy_changed", energy, MAX_ENERGY)
+	emit_signal("energy_changed", energy, get_max_energy())
 
 func _load_catalogs() -> void:
 	var gear_data = _read_json(EQUIPMENT_PATH)
@@ -102,6 +102,9 @@ func get_equipment_summary() -> String:
 		var gear: Dictionary = equipment_catalog.get(item_id, {})
 		lines.append("%s  (Lv.%d, +%d)" % [str(gear.get("name", item_id)), int(gear.get("level_requirement", 1)), int(upgrade_ranks.get(item_id, 0))])
 	return "\n".join(lines)
+
+func get_max_energy() -> int:
+	return MAX_ENERGY + ProgressionRuntime.get_max_energy_bonus()
 
 func get_equipment_stat(stat_id: String) -> int:
 	var total := 0
@@ -246,7 +249,7 @@ func try_cast_skill(skill_id: String) -> Dictionary:
 	energy -= cost
 	skill_cooldowns[skill_id] = float(skill.get("cooldown_seconds", 1.0))
 	_save()
-	energy_changed.emit(energy, MAX_ENERGY)
+	energy_changed.emit(energy, get_max_energy())
 	return {"ok": true, "role": str(skill.get("role", "focused")), "damage": 28 + ProgressionRuntime.get_melee_damage_bonus() * 1.5, "name": str(skill.get("display_name", skill_id))}
 
 func unlock_skill(skill_id: String) -> bool:
@@ -280,7 +283,7 @@ func _load_save() -> void:
 	owned_equipment.assign(parsed.get("owned_equipment", ["gear_wayfarer_blade"]))
 	equipped = parsed.get("equipped", {"weapon": "gear_wayfarer_blade"})
 	unlocked_skills.assign(parsed.get("unlocked_skills", ["skill_rising_arc"]))
-	energy = clampi(int(parsed.get("energy", MAX_ENERGY)), 0, MAX_ENERGY)
+	energy = clampi(int(parsed.get("energy", MAX_ENERGY)), 0, get_max_energy())
 	upgrade_ranks = parsed.get("upgrade_ranks", {})
 	enchantment_ranks = parsed.get("enchantment_ranks", {})
 	socketed_gems = parsed.get("socketed_gems", {})
