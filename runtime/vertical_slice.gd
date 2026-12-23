@@ -646,7 +646,7 @@ func _build_hud() -> void:
 	health_label.add_theme_font_size_override("font_size", 16)
 	layer.add_child(health_label)
 	status_label = Label.new()
-	status_label.text = "Move: WASD / touch pad  •  Attack: J  •  Dodge: Shift  •  Jump: Space"
+	status_label.text = "Move: WASD / joystick  •  Attack: J  •  Dodge: Shift  •  Jump: Space"
 	status_label.position = Vector2(20, 88)
 	status_label.add_theme_font_size_override("font_size", 14)
 	layer.add_child(status_label)
