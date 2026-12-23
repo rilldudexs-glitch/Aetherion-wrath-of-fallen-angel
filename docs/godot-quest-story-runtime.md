@@ -44,3 +44,10 @@ This is not the final character rig, animation system, or full combat framework.
 `ProgressionRuntime` is registered as an autoload after `QuestRuntime`. It loads item stack limits from `data/items-materials.json`, persists progression in `user://progression_state.json`, and receives `quest_reward_ready`. The vertical slice grants a fixed prototype Field Stalker reward (12 EXP, 2–4 Silver Marks, one Woven Fiber) per defeat. Light attacks chain up to three hits; heavy attack is separate. The HUD reads live level/EXP/currency values.
 
 Known prototype limits: no inventory UI, equipment management, overflow claim queue, authored weighted drop-table execution, attribute spending, or full reward transaction journal. The code has not yet been compiled or run by Godot in this environment.
+
+
+## Inventory, attributes, and reward tables
+
+The progression autoload now reads enemy reward-table references from `data/enemies.json` and the matching entries from `data/reward-tables.json`. It grants guaranteed EXP, a random amount within the configured currency range, guaranteed material quantities, and one weighted optional reward roll when configured. Item stack overflow is stored in local pending claims rather than discarded. Level-ups grant three attribute points, which can be allocated to Vitality, Power, Technique, or Endurance in the BAG panel. Inventory, pending claims, attributes, currency, EXP, and level are saved in `user://progression_state.json`.
+
+The current panel is a lightweight prototype, not a production inventory/equipment interface. Inventory slot capacity, atomic reward transaction recovery, item use/equipment, and real-device testing remain future work.
