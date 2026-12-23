@@ -37,13 +37,21 @@ func _load_state() -> void:
 		return
 	cooldown_until = parsed.get("cooldown_until", {})
 	completed_events.assign(parsed.get("completed_events", []))
+	active_event_id = str(parsed.get("active_event_id", ""))
+	active_wave = int(parsed.get("active_wave", 0))
+	wave_defeats = int(parsed.get("wave_defeats", 0))
+	active_started_at = int(parsed.get("active_started_at", 0))
 
 func _save_state() -> void:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify({
 			"cooldown_until": cooldown_until,
-			"completed_events": completed_events
+			"completed_events": completed_events,
+			"active_event_id": active_event_id,
+			"active_wave": active_wave,
+			"wave_defeats": wave_defeats,
+			"active_started_at": active_started_at
 		}))
 
 func start_event(event_id: String) -> Dictionary:
@@ -63,6 +71,7 @@ func start_event(event_id: String) -> Dictionary:
 	active_wave = 1
 	wave_defeats = 0
 	active_started_at = now
+	_save_state()
 	event_changed.emit(active_event_id, "started", active_wave)
 	return {"ok": true, "event_id": event_id, "wave": active_wave, "wave_count": int(definition.get("encounter", {}).get("waves", 1))}
 
@@ -81,12 +90,14 @@ func register_enemy_defeat(enemy_id: String) -> Dictionary:
 	var required := maxi(1, int(encounter.get("enemy_count_per_wave", 1)))
 	if wave_defeats < required:
 		event_changed.emit(active_event_id, "wave_progress", active_wave)
+		_save_state()
 		return {"ok": true, "wave": active_wave, "defeats": wave_defeats, "required": required}
 	wave_defeats = 0
 	active_wave += 1
 	var total_waves := maxi(1, int(encounter.get("waves", 1)))
 	if active_wave > total_waves:
 		return _complete_active_event()
+	_save_state()
 	event_changed.emit(active_event_id, "wave_cleared", active_wave)
 	return {"ok": true, "wave": active_wave, "wave_count": total_waves, "message": "Wave cleared."}
 
@@ -94,9 +105,10 @@ func _complete_active_event() -> Dictionary:
 	var event_id := active_event_id
 	var definition: Dictionary = event_catalog.get(event_id, {})
 	var reward_id := str(definition.get("completion", {}).get("reward_table_id", ""))
-	if not reward_id.is_empty() and not completed_events.has(event_id):
-		ProgressionRuntime._award_reward_table(reward_id, "world_event:" + event_id)
-		completed_events.append(event_id)
+	var run_key := "%s:%d" % [event_id, active_started_at]
+	if not reward_id.is_empty() and not completed_events.has(run_key):
+		ProgressionRuntime._award_reward_table(reward_id, "world_event:" + run_key)
+		completed_events.append(run_key)
 	var cooldown := int(definition.get("trigger", {}).get("cooldown_seconds", 0))
 	cooldown_until[event_id] = int(Time.get_unix_time_from_system()) + cooldown
 	active_event_id = ""
