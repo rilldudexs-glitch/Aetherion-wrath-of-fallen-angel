@@ -121,7 +121,15 @@ func unlock_skill(skill_id: String) -> bool:
 	var skill: Dictionary = skill_catalog[skill_id]
 	if ProgressionRuntime.level < int(skill.get("unlock_level", 1)):
 		return false
+	if ProgressionRuntime.skill_points < 1:
+		return false
+	for prerequisite_id in skill.get("prerequisite_skill_ids", []):
+		if not unlocked_skills.has(str(prerequisite_id)):
+			return false
+	ProgressionRuntime.skill_points -= 1
 	unlocked_skills.append(skill_id)
+	ProgressionRuntime._save()
+	ProgressionRuntime.attributes_changed.emit(ProgressionRuntime.attribute_points)
 	_save()
 	loadout_changed.emit()
 	return true
