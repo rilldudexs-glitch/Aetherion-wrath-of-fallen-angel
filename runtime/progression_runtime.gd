@@ -135,7 +135,7 @@ func get_inventory_summary() -> String:
 	return "\n".join(lines)
 
 func get_attribute_summary() -> String:
-	return "Attribute Points: %d  |  Skill Points: %d\nVitality: %d  (+%d HP)\nPower: %d  (+%.1f melee)\nTechnique: %d\nEndurance: %d  (+%d energy)" % [
+	return "Attribute Points: %d  |  Skill Points: %d\nVitality: %d  (+%d HP)\nPower: %d  (+%.1f melee)\nTechnique: %d\nEndurance: %d  (+%d energy)\nGear bonuses: +%d HP  |  Defense +%d" % [
 		attribute_points, skill_points,
 		attributes["vitality"], int(attributes["vitality"]) * 12,
 		attributes["power"], float(attributes["power"]) * 1.5,
