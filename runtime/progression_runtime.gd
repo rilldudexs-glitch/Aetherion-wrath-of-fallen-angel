@@ -3,32 +3,47 @@ extends Node
 signal progression_changed(level: int, current_exp: int, next_exp: int, currency: int)
 signal level_up(new_level: int)
 signal inventory_changed(item_id: String, total_count: int)
+signal attributes_changed(points_left: int)
 
 const SAVE_PATH := "user://progression_state.json"
-const PROGRESSION_PATH := "res://data/progression.json"
 const ITEMS_PATH := "res://data/items-materials.json"
+const ENEMIES_PATH := "res://data/enemies.json"
+const REWARDS_PATH := "res://data/reward-tables.json"
 const MAX_LEVEL := 30
 var level: int = 1
 var current_exp: int = 0
 var total_exp: int = 0
 var currency: int = 0
+var attribute_points: int = 0
+var attributes := {"vitality": 0, "power": 0, "technique": 0, "endurance": 0}
 var inventory: Dictionary = {}
+var pending_claims: Dictionary = {}
 var item_catalog: Dictionary = {}
+var enemy_reward_table: Dictionary = {}
+var reward_catalog: Dictionary = {}
 var reward_sequence: int = 0
 var applied_reward_ids: Array[String] = []
 
 func _ready() -> void:
-	_load_item_catalog()
+	_load_catalogs()
 	_load_save()
 	QuestRuntime.quest_reward_ready.connect(_on_quest_reward_ready)
 	_emit_state()
 
 func exp_to_next_level(for_level: int = -1) -> int:
 	var target_level := level if for_level < 1 else for_level
-	var curve := 90.0 * pow(float(target_level), 1.42)
-	return maxi(1, int(ceil(curve)))
+	return maxi(1, int(ceil(90.0 * pow(float(target_level), 1.42))))
 
-func add_exp(amount: int, source_id: String = "unknown") -> void:
+func get_max_health() -> int:
+	return 100 + int(attributes["vitality"]) * 12
+
+func get_melee_damage_bonus() -> float:
+	return float(attributes["power"]) * 1.5
+
+func get_max_energy_bonus() -> int:
+	return int(attributes["endurance"]) * 8
+
+func add_exp(amount: int, _source_id: String = "unknown") -> void:
 	var safe_amount := maxi(0, amount)
 	if safe_amount == 0 or level >= MAX_LEVEL:
 		return
@@ -37,10 +52,12 @@ func add_exp(amount: int, source_id: String = "unknown") -> void:
 	while level < MAX_LEVEL and current_exp >= exp_to_next_level():
 		current_exp -= exp_to_next_level()
 		level += 1
+		attribute_points += 3
 		level_up.emit(level)
 	QuestRuntime.set_player_level(level)
 	_save()
 	_emit_state()
+	attributes_changed.emit(attribute_points)
 
 func add_currency(amount: int) -> void:
 	currency += maxi(0, amount)
@@ -50,27 +67,105 @@ func add_currency(amount: int) -> void:
 func add_item(item_id: String, amount: int) -> void:
 	if item_id.is_empty() or amount <= 0 or not item_catalog.has(item_id):
 		return
-	var definition: Dictionary = item_catalog[item_id]
-	var cap := int(definition.get("stack_limit", 99))
+	var cap := int(item_catalog[item_id].get("stack_limit", 99))
+	var current := int(inventory.get(item_id, 0))
+	var accepted := mini(amount, maxi(0, cap - current))
+	if accepted > 0:
+		inventory[item_id] = current + accepted
+		inventory_changed.emit(item_id, int(inventory[item_id]))
+	var overflow := amount - accepted
+	if overflow > 0:
+		pending_claims[item_id] = int(pending_claims.get(item_id, 0)) + overflow
+	_save()
+
+func claim_pending(item_id: String) -> bool:
+	var amount := int(pending_claims.get(item_id, 0))
+	if amount <= 0 or not item_catalog.has(item_id):
+		return false
+	var cap := int(item_catalog[item_id].get("stack_limit", 99))
 	var current := int(inventory.get(item_id, 0))
 	var accepted := mini(amount, maxi(0, cap - current))
 	if accepted <= 0:
-		return
+		return false
 	inventory[item_id] = current + accepted
+	var remaining := amount - accepted
+	if remaining > 0:
+		pending_claims[item_id] = remaining
+	else:
+		pending_claims.erase(item_id)
 	inventory_changed.emit(item_id, int(inventory[item_id]))
 	_save()
+	return true
 
-func award_enemy_defeat(enemy_id: String, exp_amount: int, currency_amount: int, item_id: String, item_amount: int) -> void:
+func spend_attribute(attribute_id: String) -> bool:
+	if attribute_points <= 0 or not attributes.has(attribute_id):
+		return false
+	attributes[attribute_id] = int(attributes[attribute_id]) + 1
+	attribute_points -= 1
+	_save()
+	attributes_changed.emit(attribute_points)
+	return true
+
+func get_inventory_summary() -> String:
+	var lines: PackedStringArray = []
+	var ids := inventory.keys()
+	ids.sort()
+	for item_id in ids:
+		var definition: Dictionary = item_catalog.get(str(item_id), {})
+		lines.append("%s  x%d" % [str(definition.get("display_name", item_id)), int(inventory[item_id])])
+	if lines.is_empty():
+		lines.append("Inventory masih kosong.")
+	if not pending_claims.is_empty():
+		lines.append("")
+		lines.append("PENDING CLAIMS")
+		var pending_ids := pending_claims.keys()
+		pending_ids.sort()
+		for item_id in pending_ids:
+			lines.append("%s  x%d  [belum diklaim]" % [str(item_catalog.get(str(item_id), {}).get("display_name", item_id)), int(pending_claims[item_id])])
+	return "\n".join(lines)
+
+func get_attribute_summary() -> String:
+	return "Attribute Points: %d\nVitality: %d  (+%d HP)\nPower: %d  (+%.1f melee)\nTechnique: %d\nEndurance: %d  (+%d energy)" % [
+		attribute_points,
+		attributes["vitality"], int(attributes["vitality"]) * 12,
+		attributes["power"], float(attributes["power"]) * 1.5,
+		attributes["technique"],
+		attributes["endurance"], int(attributes["endurance"]) * 8
+	]
+
+func award_enemy_defeat(enemy_id: String) -> void:
+	var table_id := str(enemy_reward_table.get(enemy_id, ""))
+	if not reward_catalog.has(table_id):
+		push_warning("No reward table mapped for enemy: " + enemy_id)
+		return
 	reward_sequence += 1
-	var reward_id := "field_defeat_%s_%d" % [enemy_id, reward_sequence]
+	var reward_id := "enemy:%s:%d" % [enemy_id, reward_sequence]
 	if applied_reward_ids.has(reward_id):
 		return
 	applied_reward_ids.append(reward_id)
-	if applied_reward_ids.size() > 100:
+	if applied_reward_ids.size() > 200:
 		applied_reward_ids.pop_front()
-	add_exp(exp_amount, reward_id)
-	add_currency(currency_amount)
-	add_item(item_id, item_amount)
+	var reward: Dictionary = reward_catalog[table_id]
+	add_exp(int(reward.get("guaranteed_exp", 0)), reward_id)
+	var min_currency := int(reward.get("guaranteed_currency_min", 0))
+	var max_currency := maxi(min_currency, int(reward.get("guaranteed_currency_max", min_currency)))
+	add_currency(randi_range(min_currency, max_currency))
+	for drop in reward.get("guaranteed_materials", []):
+		if drop is Dictionary:
+			var minimum := int(drop.get("min", 0))
+			var maximum := maxi(minimum, int(drop.get("max", minimum)))
+			add_item(str(drop.get("item_id", "")), randi_range(minimum, maximum))
+	var optional_drops: Array = reward.get("weighted_optional_rewards", [])
+	var total_weight := 0.0
+	for drop in optional_drops:
+		total_weight += maxf(0.0, float(drop.get("weight", 0.0)))
+	if total_weight > 0.0:
+		var roll := randf() * total_weight
+		for drop in optional_drops:
+			roll -= maxf(0.0, float(drop.get("weight", 0.0)))
+			if roll <= 0.0:
+				add_item(str(drop.get("item_id", "")), 1)
+				break
 	_save()
 
 func _on_quest_reward_ready(_quest_id: String, exp_amount: int, currency_amount: int, item_ids: Array) -> void:
@@ -79,7 +174,11 @@ func _on_quest_reward_ready(_quest_id: String, exp_amount: int, currency_amount:
 	for item_value in item_ids:
 		add_item(str(item_value), 1)
 
-func _load_item_catalog() -> void:
+func _load_catalogs() -> void:
+	_load_items()
+	_load_rewards()
+
+func _load_items() -> void:
 	if not FileAccess.file_exists(ITEMS_PATH):
 		push_error("Missing item catalog: " + ITEMS_PATH)
 		return
@@ -90,6 +189,20 @@ func _load_item_catalog() -> void:
 	for entry in parsed.get("items", []):
 		if entry is Dictionary and entry.has("id"):
 			item_catalog[str(entry.id)] = entry
+
+func _load_rewards() -> void:
+	if FileAccess.file_exists(REWARDS_PATH):
+		var reward_data = JSON.parse_string(FileAccess.get_file_as_string(REWARDS_PATH))
+		if reward_data is Dictionary:
+			for entry in reward_data.get("reward_tables", []):
+				if entry is Dictionary and entry.has("id"):
+					reward_catalog[str(entry.id)] = entry
+	if FileAccess.file_exists(ENEMIES_PATH):
+		var enemy_data = JSON.parse_string(FileAccess.get_file_as_string(ENEMIES_PATH))
+		if enemy_data is Dictionary:
+			for entry in enemy_data.get("enemy_archetypes", []):
+				if entry is Dictionary:
+					enemy_reward_table[str(entry.get("id", ""))] = str(entry.get("reward_table_id", ""))
 
 func _load_save() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -102,12 +215,18 @@ func _load_save() -> void:
 	current_exp = maxi(0, int(parsed.get("current_exp", 0)))
 	total_exp = maxi(0, int(parsed.get("total_exp", 0)))
 	currency = maxi(0, int(parsed.get("currency", 0)))
+	attribute_points = maxi(0, int(parsed.get("attribute_points", 0)))
+	var saved_attributes: Dictionary = parsed.get("attributes", {})
+	for key in attributes:
+		attributes[key] = maxi(0, int(saved_attributes.get(key, 0)))
 	inventory = parsed.get("inventory", {})
+	pending_claims = parsed.get("pending_claims", {})
 	reward_sequence = maxi(0, int(parsed.get("reward_sequence", 0)))
 	applied_reward_ids.assign(parsed.get("applied_reward_ids", []))
 	while level < MAX_LEVEL and current_exp >= exp_to_next_level():
 		current_exp -= exp_to_next_level()
 		level += 1
+		attribute_points += 3
 	QuestRuntime.set_player_level(level)
 
 func _save() -> void:
@@ -118,7 +237,10 @@ func _save() -> void:
 			"current_exp": current_exp,
 			"total_exp": total_exp,
 			"currency": currency,
+			"attribute_points": attribute_points,
+			"attributes": attributes,
 			"inventory": inventory,
+			"pending_claims": pending_claims,
 			"reward_sequence": reward_sequence,
 			"applied_reward_ids": applied_reward_ids
 		}))
