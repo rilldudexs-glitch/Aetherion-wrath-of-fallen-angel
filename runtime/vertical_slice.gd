@@ -13,6 +13,8 @@ var health_label: Label
 var touch_dirs := {"up": false, "down": false, "left": false, "right": false}
 var attack_requested := false
 var dodge_requested := false
+var attack_key_was_down := false
+var dodge_key_was_down := false
 var jump_requested := false
 var player_hp := 100.0
 var enemy_hp := 60.0
@@ -255,11 +257,15 @@ func _update_player(delta: float) -> void:
 	elif jump_requested or Input.is_action_just_pressed("ui_accept"):
 		player.velocity.y = JUMP_VELOCITY
 	jump_requested = false
-	if dodge_requested or Input.is_key_pressed(KEY_SHIFT):
+	var dodge_key_down := Input.is_key_pressed(KEY_SHIFT)
+	if dodge_requested or (dodge_key_down and not dodge_key_was_down):
 		_start_dodge(direction)
+	dodge_key_was_down = dodge_key_down
 	dodge_requested = false
-	if attack_requested or Input.is_key_pressed(KEY_J):
+	var attack_key_down := Input.is_key_pressed(KEY_J)
+	if attack_requested or (attack_key_down and not attack_key_was_down):
 		_try_player_attack()
+	attack_key_was_down = attack_key_down
 	attack_requested = false
 	player.move_and_slide()
 	if player_hp <= 0:
@@ -314,14 +320,19 @@ func _defeat_enemy() -> void:
 func _update_enemy(delta: float) -> void:
 	if enemy_defeated or player_hp <= 0.0:
 		return
-	enemy_windup = maxf(0.0, enemy_windup - delta)
 	enemy_recovery = maxf(0.0, enemy_recovery - delta)
 	enemy_attack_timer = maxf(0.0, enemy_attack_timer - delta)
 	var offset := player.global_position - enemy.global_position
 	var distance := offset.length()
 	if distance > 0.05:
 		enemy.rotation.y = atan2(-offset.normalized().x, -offset.normalized().z)
-	if distance > ENEMY_ATTACK_RANGE and distance < 13.0 and enemy_windup <= 0.0 and enemy_recovery <= 0.0:
+	if enemy_windup > 0.0:
+		enemy_windup = maxf(0.0, enemy_windup - delta)
+		if enemy_windup == 0.0:
+			if distance <= ENEMY_ATTACK_RANGE + 0.3 and dodge_timer <= 0.0:
+				player_hp = maxf(0.0, player_hp - 12.0)
+			enemy_recovery = 0.65
+	elif distance > ENEMY_ATTACK_RANGE and distance < 13.0 and enemy_recovery <= 0.0:
 		var direction := offset.normalized()
 		enemy.velocity.x = direction.x * 2.2
 		enemy.velocity.z = direction.z * 2.2
@@ -331,11 +342,6 @@ func _update_enemy(delta: float) -> void:
 	if enemy_windup <= 0.0 and enemy_recovery <= 0.0 and enemy_attack_timer <= 0.0 and distance <= ENEMY_ATTACK_RANGE:
 		enemy_windup = 0.65
 		enemy_attack_timer = 1.8
-	elif enemy_windup > 0.0 and enemy_windup <= delta:
-		if distance <= ENEMY_ATTACK_RANGE + 0.25 and dodge_timer <= 0.0:
-			player_hp = maxf(0.0, player_hp - 12.0)
-		enemy_windup = 0.0
-		enemy_recovery = 0.65
 	enemy.velocity.y -= GRAVITY * delta
 	enemy.move_and_slide()
 
