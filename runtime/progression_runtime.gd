@@ -244,9 +244,14 @@ func _roll_equipment_drop(reward: Dictionary) -> String:
 	var guaranteed := pity_limit > 0 and pity_count >= pity_limit
 	var pool: Array = reward.get("equipment_drop_pool", [])
 	var total_weight := 0.0
+	var rarity_multipliers: Dictionary = reward.get("rarity_weight_multipliers", {})
 	for entry in pool:
-		if entry is Dictionary and LoadoutRuntime.equipment_catalog.has(str(entry.get("item_id", ""))):
-			total_weight += maxf(0.0, float(entry.get("weight", 0.0)))
+		if entry is Dictionary:
+			var candidate_id := str(entry.get("item_id", ""))
+			if LoadoutRuntime.equipment_catalog.has(candidate_id):
+				var candidate_rarity := str(LoadoutRuntime.equipment_catalog[candidate_id].get("rarity", "common"))
+				var rarity_multiplier := maxf(0.0, float(rarity_multipliers.get(candidate_rarity, 1.0)))
+				total_weight += maxf(0.0, float(entry.get("weight", 0.0))) * rarity_multiplier
 	if total_weight <= 0.0:
 		return ""
 	if not guaranteed and randf() > chance:
@@ -260,7 +265,9 @@ func _roll_equipment_drop(reward: Dictionary) -> String:
 		var item_id := str(entry.get("item_id", ""))
 		if not LoadoutRuntime.equipment_catalog.has(item_id):
 			continue
-		roll -= maxf(0.0, float(entry.get("weight", 0.0)))
+		var candidate_rarity := str(LoadoutRuntime.equipment_catalog[item_id].get("rarity", "common"))
+		var rarity_multiplier := maxf(0.0, float(rarity_multipliers.get(candidate_rarity, 1.0)))
+		roll -= maxf(0.0, float(entry.get("weight", 0.0))) * rarity_multiplier
 		if roll <= 0.0:
 			if not pity_group.is_empty():
 				drop_pity_counters[pity_group] = 0
