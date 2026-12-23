@@ -58,6 +58,52 @@
       ],
       "service_ids": [],
       "character_profile_id": "character_npc_rook"
+    },
+    {
+      "id": "npc_greenwake_envoy",
+      "region_id": "region_verdant_frontier",
+      "hub_id": "hub_hearthstead",
+      "display_name": "Sera, Hearthwarden Envoy",
+      "role": "faction_contact",
+      "interaction_id": "dialog_hearthwarden_envoy",
+      "quest_ids": [],
+      "service_ids": [],
+      "character_profile_id": "character_npc_sera"
+    },
+    {
+      "id": "npc_cinder_syndic",
+      "region_id": "region_ashen_highlands",
+      "hub_id": "hub_cinder_rest",
+      "display_name": "Dain, Ember Compact Factor",
+      "role": "faction_contact",
+      "interaction_id": "dialog_ember_compact_factor",
+      "quest_ids": [],
+      "service_ids": [],
+      "character_profile_id": "character_npc_dain"
+    },
+    {
+      "id": "npc_lunaris_astrologer",
+      "region_id": "region_lunaris_reach",
+      "hub_id": "hub_moonhaven",
+      "display_name": "Ilyra, Astral Archivist",
+      "role": "faction_contact",
+      "interaction_id": "dialog_astral_archivist",
+      "quest_ids": [],
+      "service_ids": [],
+      "character_profile_id": "character_npc_ilyra"
+    },
+    {
+      "id": "npc_lunaris_shipwright",
+      "region_id": "region_lunaris_reach",
+      "hub_id": "hub_moonhaven",
+      "display_name": "Pavo, Starwind Shipwright",
+      "role": "shipwright",
+      "interaction_id": "dialog_starwind_shipwright",
+      "quest_ids": [],
+      "service_ids": [
+        "service_vessel_upgrade"
+      ],
+      "character_profile_id": "character_npc_pavo"
     }
   ]
 }
