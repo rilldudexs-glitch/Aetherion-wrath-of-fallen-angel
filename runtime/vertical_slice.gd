@@ -287,7 +287,7 @@ func _update_player(delta: float) -> void:
 	heavy_requested = false
 	player.move_and_slide()
 	if player_hp <= 0:
-		player_hp = 100.0
+		player_hp = float(ProgressionRuntime.get_max_health())
 		player.global_position = Vector3(0, 1.1, 3)
 		status_label.text = "You recovered at the training field."
 		GameEvents.publish("player", "training_recovered")
