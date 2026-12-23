@@ -25,6 +25,7 @@ var reward_catalog: Dictionary = {}
 var reward_sequence: int = 0
 var applied_reward_ids: Array[String] = []
 var cleared_bosses: Array[String] = []
+var drop_pity_counters: Dictionary = {}
 
 func _ready() -> void:
 	_load_catalogs()
@@ -159,7 +160,6 @@ func award_enemy_defeat(enemy_id: String) -> void:
 		applied_reward_ids.pop_front()
 	var reward: Dictionary = reward_catalog[table_id]
 	add_exp(int(reward.get("guaranteed_exp", 0)), reward_id)
-	var equipment_message := _roll_equipment_drop(reward)
 	var min_currency := int(reward.get("guaranteed_currency_min", 0))
 	var max_currency := maxi(min_currency, int(reward.get("guaranteed_currency_max", min_currency)))
 	add_currency(randi_range(min_currency, max_currency))
@@ -233,15 +233,25 @@ func _award_reward_table(table_id: String, reward_id: String) -> void:
 				break
 
 func _roll_equipment_drop(reward: Dictionary) -> String:
-	var chance := clampf(float(reward.get("equipment_drop_chance", 0.0)), 0.0, 1.0)
-	if chance <= 0.0 or randf() > chance:
+	var base_chance := clampf(float(reward.get("equipment_drop_chance", 0.0)), 0.0, 1.0)
+	if base_chance <= 0.0:
 		return ""
+	var pity_group := str(reward.get("pity_group_id", ""))
+	var pity_count := int(drop_pity_counters.get(pity_group, 0)) if not pity_group.is_empty() else 0
+	var pity_step := maxf(0.0, float(reward.get("pity_chance_step", 0.0)))
+	var pity_limit := maxi(0, int(reward.get("pity_guarantee_after", 0)))
+	var chance := minf(1.0, base_chance + float(pity_count) * pity_step)
+	var guaranteed := pity_limit > 0 and pity_count >= pity_limit
 	var pool: Array = reward.get("equipment_drop_pool", [])
 	var total_weight := 0.0
 	for entry in pool:
 		if entry is Dictionary and LoadoutRuntime.equipment_catalog.has(str(entry.get("item_id", ""))):
 			total_weight += maxf(0.0, float(entry.get("weight", 0.0)))
 	if total_weight <= 0.0:
+		return ""
+	if not guaranteed and randf() > chance:
+		if not pity_group.is_empty():
+			drop_pity_counters[pity_group] = pity_count + 1
 		return ""
 	var roll := randf() * total_weight
 	for entry in pool:
@@ -252,6 +262,8 @@ func _roll_equipment_drop(reward: Dictionary) -> String:
 			continue
 		roll -= maxf(0.0, float(entry.get("weight", 0.0)))
 		if roll <= 0.0:
+			if not pity_group.is_empty():
+				drop_pity_counters[pity_group] = 0
 			if LoadoutRuntime.owned_equipment.has(item_id):
 				var rarity := str(LoadoutRuntime.equipment_catalog[item_id].get("rarity", "common"))
 				var salvage := {"common": 8, "uncommon": 14, "rare": 25, "epic": 50, "mythic": 100}
@@ -319,6 +331,7 @@ func _load_save() -> void:
 	reward_sequence = maxi(0, int(parsed.get("reward_sequence", 0)))
 	applied_reward_ids.assign(parsed.get("applied_reward_ids", []))
 	cleared_bosses.assign(parsed.get("cleared_bosses", []))
+	drop_pity_counters = parsed.get("drop_pity_counters", {})
 	while level < MAX_LEVEL and current_exp >= exp_to_next_level():
 		current_exp -= exp_to_next_level()
 		level += 1
@@ -341,7 +354,8 @@ func _save() -> void:
 			"pending_claims": pending_claims,
 			"reward_sequence": reward_sequence,
 			"applied_reward_ids": applied_reward_ids,
-			"cleared_bosses": cleared_bosses
+			"cleared_bosses": cleared_bosses,
+			"drop_pity_counters": drop_pity_counters
 		}))
 
 func _emit_state() -> void:
