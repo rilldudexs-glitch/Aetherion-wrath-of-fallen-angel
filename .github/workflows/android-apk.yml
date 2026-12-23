@@ -64,7 +64,7 @@ jobs:
       - name: Configure Godot Android export paths
         run: |
           mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          cat > "$HOME/.config/godot/editor_settings-4.4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
@@ -74,6 +74,9 @@ jobs:
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
           EOF
+          test -s "$HOME/.android/debug.keystore"
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -x "$JAVA_HOME/bin/java"
 
       - name: Show toolchain versions
         run: |
@@ -87,15 +90,15 @@ jobs:
       - name: Export debug APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/Wayfarer-debug.apk --verbose
+          godot --headless --path . --export-debug "Android" build/Aetherion-debug.apk --verbose
 
       - name: Verify APK exists
-        run: test -s build/Wayfarer-debug.apk
+        run: test -s build/Aetherion-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: wayfarer-android-debug
-          path: build/Wayfarer-debug.apk
+          name: aetherion-android-debug
+          path: build/Aetherion-debug.apk
           if-no-files-found: error
           retention-days: 14
