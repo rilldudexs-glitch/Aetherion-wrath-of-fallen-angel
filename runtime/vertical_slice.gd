@@ -689,7 +689,14 @@ func _advance_dungeon_wave() -> void:
 		_update_boss_hp_label()
 		return
 	enemy_defeated = false
-	enemy_hp = 60.0 + float(dungeon_wave - 1) * 15.0
+	var wave_health := 60.0 + float(dungeon_wave - 1) * 15.0
+	if dungeon_wave == 3:
+		wave_health *= 1.35
+		enemy.scale = Vector3(1.12, 1.12, 1.12)
+		status_label.text = "ELITE FIELD STALKER — final wave!"
+	else:
+		enemy.scale = Vector3.ONE
+	enemy_hp = wave_health
 	enemy.global_position = Vector3(0, 1.0, -39.5)
 	enemy.visible = true
 	enemy.set_physics_process(true)
