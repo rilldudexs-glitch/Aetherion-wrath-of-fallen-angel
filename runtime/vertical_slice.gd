@@ -2,6 +2,11 @@ extends Node3D
 
 var player: CharacterBody3D
 var camera: Camera3D
+var camera_rig: Node3D
+var joystick_base: Panel
+var joystick_knob: Panel
+var joystick_vector := Vector2.ZERO
+var joystick_active := false
 var enemy: CharacterBody3D
 var player_visual: Node3D
 var enemy_visual: Node3D
@@ -281,15 +286,16 @@ func _build_player() -> void:
 	player_arm = player_visual.get_child(player_visual.get_child_count() - 1)
 	add_child(player)
 
-	var pivot := Node3D.new()
-	pivot.name = "CameraPivot"
-	pivot.position = Vector3(0, 1.0, 0)
-	player.add_child(pivot)
+	camera_rig = Node3D.new()
+	camera_rig.name = "CameraRig"
+	camera_rig.global_position = player.global_position
+	add_child(camera_rig)
 	camera = Camera3D.new()
-	camera.position = Vector3(0, 4.2, 7.5)
-	camera.rotation_degrees = Vector3(-22, 0, 0)
+	camera.name = "FollowCamera"
+	camera.position = Vector3(0, 4.6, 8.2)
 	camera.current = true
-	pivot.add_child(camera)
+	camera_rig.add_child(camera)
+	camera.look_at(player.global_position + Vector3(0, 1.0, 0), Vector3.UP)
 
 func _build_enemy() -> void:
 	enemy = CharacterBody3D.new()
@@ -329,10 +335,7 @@ func _update_player(delta: float) -> void:
 	attack_anim = maxf(0.0, attack_anim - delta)
 	dodge_timer = maxf(0.0, dodge_timer - delta)
 	var input_vector := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	input_vector += Vector2(
-		(1.0 if touch_dirs["right"] else 0.0) - (1.0 if touch_dirs["left"] else 0.0),
-		(1.0 if touch_dirs["down"] else 0.0) - (1.0 if touch_dirs["up"] else 0.0)
-	)
+	input_vector += joystick_vector
 	input_vector = input_vector.limit_length(1.0)
 	var forward := -camera.global_basis.z
 	var right := camera.global_basis.x
@@ -600,8 +603,10 @@ func _update_enemy(delta: float) -> void:
 	enemy.move_and_slide()
 
 func _update_camera(delta: float) -> void:
-	var desired_camera := player.global_position + Vector3(0, 4.6, 8.2)
-	camera.global_position = camera.global_position.lerp(desired_camera, 5.0 * delta)
+	if camera_rig == null or player == null:
+		return
+	var follow_weight := 1.0 - exp(-8.0 * delta)
+	camera_rig.global_position = camera_rig.global_position.lerp(player.global_position, follow_weight)
 	camera.look_at(player.global_position + Vector3(0, 1.0, 0), Vector3.UP)
 
 func _update_visual_animation() -> void:
@@ -645,10 +650,7 @@ func _build_hud() -> void:
 	status_label.add_theme_font_size_override("font_size", 14)
 	layer.add_child(status_label)
 
-	_add_touch_button(layer, "▲", Vector2(92, -150), "up")
-	_add_touch_button(layer, "▼", Vector2(92, -54), "down")
-	_add_touch_button(layer, "◀", Vector2(20, -102), "left")
-	_add_touch_button(layer, "▶", Vector2(164, -102), "right")
+	_build_virtual_joystick(layer)
 	_add_action_button(layer, "JUMP", Vector2(-170, -205), _request_jump)
 	_add_action_button(layer, "DODGE", Vector2(-170, -140), _request_dodge)
 	_add_action_button(layer, "ATTACK", Vector2(-170, -75), _request_attack)
@@ -769,6 +771,72 @@ func _accept_npc_quest(quest_id: String) -> void:
 func _on_quest_state_changed(_quest_id: String, _state: String) -> void:
 	if npc_panel_open:
 		_refresh_npc_panel()
+
+func _build_virtual_joystick(layer: CanvasLayer) -> void:
+	joystick_base = Panel.new()
+	joystick_base.name = "VirtualJoystick"
+	joystick_base.position = Vector2(28, -178)
+	joystick_base.size = Vector2(150, 150)
+	joystick_base.anchor_top = 1.0
+	joystick_base.anchor_bottom = 1.0
+	joystick_base.mouse_filter = Control.MOUSE_FILTER_STOP
+	var base_style := StyleBoxFlat.new()
+	base_style.bg_color = Color(0.10, 0.14, 0.20, 0.48)
+	base_style.corner_radius_top_left = 75
+	base_style.corner_radius_top_right = 75
+	base_style.corner_radius_bottom_left = 75
+	base_style.corner_radius_bottom_right = 75
+	base_style.border_width_left = 2
+	base_style.border_width_top = 2
+	base_style.border_width_right = 2
+	base_style.border_width_bottom = 2
+	base_style.border_color = Color(0.72, 0.82, 0.94, 0.45)
+	joystick_base.add_theme_stylebox_override("panel", base_style)
+	layer.add_child(joystick_base)
+
+	joystick_knob = Panel.new()
+	joystick_knob.name = "JoystickKnob"
+	joystick_knob.size = Vector2(58, 58)
+	joystick_knob.position = Vector2(46, 46)
+	joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var knob_style := StyleBoxFlat.new()
+	knob_style.bg_color = Color(0.72, 0.82, 0.94, 0.88)
+	knob_style.corner_radius_top_left = 29
+	knob_style.corner_radius_top_right = 29
+	knob_style.corner_radius_bottom_left = 29
+	knob_style.corner_radius_bottom_right = 29
+	joystick_knob.add_theme_stylebox_override("panel", knob_style)
+	joystick_base.add_child(joystick_knob)
+	joystick_base.gui_input.connect(_on_joystick_gui_input)
+
+func _on_joystick_gui_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		joystick_active = event.pressed
+		if joystick_active:
+			_update_joystick_position(event.position)
+		else:
+			_reset_joystick()
+	elif event is InputEventScreenDrag and joystick_active:
+		_update_joystick_position(event.position)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		joystick_active = event.pressed
+		if joystick_active:
+			_update_joystick_position(event.position)
+		else:
+			_reset_joystick()
+	elif event is InputEventMouseMotion and joystick_active and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+		_update_joystick_position(event.position)
+
+func _update_joystick_position(local_position: Vector2) -> void:
+	var center := joystick_base.size * 0.5
+	var offset := (local_position - center).limit_length(48.0)
+	joystick_vector = Vector2(offset.x / 48.0, offset.y / 48.0)
+	joystick_knob.position = center + offset - joystick_knob.size * 0.5
+
+func _reset_joystick() -> void:
+	joystick_active = false
+	joystick_vector = Vector2.ZERO
+	joystick_knob.position = (joystick_base.size - joystick_knob.size) * 0.5
 
 func _build_inventory_panel(layer: CanvasLayer) -> void:
 	inventory_panel = PanelContainer.new()
