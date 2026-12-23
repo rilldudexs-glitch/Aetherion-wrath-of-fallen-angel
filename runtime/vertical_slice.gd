@@ -23,6 +23,9 @@ var dungeon_active := false
 var dungeon_wave := 0
 var dungeon_total_waves := 3
 var player_arm: Node3D
+var player_left_leg: Node3D
+var player_right_leg: Node3D
+var player_torso: Node3D
 var enemy_arm: Node3D
 var sword: MeshInstance3D
 var status_label: Label
@@ -58,6 +61,8 @@ var enemy_hp := 60.0
 var boss_max_hp := 420.0
 var attack_cooldown := 0.0
 var attack_anim := 0.0
+var attack_anim_total := 0.24
+var attack_style := 0
 var dodge_timer := 0.0
 var enemy_attack_timer := 0.0
 var enemy_windup := 0.0
@@ -243,13 +248,20 @@ func _build_humanoid(parent: Node3D, main_color: Color, accent: Color, enemy_sty
 	hair.position = Vector3(0, 1.98, -0.025)
 	hair.material_override = _material(accent)
 	visual.add_child(hair)
-	var left_leg := _make_capsule(visual, Vector3(-0.16, 0.38, 0), 0.13, 0.72, Color(0.12, 0.15, 0.22))
-	var right_leg := _make_capsule(visual, Vector3(0.16, 0.38, 0), 0.13, 0.72, Color(0.12, 0.15, 0.22))
+	var left_leg := Node3D.new()
 	left_leg.name = "LeftLeg"
+	left_leg.position = Vector3(-0.16, 0.72, 0)
+	visual.add_child(left_leg)
+	_make_capsule(left_leg, Vector3(0, -0.34, 0), 0.13, 0.72, Color(0.12, 0.15, 0.22))
+	var right_leg := Node3D.new()
 	right_leg.name = "RightLeg"
+	right_leg.position = Vector3(0.16, 0.72, 0)
+	visual.add_child(right_leg)
+	_make_capsule(right_leg, Vector3(0, -0.34, 0), 0.13, 0.72, Color(0.12, 0.15, 0.22))
 	var left_arm := _make_capsule(visual, Vector3(-0.43, 1.1, 0), 0.12, 0.72, accent)
 	left_arm.rotation.z = -0.18
 	var arm_pivot := Node3D.new()
+	arm_pivot.name = "WeaponArmPivot"
 	arm_pivot.position = Vector3(0.43, 1.42, 0)
 	visual.add_child(arm_pivot)
 	_make_capsule(arm_pivot, Vector3(0, -0.28, 0), 0.12, 0.68, accent)
@@ -284,7 +296,10 @@ func _build_player() -> void:
 	collider.shape = capsule_shape
 	player.add_child(collider)
 	player_visual = _build_humanoid(player, Color(0.16, 0.38, 0.72), Color(0.88, 0.88, 0.94), false)
-	player_arm = player_visual.get_child(player_visual.get_child_count() - 1)
+	player_arm = player_visual.get_node("WeaponArmPivot")
+	player_left_leg = player_visual.get_node("LeftLeg")
+	player_right_leg = player_visual.get_node("RightLeg")
+	player_torso = player_visual
 	add_child(player)
 
 	camera_rig = Node3D.new()
@@ -407,6 +422,8 @@ func _try_player_attack() -> void:
 	combo_window = 0.82
 	attack_cooldown = 0.24
 	attack_anim = 0.24
+	attack_anim_total = 0.24
+	attack_style = combo_step
 	var damage: float = [20.0, 23.0, 30.0][combo_step - 1]
 	_apply_player_hit(damage, 2.0 + float(combo_step) * 0.35)
 	status_label.text = "Combo %d / 3  •  %d damage" % [combo_step, int(damage)]
@@ -418,6 +435,8 @@ func _try_heavy_attack() -> void:
 	combo_window = 0.0
 	attack_cooldown = 0.78
 	attack_anim = 0.42
+	attack_anim_total = 0.42
+	attack_style = 4
 	_apply_player_hit(36.0, 4.8)
 	status_label.text = "Heavy strike  •  36 damage"
 
@@ -611,14 +630,38 @@ func _update_camera(delta: float) -> void:
 	camera.look_at(player.global_position + Vector3(0, 1.0, 0), Vector3.UP)
 
 func _update_visual_animation() -> void:
-	var moving := Vector2(player.velocity.x, player.velocity.z).length() > 0.5
-	var stride := sin(elapsed * 10.0) * 0.38 if moving else 0.0
+	var horizontal_speed := Vector2(player.velocity.x, player.velocity.z).length()
+	var moving := horizontal_speed > 0.5
+	var stride_phase := elapsed * (8.0 + minf(horizontal_speed, MOVE_SPEED) * 1.35)
+	var stride := sin(stride_phase) * clampf(horizontal_speed / MOVE_SPEED, 0.0, 1.0)
+	var airborne := not player.is_on_floor()
+	var dodge_blend := clampf(dodge_timer / 0.38, 0.0, 1.0)
+	var attack_blend := clampf(attack_anim / maxf(0.01, attack_anim_total), 0.0, 1.0)
+	if player_left_leg != null and player_right_leg != null:
+		player_left_leg.rotation.x = stride * 0.62 if moving and not airborne else (-0.28 if airborne else 0.0)
+		player_right_leg.rotation.x = -stride * 0.62 if moving and not airborne else (0.28 if airborne else 0.0)
 	if player_arm != null:
-		player_arm.rotation.x = -1.1 if attack_anim > 0.0 else stride * 0.5
+		var arm_swing := stride * 0.28 if moving else 0.0
+		if attack_anim > 0.0:
+			var attack_phase := 1.0 - attack_blend
+			match attack_style:
+				1:
+					player_arm.rotation = Vector3(-1.25 + attack_phase * 0.35, -0.15, -0.85 * sin(attack_phase * PI))
+				2:
+					player_arm.rotation = Vector3(-1.0 + attack_phase * 0.25, 0.25, 0.95 * sin(attack_phase * PI))
+				3:
+					player_arm.rotation = Vector3(-1.65 + attack_phase * 0.4, 0.0, 0.15)
+				_:
+					player_arm.rotation = Vector3(-1.8 + attack_phase * 0.55, 0.0, 0.0)
+		else:
+			player_arm.rotation = Vector3(arm_swing, 0.0, 0.0)
 	if enemy_arm != null:
 		enemy_arm.rotation.x = -0.8 if enemy_windup > 0.0 else 0.0
 	if player_visual != null:
-		player_visual.position.y = absf(sin(elapsed * 10.0)) * 0.035 if moving else 0.0
+		var run_bob := absf(sin(stride_phase * 2.0)) * 0.045 if moving else 0.0
+		var jump_pose := 0.08 if airborne else 0.0
+		player_visual.position.y = run_bob + jump_pose - dodge_blend * 0.16
+		player_visual.rotation.z = -player.velocity.x * 0.025 if moving else 0.0
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
