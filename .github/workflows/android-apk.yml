@@ -88,6 +88,26 @@ jobs:
           java -version
           sdkmanager --list_installed
 
+      - name: Validate JSON data catalogs
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          files = sorted(Path("data").glob("*.json"))
+          if not files:
+              raise SystemExit("No JSON data catalogs were found.")
+          errors = []
+          for path in files:
+              try:
+                  json.loads(path.read_text(encoding="utf-8"))
+              except (OSError, UnicodeError, json.JSONDecodeError) as error:
+                  errors.append(f"{path}: {error}")
+          if errors:
+              raise SystemExit("\\n".join(errors))
+          print(f"Validated {len(files)} JSON data catalogs.")
+          PY
+
       - name: Import project resources
         run: godot --headless --editor --path . --quit
 
