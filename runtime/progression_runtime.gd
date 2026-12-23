@@ -37,13 +37,20 @@ func exp_to_next_level(for_level: int = -1) -> int:
 	return maxi(1, int(ceil(90.0 * pow(float(target_level), 1.42))))
 
 func get_max_health() -> int:
-	return 100 + int(attributes["vitality"]) * 12
+	return 100 + int(attributes["vitality"] + LoadoutRuntime.get_equipment_stat("vitality")) * 12
 
 func get_melee_damage_bonus() -> float:
-	return float(attributes["power"]) * 1.5
+	return float(attributes["power"] + LoadoutRuntime.get_equipment_stat("power")) * 1.5
 
 func get_max_energy_bonus() -> int:
-	return int(attributes["endurance"]) * 8
+	return int(attributes["endurance"]) * 8 + LoadoutRuntime.get_equipment_stat("energy")
+
+func get_damage_reduction_ratio() -> float:
+	var defense := maxi(0, LoadoutRuntime.get_equipment_stat("defense"))
+	return minf(0.4, float(defense) / (100.0 + float(defense)))
+
+func get_incoming_damage(raw_damage: float) -> float:
+	return maxf(1.0, raw_damage * (1.0 - get_damage_reduction_ratio()))
 
 func add_exp(amount: int, _source_id: String = "unknown") -> void:
 	var safe_amount := maxi(0, amount)
@@ -133,7 +140,9 @@ func get_attribute_summary() -> String:
 		attributes["vitality"], int(attributes["vitality"]) * 12,
 		attributes["power"], float(attributes["power"]) * 1.5,
 		attributes["technique"],
-		attributes["endurance"], int(attributes["endurance"]) * 8
+		attributes["endurance"], int(attributes["endurance"]) * 8 + LoadoutRuntime.get_equipment_stat("energy"),
+		LoadoutRuntime.get_equipment_stat("vitality") * 12,
+		LoadoutRuntime.get_equipment_stat("defense")
 	]
 
 func award_enemy_defeat(enemy_id: String) -> void:
