@@ -2,15 +2,39 @@ extends Node3D
 
 var player: CharacterBody3D
 var camera: Camera3D
-var touch_dirs := {"up": false, "down": false, "left": false, "right": false}
+var enemy: CharacterBody3D
+var player_visual: Node3D
+var enemy_visual: Node3D
+var player_arm: Node3D
+var enemy_arm: Node3D
+var sword: MeshInstance3D
 var status_label: Label
+var health_label: Label
+var touch_dirs := {"up": false, "down": false, "left": false, "right": false}
+var attack_requested := false
+var dodge_requested := false
+var jump_requested := false
+var player_hp := 100.0
+var enemy_hp := 60.0
+var attack_cooldown := 0.0
+var attack_anim := 0.0
+var dodge_timer := 0.0
+var enemy_attack_timer := 0.0
+var enemy_windup := 0.0
+var enemy_recovery := 0.0
+var enemy_defeated := false
+var elapsed := 0.0
 const MOVE_SPEED := 5.2
 const JUMP_VELOCITY := 5.0
 const GRAVITY := 14.0
+const PLAYER_ATTACK_RANGE := 2.35
+const PLAYER_ATTACK_DAMAGE := 20.0
+const ENEMY_ATTACK_RANGE := 1.65
 
 func _ready() -> void:
 	_build_world()
 	_build_player()
+	_build_enemy()
 	_build_hud()
 
 func _build_world() -> void:
@@ -36,9 +60,7 @@ func _build_world() -> void:
 	var plane := BoxMesh.new()
 	plane.size = Vector3(80, 1, 80)
 	ground_mesh.mesh = plane
-	var grass := StandardMaterial3D.new()
-	grass.albedo_color = Color(0.25, 0.42, 0.25)
-	ground_mesh.material_override = grass
+	ground_mesh.material_override = _material(Color(0.25, 0.42, 0.25))
 	ground.add_child(ground_mesh)
 	var ground_shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
@@ -53,6 +75,11 @@ func _build_world() -> void:
 	_add_block(Vector3(10, 0.8, -9), Vector3(4, 1.6, 4), Color(0.48, 0.48, 0.43))
 	_add_marker(Vector3(0, 0.1, -20), "OLD WATCHFIELD")
 
+func _material(tint: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	return material
+
 func _add_block(at: Vector3, dimensions: Vector3, tint: Color) -> void:
 	var body := StaticBody3D.new()
 	body.position = at
@@ -60,9 +87,7 @@ func _add_block(at: Vector3, dimensions: Vector3, tint: Color) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
 	mesh_instance.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = tint
-	mesh_instance.material_override = material
+	mesh_instance.material_override = _material(tint)
 	body.add_child(mesh_instance)
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -78,9 +103,7 @@ func _add_marker(at: Vector3, caption: String) -> void:
 	mesh.bottom_radius = 0.8
 	mesh.height = 0.18
 	marker.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.95, 0.72, 0.24)
-	marker.material_override = material
+	marker.material_override = _material(Color(0.95, 0.72, 0.24))
 	marker.position = at
 	add_child(marker)
 	var label := Label3D.new()
@@ -90,26 +113,79 @@ func _add_marker(at: Vector3, caption: String) -> void:
 	label.font_size = 32
 	add_child(label)
 
+func _make_capsule(parent: Node3D, at: Vector3, radius: float, height: float, tint: Color) -> MeshInstance3D:
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	mesh_instance.mesh = mesh
+	mesh_instance.material_override = _material(tint)
+	mesh_instance.position = at
+	parent.add_child(mesh_instance)
+	return mesh_instance
+
+func _build_humanoid(parent: Node3D, main_color: Color, accent: Color, enemy_style: bool) -> Node3D:
+	var visual := Node3D.new()
+	parent.add_child(visual)
+	_make_capsule(visual, Vector3(0, 1.05, 0), 0.34, 0.95, main_color)
+	var head := MeshInstance3D.new()
+	var head_mesh := SphereMesh.new()
+	head_mesh.radius = 0.27
+	head_mesh.height = 0.54
+	head.mesh = head_mesh
+	head.position = Vector3(0, 1.78, 0)
+	head.material_override = _material(Color(0.91, 0.72, 0.58) if not enemy_style else Color(0.38, 0.47, 0.34))
+	visual.add_child(head)
+	var hair := MeshInstance3D.new()
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.285
+	hair_mesh.height = 0.32
+	hair.mesh = hair_mesh
+	hair.position = Vector3(0, 1.98, -0.025)
+	hair.material_override = _material(accent)
+	visual.add_child(hair)
+	var left_leg := _make_capsule(visual, Vector3(-0.16, 0.38, 0), 0.13, 0.72, Color(0.12, 0.15, 0.22))
+	var right_leg := _make_capsule(visual, Vector3(0.16, 0.38, 0), 0.13, 0.72, Color(0.12, 0.15, 0.22))
+	left_leg.name = "LeftLeg"
+	right_leg.name = "RightLeg"
+	var left_arm := _make_capsule(visual, Vector3(-0.43, 1.1, 0), 0.12, 0.72, accent)
+	left_arm.rotation.z = -0.18
+	var arm_pivot := Node3D.new()
+	arm_pivot.position = Vector3(0.43, 1.42, 0)
+	visual.add_child(arm_pivot)
+	_make_capsule(arm_pivot, Vector3(0, -0.28, 0), 0.12, 0.68, accent)
+	if not enemy_style:
+		var blade := MeshInstance3D.new()
+		var blade_mesh := BoxMesh.new()
+		blade_mesh.size = Vector3(0.09, 0.78, 0.16)
+		blade.mesh = blade_mesh
+		blade.position = Vector3(0.03, -0.56, -0.16)
+		blade.rotation.x = -0.22
+		blade.material_override = _material(Color(0.72, 0.83, 0.92))
+		arm_pivot.add_child(blade)
+		var grip := MeshInstance3D.new()
+		var grip_mesh := BoxMesh.new()
+		grip_mesh.size = Vector3(0.2, 0.07, 0.12)
+		grip.mesh = grip_mesh
+		grip.position = Vector3(0.02, -0.22, -0.03)
+		grip.material_override = _material(Color(0.48, 0.27, 0.13))
+		arm_pivot.add_child(grip)
+	else:
+		_make_capsule(arm_pivot, Vector3(0, -0.3, -0.04), 0.13, 0.7, accent)
+	return arm_pivot
+
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Player"
 	player.position = Vector3(0, 1.1, 3)
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.42
-	capsule.height = 1.8
-	var body_mesh := MeshInstance3D.new()
-	body_mesh.mesh = capsule
-	var body_material := StandardMaterial3D.new()
-	body_material.albedo_color = Color(0.18, 0.48, 0.82)
-	body_mesh.material_override = body_material
-	body_mesh.position.y = 0.05
-	player.add_child(body_mesh)
 	var collider := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
-	capsule_shape.radius = 0.42
-	capsule_shape.height = 1.8
+	capsule_shape.radius = 0.36
+	capsule_shape.height = 1.9
 	collider.shape = capsule_shape
 	player.add_child(collider)
+	player_visual = _build_humanoid(player, Color(0.16, 0.38, 0.72), Color(0.88, 0.88, 0.94), false)
+	player_arm = player_visual.get_child(player_visual.get_child_count() - 1)
 	add_child(player)
 
 	var pivot := Node3D.new()
@@ -122,9 +198,40 @@ func _build_player() -> void:
 	camera.current = true
 	pivot.add_child(camera)
 
+func _build_enemy() -> void:
+	enemy = CharacterBody3D.new()
+	enemy.name = "FieldStalker"
+	enemy.position = Vector3(2.5, 1.0, -5.0)
+	var collider := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.42
+	shape.height = 1.8
+	collider.shape = shape
+	enemy.add_child(collider)
+	enemy_visual = _build_humanoid(enemy, Color(0.31, 0.39, 0.25), Color(0.62, 0.69, 0.43), true)
+	enemy_arm = enemy_visual.get_child(enemy_visual.get_child_count() - 1)
+	add_child(enemy)
+	var tag := Label3D.new()
+	tag.text = "FIELD STALKER  •  LV.1"
+	tag.position = Vector3(0, 2.5, 0)
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.font_size = 24
+	enemy.add_child(tag)
+
 func _physics_process(delta: float) -> void:
+	elapsed += delta
 	if player == null or camera == null:
 		return
+	_update_player(delta)
+	_update_enemy(delta)
+	_update_camera(delta)
+	_update_visual_animation()
+	_update_hud()
+
+func _update_player(delta: float) -> void:
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	attack_anim = maxf(0.0, attack_anim - delta)
+	dodge_timer = maxf(0.0, dodge_timer - delta)
 	var input_vector := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	input_vector += Vector2(
 		(1.0 if touch_dirs["right"] else 0.0) - (1.0 if touch_dirs["left"] else 0.0),
@@ -145,35 +252,137 @@ func _physics_process(delta: float) -> void:
 		player.velocity.z = move_toward(player.velocity.z, 0.0, MOVE_SPEED * 7.0 * delta)
 	if not player.is_on_floor():
 		player.velocity.y -= GRAVITY * delta
-	elif Input.is_action_just_pressed("ui_accept"):
+	elif jump_requested or Input.is_action_just_pressed("ui_accept"):
 		player.velocity.y = JUMP_VELOCITY
+	jump_requested = false
+	if dodge_requested or Input.is_key_pressed(KEY_SHIFT):
+		_start_dodge(direction)
+	dodge_requested = false
+	if attack_requested or Input.is_key_pressed(KEY_J):
+		_try_player_attack()
+	attack_requested = false
 	player.move_and_slide()
+	if player_hp <= 0:
+		player_hp = 100.0
+		player.global_position = Vector3(0, 1.1, 3)
+		status_label.text = "You recovered at the training field."
+		GameEvents.publish("player", "training_recovered")
+
+func _start_dodge(direction: Vector3) -> void:
+	if dodge_timer > 0.0:
+		return
+	dodge_timer = 0.38
+	var dodge_direction := direction
+	if dodge_direction.length() < 0.1:
+		dodge_direction = -player.global_basis.z
+	player.velocity.x = dodge_direction.x * 10.0
+	player.velocity.z = dodge_direction.z * 10.0
+
+func _try_player_attack() -> void:
+	if attack_cooldown > 0.0:
+		return
+	attack_cooldown = 0.48
+	attack_anim = 0.28
+	if enemy_defeated:
+		return
+	var offset := enemy.global_position - player.global_position
+	var distance := offset.length()
+	var facing := -player.global_basis.z
+	if distance <= PLAYER_ATTACK_RANGE and facing.dot(offset.normalized()) > 0.15:
+		enemy_hp = maxf(0.0, enemy_hp - PLAYER_ATTACK_DAMAGE)
+		enemy.velocity = -facing * 1.8
+		if enemy_hp <= 0.0:
+			_defeat_enemy()
+
+func _defeat_enemy() -> void:
+	if enemy_defeated:
+		return
+	enemy_defeated = true
+	enemy.visible = false
+	enemy.set_physics_process(false)
+	GameEvents.publish("defeat", "enemy_field_stalker")
+	status_label.text = "Field Stalker defeated! Quest defeat event sent."
+	await get_tree().create_timer(3.0).timeout
+	enemy_hp = 60.0
+	enemy.global_position = Vector3(2.5, 1.0, -5.0)
+	enemy.visible = true
+	enemy.set_physics_process(true)
+	enemy_defeated = false
+	enemy_windup = 0.0
+	enemy_recovery = 0.0
+
+func _update_enemy(delta: float) -> void:
+	if enemy_defeated or player_hp <= 0.0:
+		return
+	enemy_windup = maxf(0.0, enemy_windup - delta)
+	enemy_recovery = maxf(0.0, enemy_recovery - delta)
+	enemy_attack_timer = maxf(0.0, enemy_attack_timer - delta)
+	var offset := player.global_position - enemy.global_position
+	var distance := offset.length()
+	if distance > 0.05:
+		enemy.rotation.y = atan2(-offset.normalized().x, -offset.normalized().z)
+	if distance > ENEMY_ATTACK_RANGE and distance < 13.0 and enemy_windup <= 0.0 and enemy_recovery <= 0.0:
+		var direction := offset.normalized()
+		enemy.velocity.x = direction.x * 2.2
+		enemy.velocity.z = direction.z * 2.2
+	else:
+		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 12.0 * delta)
+		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 12.0 * delta)
+	if enemy_windup <= 0.0 and enemy_recovery <= 0.0 and enemy_attack_timer <= 0.0 and distance <= ENEMY_ATTACK_RANGE:
+		enemy_windup = 0.65
+		enemy_attack_timer = 1.8
+	elif enemy_windup > 0.0 and enemy_windup <= delta:
+		if distance <= ENEMY_ATTACK_RANGE + 0.25 and dodge_timer <= 0.0:
+			player_hp = maxf(0.0, player_hp - 12.0)
+		enemy_windup = 0.0
+		enemy_recovery = 0.65
+	enemy.velocity.y -= GRAVITY * delta
+	enemy.move_and_slide()
+
+func _update_camera(delta: float) -> void:
 	var desired_camera := player.global_position + Vector3(0, 4.6, 8.2)
 	camera.global_position = camera.global_position.lerp(desired_camera, 5.0 * delta)
 	camera.look_at(player.global_position + Vector3(0, 1.0, 0), Vector3.UP)
+
+func _update_visual_animation() -> void:
+	var moving := Vector2(player.velocity.x, player.velocity.z).length() > 0.5
+	var stride := sin(elapsed * 10.0) * 0.38 if moving else 0.0
+	if player_arm != null:
+		player_arm.rotation.x = -1.1 if attack_anim > 0.0 else stride * 0.5
+	if enemy_arm != null:
+		enemy_arm.rotation.x = -0.8 if enemy_windup > 0.0 else 0.0
+	if player_visual != null:
+		player_visual.position.y = absf(sin(elapsed * 10.0)) * 0.035 if moving else 0.0
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var title := Label.new()
 	title.text = "WAYFARER  /  GREENWAKE TRAINING FIELD"
-	title.position = Vector2(20, 16)
-	title.add_theme_font_size_override("font_size", 20)
+	title.position = Vector2(20, 14)
+	title.add_theme_font_size_override("font_size", 19)
 	layer.add_child(title)
+	health_label = Label.new()
+	health_label.position = Vector2(20, 43)
+	health_label.add_theme_font_size_override("font_size", 16)
+	layer.add_child(health_label)
 	status_label = Label.new()
-	status_label.text = "Move: WASD / arrows or touch pad  •  Jump: Space"
-	status_label.position = Vector2(20, 48)
-	status_label.add_theme_font_size_override("font_size", 15)
+	status_label.text = "Move: WASD / touch pad  •  Attack: J  •  Dodge: Shift  •  Jump: Space"
+	status_label.position = Vector2(20, 68)
+	status_label.add_theme_font_size_override("font_size", 14)
 	layer.add_child(status_label)
 
 	_add_touch_button(layer, "▲", Vector2(92, -150), "up")
 	_add_touch_button(layer, "▼", Vector2(92, -54), "down")
 	_add_touch_button(layer, "◀", Vector2(20, -102), "left")
 	_add_touch_button(layer, "▶", Vector2(164, -102), "right")
+	_add_action_button(layer, "JUMP", Vector2(-170, -205), _request_jump)
+	_add_action_button(layer, "DODGE", Vector2(-170, -140), _request_dodge)
+	_add_action_button(layer, "ATTACK", Vector2(-170, -75), _request_attack)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
-	discover.position = Vector2(-170, -76)
-	discover.size = Vector2(145, 54)
+	discover.position = Vector2(-170, -10)
+	discover.size = Vector2(145, 48)
 	discover.anchor_left = 1.0
 	discover.anchor_right = 1.0
 	discover.anchor_top = 1.0
@@ -184,15 +393,39 @@ func _build_hud() -> void:
 func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, direction: String) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.size = Vector2(66, 66)
-	button.position = Vector2(24, -220) + offset
+	button.size = Vector2(60, 60)
+	button.position = Vector2(20, -205) + offset
 	button.anchor_top = 1.0
 	button.anchor_bottom = 1.0
-	button.add_theme_font_size_override("font_size", 24)
+	button.add_theme_font_size_override("font_size", 22)
 	button.button_down.connect(func(): touch_dirs[direction] = true)
 	button.button_up.connect(func(): touch_dirs[direction] = false)
 	layer.add_child(button)
 
+func _add_action_button(layer: CanvasLayer, caption: String, offset: Vector2, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.size = Vector2(130, 52)
+	button.position = offset
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.pressed.connect(callback)
+	layer.add_child(button)
+
+func _request_attack() -> void:
+	attack_requested = true
+
+func _request_dodge() -> void:
+	dodge_requested = true
+
+func _request_jump() -> void:
+	jump_requested = true
+
 func _discover_watchfield() -> void:
 	GameEvents.publish("interact", "landmark_old_watchfield")
-	status_label.text = "Discovery event sent: Old Watchfield. Quest progress is handled by QuestRuntime."
+	status_label.text = "Old Watchfield discovery event sent to QuestRuntime."
+
+func _update_hud() -> void:
+	health_label.text = "HP  %d / 100     FIELD STALKER  %d / 60" % [roundi(player_hp), roundi(enemy_hp)]
