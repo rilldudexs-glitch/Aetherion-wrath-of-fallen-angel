@@ -428,7 +428,11 @@ func _try_player_attack() -> void:
 	attack_anim_total = 0.24
 	attack_style = combo_step
 	var damage: float = [20.0, 23.0, 30.0][combo_step - 1]
-	_apply_player_hit(damage, 2.0 + float(combo_step) * 0.35)
+	var mastery_bonus := MasteryRuntime.get_equipped_weapon_effect("light_damage")
+	var branch_passive := WeaponSkillRuntime.get_selected_branch_passive()
+	if str(branch_passive.get("effect", "")) == "light_damage":
+		mastery_bonus += float(branch_passive.get("value", 0.0))
+	_apply_player_hit(damage * (1.0 + mastery_bonus), 2.0 + float(combo_step) * 0.35)
 	status_label.text = "Combo %d / 3  •  %d damage" % [combo_step, int(damage)]
 
 func _try_heavy_attack() -> void:
@@ -440,8 +444,12 @@ func _try_heavy_attack() -> void:
 	attack_anim = 0.42
 	attack_anim_total = 0.42
 	attack_style = 4
-	_apply_player_hit(36.0, 4.8)
-	status_label.text = "Heavy strike  •  36 damage"
+	var heavy_bonus := MasteryRuntime.get_equipped_weapon_effect("heavy_damage")
+	var branch_passive := WeaponSkillRuntime.get_selected_branch_passive()
+	if str(branch_passive.get("effect", "")) == "heavy_damage":
+		heavy_bonus += float(branch_passive.get("value", 0.0))
+	_apply_player_hit(36.0 * (1.0 + heavy_bonus), 4.8)
+	status_label.text = "Heavy strike  •  mastery enhanced"
 
 func _apply_player_hit(damage: float, knockback: float) -> void:
 	if enemy_defeated:
@@ -1086,11 +1094,17 @@ func _request_skill() -> void:
 	skill_requested = true
 
 func _try_cast_skill() -> void:
+	var weapon_result: Dictionary = WeaponSkillRuntime.cast_equipped_skill()
+	if bool(weapon_result.get("ok", false)):
+		_apply_player_hit(float(weapon_result.get("damage", 0.0)), 5.5)
+		status_label.text = "%s!  •  %.0f damage" % [str(weapon_result.get("name", "Weapon Skill")), float(weapon_result.get("damage", 0.0))]
+		return
 	var result: Dictionary = LoadoutRuntime.try_cast_skill("skill_rising_arc")
 	if not bool(result.get("ok", false)):
-		status_label.text = str(result.get("reason", "Skill gagal."))
+		status_label.text = str(result.get("reason", weapon_result.get("reason", "Skill gagal.")))
 		return
-	_apply_player_hit(float(result.get("damage", 28.0)), 5.5)
+	var mastery_bonus := MasteryRuntime.get_equipped_weapon_effect("skill_damage")
+	_apply_player_hit(float(result.get("damage", 28.0)) * (1.0 + mastery_bonus), 5.5)
 	status_label.text = "%s!  •  %.0f damage" % [str(result.get("name", "Skill")), float(result.get("damage", 28.0))]
 
 func _unlock_and_cast_guarded_step() -> void:
