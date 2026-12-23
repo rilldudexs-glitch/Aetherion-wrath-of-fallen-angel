@@ -700,7 +700,10 @@ func _advance_dungeon_wave() -> void:
 	enemy.global_position = Vector3(0, 1.0, -39.5)
 	enemy.visible = true
 	enemy.set_physics_process(true)
-	status_label.text = "ELITE FIELD STALKER — Wave 3 / %d" % dungeon_total_waves if dungeon_wave == 3 else "QUIET SHRINE — Wave %d / %d" % [dungeon_wave, dungeon_total_waves]
+	if dungeon_wave == 3:
+		status_label.text = "ELITE FIELD STALKER — Wave 3 / %d" % dungeon_total_waves
+	else:
+		status_label.text = "QUIET SHRINE — Wave %d / %d" % [dungeon_wave, dungeon_total_waves]
 
 func _update_boss_ai(delta: float) -> void:
 	if boss_phase == 1 and enemy_hp <= boss_max_hp * 0.66:
