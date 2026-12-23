@@ -57,7 +57,7 @@ jobs:
       - name: Install Android SDK components
         run: |
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
-          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "cmdline-tools;latest" "platforms;android-34" "platforms;android-35" "build-tools;34.0.0" "build-tools;35.0.0" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -validity 10000
 
@@ -75,7 +75,11 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
           test -s "$HOME/.android/debug.keystore"
+          test -d "$ANDROID_HOME/platforms/android-34"
           test -d "$ANDROID_HOME/platforms/android-35"
+          test -d "$ANDROID_HOME/cmake/3.10.2.4988404"
+          test -d "$ANDROID_HOME/ndk/23.2.8568313"
+          test -x "$ANDROID_HOME/platform-tools/adb"
           test -x "$JAVA_HOME/bin/java"
 
       - name: Show toolchain versions
@@ -90,7 +94,8 @@ jobs:
       - name: Export debug APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/Aetherion-debug.apk --verbose
+          godot --headless --path . --export-debug "Android" build/Aetherion-debug.apk --verbose 2>&1 | tee build/android-export.log
+          test -s build/Aetherion-debug.apk
 
       - name: Verify APK exists
         run: test -s build/Aetherion-debug.apk
