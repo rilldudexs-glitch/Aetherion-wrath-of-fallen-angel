@@ -91,6 +91,9 @@ jobs:
       - name: Import project resources
         run: godot --headless --editor --path . --quit
 
+      - name: Run endgame runtime regression tests
+        run: godot --headless --path . --script res://tests/endgame_runtime_test.gd
+
       - name: Export debug APK
         run: |
           mkdir -p build
