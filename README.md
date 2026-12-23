@@ -79,3 +79,7 @@ The graybox has been refocused around the open-world loop: Hearthstead starter v
 
 Hearthstead now has Mira, the Frontier Guide, as a visible NPC with a proximity-gated TALK interaction. Her panel reads the existing quest catalog and shows available, active, and completed quests assigned to her. Players can accept eligible quests directly from her; quest progress and completion continue to use the existing offline QuestRuntime and reward pipeline. The first loop is intended to be: talk to Mira, accept the frontier introduction, discover Old Watchfield, then return for the next task. This is still a graybox NPC and simple UI interaction; authored dialogue, voiced lines, full quest journal/map markers, and Godot/device validation remain future work.
 
+### Virtual joystick and stabilized follow camera
+
+The mobile movement D-pad has been replaced with a circular virtual joystick supporting 360-degree input, with keyboard movement retained for desktop testing. The camera now uses a separate root-level follow rig instead of being parented to the player while also receiving world-space position updates. The rig follows the player's position with frame-rate-independent exponential smoothing, and the camera continuously looks toward the player. This is a source-level implementation; validate touch capture, camera feel, and Android performance in the exported build before treating the controls as final.
+
