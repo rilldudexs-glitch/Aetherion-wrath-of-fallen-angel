@@ -16,6 +16,7 @@ var owned_equipment: Array[String] = ["gear_wayfarer_blade"]
 var equipped: Dictionary = {"weapon": "gear_wayfarer_blade"}
 var unlocked_skills: Array[String] = ["skill_rising_arc"]
 var energy := 100
+var energy_regen_accumulator := 0.0
 var skill_cooldowns: Dictionary = {}
 
 func _ready() -> void:
@@ -23,7 +24,11 @@ func _ready() -> void:
 	_load_save()
 
 func _process(delta: float) -> void:
-	energy = mini(MAX_ENERGY, energy + int(8.0 * delta))
+	energy_regen_accumulator += 8.0 * delta
+	if energy_regen_accumulator >= 1.0:
+		var whole_energy := int(energy_regen_accumulator)
+		energy = mini(MAX_ENERGY, energy + whole_energy)
+		energy_regen_accumulator -= float(whole_energy)
 	for skill_id in skill_cooldowns.keys():
 		skill_cooldowns[skill_id] = maxf(0.0, float(skill_cooldowns[skill_id]) - delta)
 	emit_signal("energy_changed", energy, MAX_ENERGY)
