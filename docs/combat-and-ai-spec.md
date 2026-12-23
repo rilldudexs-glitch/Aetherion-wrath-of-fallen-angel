@@ -1,6 +1,6 @@
 # Combat & Enemy AI Specification — Prototype v1
 
-**Status:** Design and data contract. This is not an implemented or playable combat system.
+**Status:** Partially implemented in the current vertical slice. See `docs/phase-1-8-implementation.md` for implemented scope and remaining boundaries.
 
 ## 1. Combat goals
 
@@ -105,7 +105,19 @@ Combat emits stable events such as:
 
 Quest and reward systems consume defeat/completion events but never modify combat health directly. Every event should include a unique event ID and source entity ID.
 
-## 9. Acceptance tests
+## 9. Current prototype additions
+
+- Skill-to-finisher and defensive-counter-to-heavy one-shot synergies.
+- Damage numbers, capped impact pulses, and low-amplitude camera shake.
+- Field Stalker heavy bite, quick claw, and delayed feint patterns.
+- Shrine Guardian three-phase runtime with slam, sweep, and rush patterns.
+- Quiet Shrine three-wave loop with an elite final wave.
+- Offline Greenwake Field Patrol event progression with cooldown and idempotent reward.
+- Compatibility renderer, disabled prototype directional shadows, and transient effect caps.
+
+The prototype still uses proximity-based hit resolution and procedural graybox posing. Ridge Scout and Ash Guard are catalog-defined but do not yet have independent playable actor controllers in this scene.
+
+## 10. Acceptance tests
 
 - A single attack instance can damage a target at most once per hit window.
 - Dodge invulnerability blocks damage only during the configured window.
