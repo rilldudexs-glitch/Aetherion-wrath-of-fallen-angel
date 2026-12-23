@@ -30,3 +30,10 @@ Quest reward amounts are emitted via QuestRuntime.quest_reward_ready. Connect th
 The project default scene is now `scenes/vertical_slice.tscn`. It creates its environment procedurally to avoid external asset dependencies and keep the first Android build small. The player is a capsule placeholder controlled with keyboard input or four touch-direction buttons. A DISCOVER button publishes the same `interact / landmark_old_watchfield` event used by `quest_frontier_intro`.
 
 The training field is deliberately small and uses simple meshes/collisions. This is a movement and event-wiring milestone only. It does not represent final art, final camera tuning, real combat, enemy behavior, or a complete playable quest loop. The implementation has not yet been imported or executed by Godot, so parser/runtime correctness and device performance are still unverified.
+
+
+## Combat and enemy graybox
+
+The vertical slice now creates a primitive humanoid player silhouette with a visible training blade and a single Field Stalker. The player can move, jump, dodge, and perform a short-range directional light attack. The Field Stalker approaches within a limited radius, telegraphs its attack before resolving damage, then enters recovery. Player HP and enemy HP are shown in the HUD. Defeating the enemy emits `GameEvents.publish("defeat", "enemy_field_stalker")`, which matches the first watchfield combat quest's objective target.
+
+This is not the final character rig, animation system, or full combat framework. Movement/attack motion is procedural placeholder animation; there are no imported models, skeletons, combo chains, lock-on, hitbox animation tracks, loot rewards, or production death/respawn flow. Balance and performance are untested in Godot and on Android.
