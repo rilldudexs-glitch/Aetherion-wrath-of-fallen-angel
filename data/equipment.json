@@ -164,6 +164,22 @@
         "reward_skyforge_sentinel_repeat"
       ],
       "set_id": "set_emberwatch"
+    },
+    {
+      "id": "gear_cinderforged_saber",
+      "name": "Cinderforged Saber",
+      "slot": "weapon",
+      "rarity": "rare",
+      "level_requirement": 9,
+      "stats": {
+        "power": 9,
+        "technique": 2
+      },
+      "upgrade_max": 5,
+      "source": [
+        "recipe_cinderforged_saber"
+      ],
+      "set_id": "set_emberwatch"
     }
   ],
   "upgrade": {
