@@ -127,8 +127,8 @@ func _physics_process(delta: float) -> void:
 		return
 	var input_vector := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	input_vector += Vector2(
-		float(touch_dirs["right"]) - float(touch_dirs["left"]),
-		float(touch_dirs["down"]) - float(touch_dirs["up"])
+		(1.0 if touch_dirs["right"] else 0.0) - (1.0 if touch_dirs["left"] else 0.0),
+		(1.0 if touch_dirs["down"] else 0.0) - (1.0 if touch_dirs["up"] else 0.0)
 	)
 	input_vector = input_vector.limit_length(1.0)
 	var forward := -camera.global_basis.z
