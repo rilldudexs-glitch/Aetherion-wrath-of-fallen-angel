@@ -26,4 +26,4 @@ This repository now contains two separate tracks:
 
 Pre-production documentation is in place. The first playable milestone is a small vertical slice: one hub, one region, a quest chain, one enemy archetype, one boss, progression rewards, and reliable local saves.
 
-Engine and renderer are intentionally not locked until a minimal Android performance test is run.
+A Godot 4.x starter project now exists at the repository root. It uses the Compatibility renderer as a low-end Android starting point; this is a provisional choice and still needs import, export, and device profiling.
