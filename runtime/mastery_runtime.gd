@@ -1,0 +1,115 @@
+extends Node
+
+signal mastery_changed(track_id: String, level: int, current_xp: int, next_xp: int)
+signal mastery_level_up(track_id: String, new_level: int)
+
+const DATA_PATH := "res://data/mastery-system.json"
+const SAVE_PATH := "user://mastery_state.json"
+const MAX_TRACK_LEVEL := 30
+
+var track_catalog: Dictionary = {}
+var track_state: Dictionary = {}
+var weapon_family_by_equipment: Dictionary = {}
+var applied_event_ids: Array[String] = []
+
+func _ready() -> void:
+	_load_catalog()
+	_load_save()
+
+func _load_catalog() -> void:
+	if not FileAccess.file_exists(DATA_PATH):
+		push_error("Missing mastery catalog: " + DATA_PATH)
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	if not parsed is Dictionary:
+		push_error("Invalid mastery catalog JSON.")
+		return
+	for entry in parsed.get("tracks", []):
+		if entry is Dictionary and entry.has("id"):
+			var track_id := str(entry.id)
+			track_catalog[track_id] = entry
+			track_state[track_id] = {"level": 0, "xp": 0}
+	var weapon_data_path := "res://data/weapons.json"
+	if FileAccess.file_exists(weapon_data_path):
+		var weapon_data = JSON.parse_string(FileAccess.get_file_as_string(weapon_data_path))
+		if weapon_data is Dictionary:
+			for weapon in weapon_data.get("weapons", []):
+				if weapon is Dictionary:
+					weapon_family_by_equipment[str(weapon.get("equipment_id", ""))] = str(weapon.get("family_id", ""))
+
+func get_xp_required(track_id: String, for_level: int = -1) -> int:
+	if not track_catalog.has(track_id):
+		return 0
+	var track: Dictionary = track_catalog[track_id]
+	var curve: Dictionary = track.get("xp_curve", {})
+	var current_level := int(track_state.get(track_id, {}).get("level", 0))
+	var target_level := current_level if for_level < 0 else for_level
+	return maxi(1, int(ceil(float(curve.get("base", 80)) * pow(float(target_level + 1), float(curve.get("exponent", 1.2))))))
+
+func award_combat_xp(source_id: String, amount: int, event_id: String) -> void:
+	if source_id.is_empty() or event_id.is_empty() or amount <= 0:
+		return
+	if applied_event_ids.has(event_id):
+		return
+	applied_event_ids.append(event_id)
+	if applied_event_ids.size() > 500:
+		applied_event_ids.pop_front()
+	var track_ids: Array[String] = ["mastery_wayfarer"]
+	var equipped_id := str(LoadoutRuntime.equipped.get("weapon", ""))
+	var family_id := str(weapon_family_by_equipment.get(equipped_id, ""))
+	var family_track_id := "mastery_" + family_id.trim_prefix("family_")
+	if not family_id.is_empty() and track_catalog.has(family_track_id):
+		track_ids.append(family_track_id)
+	for track_id in track_ids:
+		_add_track_xp(track_id, amount)
+	_save()
+
+func _add_track_xp(track_id: String, amount: int) -> void:
+	if not track_catalog.has(track_id) or not track_state.has(track_id):
+		return
+	var track: Dictionary = track_catalog[track_id]
+	var state: Dictionary = track_state[track_id]
+	var cap := int(track.get("max_level", MAX_TRACK_LEVEL))
+	var level := int(state.get("level", 0))
+	if level >= cap:
+		return
+	var xp := int(state.get("xp", 0)) + maxi(0, amount)
+	while level < cap and xp >= get_xp_required(track_id, level):
+		xp -= get_xp_required(track_id, level)
+		level += 1
+		mastery_level_up.emit(track_id, level)
+	if level >= cap:
+		xp = 0
+	state["level"] = level
+	state["xp"] = xp
+	track_state[track_id] = state
+	mastery_changed.emit(track_id, level, xp, get_xp_required(track_id, level))
+
+func get_track_level(track_id: String) -> int:
+	return int(track_state.get(track_id, {}).get("level", 0))
+
+func _load_save() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if not parsed is Dictionary:
+		push_warning("Mastery save invalid; using fresh mastery state.")
+		return
+	var saved_tracks: Dictionary = parsed.get("tracks", {})
+	for track_id in track_catalog.keys():
+		var saved: Dictionary = saved_tracks.get(track_id, {})
+		var cap := int(track_catalog[track_id].get("max_level", MAX_TRACK_LEVEL))
+		var level := clampi(int(saved.get("level", 0)), 0, cap)
+		var xp := maxi(0, int(saved.get("xp", 0)))
+		if level >= cap:
+			xp = 0
+		track_state[track_id] = {"level": level, "xp": xp}
+	applied_event_ids.assign(parsed.get("applied_event_ids", []))
+
+func _save() -> void:
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify({
+			"tracks": track_state,
+			"applied_event_ids": applied_event_ids
+		}))
