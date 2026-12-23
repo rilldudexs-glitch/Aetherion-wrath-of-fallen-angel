@@ -243,7 +243,7 @@
       "reward_exp": 900,
       "reward_currency": 450,
       "reward_item_ids": [
-        "item_lunar_seal"
+        "material_moonshard"
       ],
       "unlock_ids": [
         "story_campaign_complete",
