@@ -403,7 +403,7 @@ func _apply_player_hit(damage: float, knockback: float) -> void:
 	var distance := offset.length()
 	var facing := -player.global_basis.z
 	if distance <= PLAYER_ATTACK_RANGE + 0.15 and distance > 0.01 and facing.dot(offset.normalized()) > 0.1:
-		var final_damage := damage + ProgressionRuntime.get_melee_damage_bonus() + float(LoadoutRuntime.get_equipment_stat("power")) * 1.5
+		var final_damage: float = damage + ProgressionRuntime.get_melee_damage_bonus() + float(LoadoutRuntime.get_equipment_stat("power")) * 1.5
 		enemy_hp = maxf(0.0, enemy_hp - final_damage)
 		enemy.velocity = -facing * knockback
 		enemy_hit_stun = 0.28
@@ -755,7 +755,7 @@ func _on_progression_changed(_level: int, _current: int, _next: int, _currency: 
 	_refresh_inventory_panel()
 
 func _on_attributes_changed(_points_left: int) -> void:
-	var updated_max := ProgressionRuntime.get_max_health()
+	var updated_max: int = ProgressionRuntime.get_max_health()
 	player_hp = clampf(player_hp + float(updated_max - cached_max_health), 0.0, float(updated_max))
 	cached_max_health = updated_max
 	_refresh_inventory_panel()
