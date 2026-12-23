@@ -15,6 +15,7 @@ var current_exp: int = 0
 var total_exp: int = 0
 var currency: int = 0
 var attribute_points: int = 0
+var skill_points: int = 0
 var attributes := {"vitality": 0, "power": 0, "technique": 0, "endurance": 0}
 var inventory: Dictionary = {}
 var pending_claims: Dictionary = {}
@@ -54,6 +55,7 @@ func add_exp(amount: int, _source_id: String = "unknown") -> void:
 		current_exp -= exp_to_next_level()
 		level += 1
 		attribute_points += 3
+		skill_points += 1
 		level_up.emit(level)
 	QuestRuntime.set_player_level(level)
 	_save()
@@ -126,8 +128,8 @@ func get_inventory_summary() -> String:
 	return "\n".join(lines)
 
 func get_attribute_summary() -> String:
-	return "Attribute Points: %d\nVitality: %d  (+%d HP)\nPower: %d  (+%.1f melee)\nTechnique: %d\nEndurance: %d  (+%d energy)" % [
-		attribute_points,
+	return "Attribute Points: %d  |  Skill Points: %d\nVitality: %d  (+%d HP)\nPower: %d  (+%.1f melee)\nTechnique: %d\nEndurance: %d  (+%d energy)" % [
+		attribute_points, skill_points,
 		attributes["vitality"], int(attributes["vitality"]) * 12,
 		attributes["power"], float(attributes["power"]) * 1.5,
 		attributes["technique"],
@@ -265,6 +267,7 @@ func _load_save() -> void:
 	total_exp = maxi(0, int(parsed.get("total_exp", 0)))
 	currency = maxi(0, int(parsed.get("currency", 0)))
 	attribute_points = maxi(0, int(parsed.get("attribute_points", 0)))
+	skill_points = maxi(0, int(parsed.get("skill_points", 0)))
 	var saved_attributes: Dictionary = parsed.get("attributes", {})
 	for key in attributes:
 		attributes[key] = maxi(0, int(saved_attributes.get(key, 0)))
@@ -277,6 +280,7 @@ func _load_save() -> void:
 		current_exp -= exp_to_next_level()
 		level += 1
 		attribute_points += 3
+		skill_points += 1
 	QuestRuntime.set_player_level(level)
 
 func _save() -> void:
@@ -288,6 +292,7 @@ func _save() -> void:
 			"total_exp": total_exp,
 			"currency": currency,
 			"attribute_points": attribute_points,
+			"skill_points": skill_points,
 			"attributes": attributes,
 			"inventory": inventory,
 			"pending_claims": pending_claims,
