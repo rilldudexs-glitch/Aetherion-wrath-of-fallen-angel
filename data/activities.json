@@ -28,7 +28,8 @@
         "reward_shrine_guardian_first_clear",
         "reward_shrine_guardian_repeat"
       ],
-      "cooldown_seconds": 0
+      "cooldown_seconds": 0,
+      "mastery_xp": 35
     },
     {
       "id": "activity_skyforge_trial",
@@ -55,7 +56,8 @@
         "reward_skyforge_sentinel_first_clear",
         "reward_skyforge_sentinel_repeat"
       ],
-      "cooldown_seconds": 0
+      "cooldown_seconds": 0,
+      "mastery_xp": 65
     },
     {
       "id": "activity_watchfield_sweep",
@@ -78,7 +80,8 @@
       },
       "rewards": [
         "reward_field_stalker"
-      ]
+      ],
+      "mastery_xp": 24
     },
     {
       "id": "activity_ridge_defense",
@@ -106,7 +109,8 @@
       "rewards": [
         "reward_ridge_scout",
         "reward_ash_guard"
-      ]
+      ],
+      "mastery_xp": 50
     },
     {
       "id": "activity_endless_echo",
@@ -132,7 +136,8 @@
       },
       "rewards": [
         "reward_ash_guard"
-      ]
+      ],
+      "mastery_xp": 60
     },
     {
       "id": "activity_rootbound_depths",
@@ -159,7 +164,8 @@
         "reward_rootbound_first_clear",
         "reward_rootbound_repeat"
       ],
-      "cooldown_seconds": 0
+      "cooldown_seconds": 0,
+      "mastery_xp": 45
     },
     {
       "id": "activity_emberwatch_trial",
@@ -186,7 +192,8 @@
         "reward_emberwatch_first_clear",
         "reward_emberwatch_repeat"
       ],
-      "cooldown_seconds": 0
+      "cooldown_seconds": 0,
+      "mastery_xp": 55
     },
     {
       "id": "activity_stormglass_trial",
@@ -213,7 +220,8 @@
         "reward_stormglass_first_clear",
         "reward_stormglass_repeat"
       ],
-      "cooldown_seconds": 0
+      "cooldown_seconds": 0,
+      "mastery_xp": 75
     },
     {
       "id": "activity_lunar_archon",
@@ -240,7 +248,8 @@
         "reward_lunar_archon_first",
         "reward_lunar_archon_repeat"
       ],
-      "cooldown_seconds": 0
+      "cooldown_seconds": 0,
+      "mastery_xp": 110
     }
   ],
   "templates": {
