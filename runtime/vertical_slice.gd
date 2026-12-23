@@ -27,6 +27,7 @@ var enemy_arm: Node3D
 var sword: MeshInstance3D
 var status_label: Label
 var health_label: Label
+var quest_tracker_label: Label
 var inventory_panel: PanelContainer
 var inventory_text: Label
 var attribute_text: Label
@@ -649,6 +650,12 @@ func _build_hud() -> void:
 	status_label.position = Vector2(20, 88)
 	status_label.add_theme_font_size_override("font_size", 14)
 	layer.add_child(status_label)
+	quest_tracker_label = Label.new()
+	quest_tracker_label.position = Vector2(20, 116)
+	quest_tracker_label.custom_minimum_size = Vector2(430, 42)
+	quest_tracker_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quest_tracker_label.add_theme_font_size_override("font_size", 15)
+	layer.add_child(quest_tracker_label)
 
 	_build_virtual_joystick(layer)
 	_add_action_button(layer, "JUMP", Vector2(-170, -205), _request_jump)
@@ -1026,3 +1033,32 @@ func _get_world_zone_name() -> String:
 func _update_hud() -> void:
 	zone_label.text = _get_world_zone_name()
 	health_label.text = "HP %d/%d   LV.%d   EXP %d/%d   SILVER %d" % [roundi(player_hp), ProgressionRuntime.get_max_health(), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
+	_update_quest_tracker()
+
+func _update_quest_tracker() -> void:
+	if quest_tracker_label == null:
+		return
+	var quest_ids := QuestRuntime.quest_by_id.keys()
+	quest_ids.sort()
+	for quest_value in quest_ids:
+		var quest_id := str(quest_value)
+		var quest: Dictionary = QuestRuntime.get_quest(quest_id)
+		if str(quest.get("giver_npc_id", "")) != "npc_hub_guide":
+			continue
+		var state := QuestRuntime.get_state(quest_id)
+		var quest_name := quest_id.trim_prefix("quest_").replace("_", " ").capitalize()
+		if state == "active":
+			var current := int(QuestRuntime.objective_progress.get(quest_id, 0))
+			var required := int(quest.get("target_count", 1))
+			quest_tracker_label.text = "QUEST  •  %s  (%d/%d)" % [quest_name, current, required]
+			return
+		if state == "completed":
+			quest_tracker_label.text = "QUEST COMPLETE  •  Return to Mira in Hearthstead to claim your reward."
+			return
+	for quest_value in quest_ids:
+		var quest_id := str(quest_value)
+		var quest: Dictionary = QuestRuntime.get_quest(quest_id)
+		if str(quest.get("giver_npc_id", "")) == "npc_hub_guide" and QuestRuntime.get_state(quest_id) == "available":
+			quest_tracker_label.text = "NEXT TASK  •  Talk to Mira in Hearthstead."
+			return
+	quest_tracker_label.text = "QUEST  •  No active task. Return to Mira when you're ready."
