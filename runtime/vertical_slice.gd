@@ -573,7 +573,7 @@ func _defeat_enemy() -> void:
 	enemy.set_physics_process(false)
 	GameEvents.publish("defeat", "enemy_field_stalker")
 	ProgressionRuntime.award_enemy_defeat("enemy_field_stalker")
-	MasteryRuntime.award_combat_xp("enemy_field_stalker", 12, "field_stalker:" + str(ProgressionRuntime.total_exp))
+	MasteryRuntime.award_combat_xp("enemy_field_stalker", 12, "field_stalker:" + str(ProgressionRuntime.reward_sequence))
 	status_label.text = "Field Stalker defeated! Loot added to inventory."
 	if dungeon_active:
 		await get_tree().create_timer(1.3).timeout
