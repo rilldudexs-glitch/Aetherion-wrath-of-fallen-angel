@@ -67,6 +67,7 @@ var skill_key_was_down := false
 var heavy_key_was_down := false
 var heavy_charge := 0.0
 var heavy_charge_ready := false
+var heavy_touch_charging := false
 var dodge_counter_timer := 0.0
 var weapon_swap_cooldown := 0.0
 var current_weapon_family := "blade"
@@ -416,7 +417,7 @@ func _update_player(delta: float) -> void:
 	ultimate_key_was_down = ultimate_key_down
 	ultimate_requested = false
 	var heavy_key_down := Input.is_key_pressed(KEY_K)
-	if heavy_key_down:
+	if heavy_key_down or heavy_touch_charging:
 		heavy_charge = minf(1.25, heavy_charge + delta)
 		if heavy_charge >= 0.65 and not heavy_charge_ready:
 			heavy_charge_ready = true
@@ -426,7 +427,7 @@ func _update_player(delta: float) -> void:
 		heavy_charge = 0.0
 		heavy_charge_ready = false
 	if heavy_requested:
-		_try_heavy_attack(0.0)
+		_try_heavy_attack(heavy_charge)
 		heavy_charge = 0.0
 		heavy_charge_ready = false
 	heavy_key_was_down = heavy_key_down
@@ -876,7 +877,7 @@ func _build_hud() -> void:
 	_add_action_button(layer, "JUMP", Vector2(-170, -205), _request_jump)
 	_add_action_button(layer, "DODGE", Vector2(-170, -140), _request_dodge)
 	_add_action_button(layer, "ATTACK", Vector2(-170, -75), _request_attack)
-	_add_action_button(layer, "HEAVY", Vector2(-310, -75), _request_heavy)
+	_add_heavy_action_button(layer)
 	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)
 	_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
 	_add_action_button(layer, "PARRY", Vector2(-450, -140), _request_parry)
@@ -907,6 +908,26 @@ func _build_hud() -> void:
 	layer.add_child(talk_button)
 	_build_npc_panel(layer)
 	QuestRuntime.quest_state_changed.connect(_on_quest_state_changed)
+
+func _add_heavy_action_button(layer: CanvasLayer) -> void:
+	var button := Button.new()
+	button.text = "HEAVY"
+	button.position = Vector2(-310, -75)
+	button.size = Vector2(130, 48)
+	button.anchor_left = 1.0
+	button.anchor_right = 1.0
+	button.anchor_top = 1.0
+	button.anchor_bottom = 1.0
+	button.button_down.connect(_on_heavy_touch_down)
+	button.button_up.connect(_on_heavy_touch_up)
+	layer.add_child(button)
+
+func _on_heavy_touch_down() -> void:
+	heavy_touch_charging = true
+
+func _on_heavy_touch_up() -> void:
+	heavy_touch_charging = false
+	heavy_requested = true
 
 func _build_npc_panel(layer: CanvasLayer) -> void:
 	npc_panel = PanelContainer.new()
