@@ -22,7 +22,8 @@ var item_catalog: Dictionary = {}
 var enemy_reward_table: Dictionary = {}
 var reward_catalog: Dictionary = {}
 var reward_sequence: int = 0
-var applied_reward_ids: Array[String] = []\nvar cleared_bosses: Array[String] = []
+var applied_reward_ids: Array[String] = []
+var cleared_bosses: Array[String] = []
 
 func _ready() -> void:
 	_load_catalogs()
