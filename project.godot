@@ -8,6 +8,7 @@ run/main_scene="res://scenes/runtime_test.tscn"
 GameEvents="*res://runtime/game_events.gd"
 QuestRuntime="*res://runtime/quest_runtime.gd"
 StoryRuntime="*res://runtime/story_runtime.gd"
+CutsceneController="*res://runtime/cutscene_controller.gd"
 RuntimeBootstrap="*res://runtime/runtime_bootstrap.gd"
 
 [rendering]
