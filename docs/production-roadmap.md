@@ -15,33 +15,33 @@ This roadmap is for the original offline 3D RPG, not for recreating Sailor Piece
 **Goal:** one small but complete playable loop.
 - [ ] Main menu and settings.
 - [ ] Local save slots.
-- [ ] Third-person movement and camera.
-- [ ] One small region with a safe hub.
-- [ ] One NPC interaction and one quest chain.
-- [ ] One enemy archetype and one boss.
-- [ ] EXP, attributes, inventory, one discipline, and one skill.
-- [ ] One reward chest / activity reward flow.
+- [x] Third-person movement and camera prototype.
+- [x] One small region with a safe hub graybox.
+- [x] One NPC interaction and quest chain prototype.
+- [x] One enemy archetype and one boss prototype.
+- [x] EXP, attributes, inventory, one discipline, and active skills.
+- [x] One reward chest / activity reward flow.
 - [ ] Android profiling on a low-end device.
 
 ## Phase 2 — Core RPG foundation
-- [ ] Multiple enemy archetypes.
-- [ ] Mastery progression.
-- [ ] Skill tree.
-- [ ] Crafting and materials.
+- [x] Enemy AI and combat archetype data (actor integration remains).
+- [x] Mastery progression.
+- [x] Skill and weapon progression foundations.
+- [x] Crafting and materials.
 - [ ] Region transition and world map.
-- [ ] Side quests and exploration index.
+- [x] Side-quest and exploration data foundations.
 - [ ] Reliable save migration.
 
 ## Phase 3 — Activities and content
-- [ ] Dungeon instance.
-- [ ] Repeatable boss challenge.
-- [ ] Defense activity.
+- [x] Quiet Shrine dungeon graybox.
+- [ ] Repeatable boss challenge UI and all boss actor integrations.
+- [ ] Full defense activity and endless trial runtime.
 - [ ] Endless trial.
 - [ ] More regions and quest hubs.
 - [ ] More equipment and build options.
 
 ## Phase 4 — Polish and release
-- [ ] Performance presets and memory profiling.
+- [x] Low-end Android performance preset data and prototype effect caps; device profiling remains.
 - [ ] UI scale and mobile control customization.
 - [ ] Audio, accessibility, and save recovery.
 - [ ] Full progression balance pass.
