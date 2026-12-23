@@ -162,6 +162,7 @@ func upgrade_equipment(item_id: String) -> Dictionary:
 	if int(ProgressionRuntime.inventory[material_id]) <= 0:
 		ProgressionRuntime.inventory.erase(material_id)
 	ProgressionRuntime._save()
+	ProgressionRuntime._emit_state()
 	upgrade_ranks[item_id] = int(quote.next_rank)
 	_save()
 	loadout_changed.emit()
@@ -184,6 +185,7 @@ func enchant_equipment(item_id: String, enchant_id: String) -> Dictionary:
 	if int(ProgressionRuntime.inventory[material_id]) <= 0:
 		ProgressionRuntime.inventory.erase(material_id)
 	ProgressionRuntime._save()
+	ProgressionRuntime._emit_state()
 	current[enchant_id] = rank + 1
 	enchantment_ranks[item_id] = current
 	_save()
@@ -216,6 +218,7 @@ func socket_gem(item_id: String, gem_id: String, socket_index: int = 0) -> Dicti
 	slots[socket_index] = gem_id
 	socketed_gems[item_id] = slots
 	ProgressionRuntime._save()
+	ProgressionRuntime._emit_state()
 	_save()
 	loadout_changed.emit()
 	return {"ok": true, "replaced_gem": previous}
