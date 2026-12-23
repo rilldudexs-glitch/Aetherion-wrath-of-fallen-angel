@@ -192,7 +192,9 @@ func award_boss_clear(boss_id: String) -> void:
 	var definition: Array = boss_tables[boss_id]
 	var first_clear := not cleared_bosses.has(boss_id)
 	var table_id := str(definition[0] if first_clear else definition[1])
-	var reward_id := "boss:%s:%s" % [boss_id, "first" if first_clear else "repeat"]
+	if not first_clear:
+		reward_sequence += 1
+	var reward_id := "boss:%s:%s" % [boss_id, "first" if first_clear else "repeat:%d" % reward_sequence]
 	if applied_reward_ids.has(reward_id):
 		return
 	if first_clear:
