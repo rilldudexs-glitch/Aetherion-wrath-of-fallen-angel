@@ -8,7 +8,6 @@ var is_playing := false
 var skip_requested := false
 
 func _ready() -> void:
-	GameEvents # Ensure the event autoload is initialized before subscribing.
 	StoryRuntime.cutscene_requested.connect(play_cutscene)
 
 func play_cutscene(data: Dictionary) -> void:
