@@ -7,17 +7,24 @@ const SAVE_PATH := "user://loadout_state.json"
 const EQUIPMENT_PATH := "res://data/equipment.json"
 const SKILLS_PATH := "res://data/skills.json"
 const WEAPONS_PATH := "res://data/weapons.json"
+const EQUIPMENT_PROGRESSION_PATH := "res://data/equipment-progression.json"
 const MAX_ENERGY := 100
 
 var equipment_catalog: Dictionary = {}
 var skill_catalog: Dictionary = {}
 var weapon_skill_catalog: Dictionary = {}
+var equipment_progression_catalog: Dictionary = {}
+var enchantment_catalog: Dictionary = {}
 var owned_equipment: Array[String] = ["gear_wayfarer_blade"]
 var equipped: Dictionary = {"weapon": "gear_wayfarer_blade"}
 var unlocked_skills: Array[String] = ["skill_rising_arc"]
 var energy := 100
 var energy_regen_accumulator := 0.0
 var skill_cooldowns: Dictionary = {}
+var equipment_progression: Dictionary = {}
+var upgrade_ranks: Dictionary = {}
+var enchantment_ranks: Dictionary = {}
+var socketed_gems: Dictionary = {}
 
 func _ready() -> void:
 	_load_catalogs()
@@ -42,6 +49,10 @@ func _load_catalogs() -> void:
 	for entry in skill_data.get("skills", []):
 		if entry is Dictionary and entry.has("id"):
 			skill_catalog[str(entry.id)] = entry
+	equipment_progression_catalog = _read_json(EQUIPMENT_PROGRESSION_PATH)
+	for entry in equipment_progression_catalog.get("enchantments", []):
+		if entry is Dictionary and entry.has("id"):
+			enchantment_catalog[str(entry.id)] = entry
 	var weapon_data = _read_json(WEAPONS_PATH)
 	for entry in weapon_data.get("weapon_skills", []):
 		if entry is Dictionary and entry.has("id"):
@@ -89,16 +100,136 @@ func get_equipment_summary() -> String:
 	lines.append("OWNED EQUIPMENT")
 	for item_id in owned_equipment:
 		var gear: Dictionary = equipment_catalog.get(item_id, {})
-		lines.append("%s  (Lv.%d)" % [str(gear.get("name", item_id)), int(gear.get("level_requirement", 1))])
+		lines.append("%s  (Lv.%d, +%d)" % [str(gear.get("name", item_id)), int(gear.get("level_requirement", 1)), int(upgrade_ranks.get(item_id, 0))])
 	return "\n".join(lines)
 
 func get_equipment_stat(stat_id: String) -> int:
 	var total := 0
-	for item_id in equipped.values():
-		var gear: Dictionary = equipment_catalog.get(str(item_id), {})
+	for item_value in equipped.values():
+		var item_id := str(item_value)
+		var gear: Dictionary = equipment_catalog.get(item_id, {})
 		var stats: Dictionary = gear.get("stats", {})
-		total += int(stats.get(stat_id, 0))
+		var base_value := int(stats.get(stat_id, 0))
+		var rank := int(upgrade_ranks.get(item_id, 0))
+		total += base_value + int(floor(float(base_value) * 0.05 * float(rank)))
+		for enchant_id in enchantment_ranks.get(item_id, {}).keys():
+			var enchant: Dictionary = enchantment_catalog.get(str(enchant_id), {})
+			if str(enchant.get("stat", "")) == stat_id:
+				total += int(enchant.get("value_per_rank", 0)) * int(enchantment_ranks[item_id][enchant_id])
+		for gem_id in socketed_gems.get(item_id, []):
+			var gem_stat := _gem_stat_bonus(str(gem_id), stat_id)
+			total += gem_stat
 	return total
+
+func _get_upgrade_material(next_rank: int) -> Dictionary:
+	for entry in equipment_progression_catalog.get("upgrade", {}).get("materials_by_rank", []):
+		if int(entry.get("rank", -1)) == next_rank:
+			return entry
+	return {}
+
+func get_upgrade_quote(item_id: String) -> Dictionary:
+	if not equipment_catalog.has(item_id) or not owned_equipment.has(item_id):
+		return {"ok": false, "reason": "Equipment tidak dimiliki."}
+	var gear: Dictionary = equipment_catalog[item_id]
+	var rarity := str(gear.get("rarity", "common"))
+	var caps: Dictionary = equipment_progression_catalog.get("upgrade", {}).get("max_rank_by_rarity", {})
+	var cap := int(caps.get(rarity, gear.get("upgrade_max", 0)))
+	var current_rank := int(upgrade_ranks.get(item_id, 0))
+	var next_rank := current_rank + 1
+	if next_rank > cap:
+		return {"ok": false, "reason": "Rank equipment sudah maksimum."}
+	var material: Dictionary = _get_upgrade_material(next_rank)
+	if material.is_empty():
+		return {"ok": false, "reason": "Material untuk rank ini belum tersedia."}
+	var material_id := str(material.get("item_id", ""))
+	var material_count := int(material.get("count", 0))
+	var silver_cost := int(ceil(30.0 * pow(float(next_rank), 1.35)))
+	return {"ok": true, "item_id": item_id, "next_rank": next_rank, "silver_cost": silver_cost, "material_id": material_id, "material_count": material_count}
+
+func upgrade_equipment(item_id: String) -> Dictionary:
+	var quote := get_upgrade_quote(item_id)
+	if not bool(quote.get("ok", false)):
+		return quote
+	var material_id := str(quote.material_id)
+	var material_count := int(quote.material_count)
+	var silver_cost := int(quote.silver_cost)
+	if ProgressionRuntime.currency < silver_cost:
+		return {"ok": false, "reason": "Silver Marks tidak cukup."}
+	if int(ProgressionRuntime.inventory.get(material_id, 0)) < material_count:
+		return {"ok": false, "reason": "Material tidak cukup."}
+	ProgressionRuntime.currency -= silver_cost
+	ProgressionRuntime.inventory[material_id] = int(ProgressionRuntime.inventory[material_id]) - material_count
+	if int(ProgressionRuntime.inventory[material_id]) <= 0:
+		ProgressionRuntime.inventory.erase(material_id)
+	ProgressionRuntime._save()
+	upgrade_ranks[item_id] = int(quote.next_rank)
+	_save()
+	loadout_changed.emit()
+	return {"ok": true, "rank": int(upgrade_ranks[item_id]), "message": "Upgrade berhasil."}
+
+func enchant_equipment(item_id: String, enchant_id: String) -> Dictionary:
+	if not owned_equipment.has(item_id) or not equipment_catalog.has(item_id):
+		return {"ok": false, "reason": "Equipment tidak dimiliki."}
+	if not enchantment_catalog.has(enchant_id):
+		return {"ok": false, "reason": "Enchant tidak ditemukan."}
+	var enchant: Dictionary = enchantment_catalog[enchant_id]
+	var current: Dictionary = enchantment_ranks.get(item_id, {})
+	var rank := int(current.get(enchant_id, 0))
+	if rank >= int(enchant.get("max_rank", 1)):
+		return {"ok": false, "reason": "Enchant sudah maksimum."}
+	var material_id := str(enchant.get("material_id", ""))
+	if int(ProgressionRuntime.inventory.get(material_id, 0)) < 1:
+		return {"ok": false, "reason": "Material enchant tidak cukup."}
+	ProgressionRuntime.inventory[material_id] = int(ProgressionRuntime.inventory[material_id]) - 1
+	if int(ProgressionRuntime.inventory[material_id]) <= 0:
+		ProgressionRuntime.inventory.erase(material_id)
+	ProgressionRuntime._save()
+	current[enchant_id] = rank + 1
+	enchantment_ranks[item_id] = current
+	_save()
+	loadout_changed.emit()
+	return {"ok": true, "rank": rank + 1}
+
+func socket_gem(item_id: String, gem_id: String, socket_index: int = 0) -> Dictionary:
+	if not owned_equipment.has(item_id) or not equipment_catalog.has(item_id):
+		return {"ok": false, "reason": "Equipment tidak dimiliki."}
+	var gear: Dictionary = equipment_catalog[item_id]
+	var rarity := str(gear.get("rarity", "common"))
+	var socket_caps: Dictionary = equipment_progression_catalog.get("sockets", {}).get("max_sockets", {})
+	var socket_count := int(socket_caps.get(rarity, 0))
+	if socket_count <= 0 or socket_index < 0 or socket_index >= socket_count:
+		return {"ok": false, "reason": "Equipment ini tidak memiliki socket yang tersedia."}
+	var valid_gems: Array = equipment_progression_catalog.get("sockets", {}).get("gem_ids", [])
+	if not valid_gems.has(gem_id):
+		return {"ok": false, "reason": "Gem tidak valid."}
+	if int(ProgressionRuntime.inventory.get(gem_id, 0)) < 1:
+		return {"ok": false, "reason": "Gem tidak tersedia."}
+	var slots: Array = socketed_gems.get(item_id, [])
+	while slots.size() < socket_count:
+		slots.append("")
+	var previous := str(slots[socket_index])
+	ProgressionRuntime.inventory[gem_id] = int(ProgressionRuntime.inventory[gem_id]) - 1
+	if int(ProgressionRuntime.inventory[gem_id]) <= 0:
+		ProgressionRuntime.inventory.erase(gem_id)
+	if not previous.is_empty():
+		ProgressionRuntime.add_item(previous, 1)
+	slots[socket_index] = gem_id
+	socketed_gems[item_id] = slots
+	ProgressionRuntime._save()
+	_save()
+	loadout_changed.emit()
+	return {"ok": true, "replaced_gem": previous}
+
+func _gem_stat_bonus(gem_id: String, stat_id: String) -> int:
+	match gem_id:
+		"gem_verdant_core":
+			return 3 if stat_id == "vitality" else (2 if stat_id == "defense" else 0)
+		"gem_ember_core":
+			return 3 if stat_id == "power" else 0
+		"gem_sky_core":
+			return 3 if stat_id == "technique" else 0
+		_:
+			return 0
 
 func try_cast_skill(skill_id: String) -> Dictionary:
 	if not skill_catalog.has(skill_id) or not unlocked_skills.has(skill_id):
@@ -147,6 +278,9 @@ func _load_save() -> void:
 	equipped = parsed.get("equipped", {"weapon": "gear_wayfarer_blade"})
 	unlocked_skills.assign(parsed.get("unlocked_skills", ["skill_rising_arc"]))
 	energy = clampi(int(parsed.get("energy", MAX_ENERGY)), 0, MAX_ENERGY)
+	upgrade_ranks = parsed.get("upgrade_ranks", {})
+	enchantment_ranks = parsed.get("enchantment_ranks", {})
+	socketed_gems = parsed.get("socketed_gems", {})
 	for item_id in equipped.values():
 		if not equipment_catalog.has(str(item_id)):
 			equipped.erase(str(item_id))
@@ -158,5 +292,8 @@ func _save() -> void:
 			"owned_equipment": owned_equipment,
 			"equipped": equipped,
 			"unlocked_skills": unlocked_skills,
-			"energy": energy
+			"energy": energy,
+			"upgrade_ranks": upgrade_ranks,
+			"enchantment_ranks": enchantment_ranks,
+			"socketed_gems": socketed_gems
 		}))
