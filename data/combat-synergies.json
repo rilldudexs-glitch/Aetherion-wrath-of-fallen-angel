@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "window_seconds": 3,
+  "rules": [
+    {
+      "id": "discipline_followup",
+      "trigger": "skill_hit",
+      "follow_up": "light_finisher",
+      "damage_multiplier": 1.18,
+      "break_multiplier": 1.15,
+      "window_seconds": 3,
+      "description": "A discipline skill primes the next light-combo finisher."
+    },
+    {
+      "id": "counter_followup",
+      "trigger": "perfect_dodge_or_parry",
+      "follow_up": "heavy_attack",
+      "damage_multiplier": 1.2,
+      "break_multiplier": 1.2,
+      "window_seconds": 2,
+      "description": "A successful defensive read empowers one heavy counter."
+    },
+    {
+      "id": "aerial_followup",
+      "trigger": "launcher_finisher",
+      "follow_up": "aerial_attack",
+      "damage_multiplier": 1.12,
+      "break_multiplier": 1,
+      "window_seconds": 1.4,
+      "description": "A launched target briefly rewards an aerial follow-up."
+    }
+  ],
+  "safeguards": {
+    "consume_once": true,
+    "do_not_stack_same_trigger": true,
+    "maximum_damage_multiplier": 1.25
+  }
+}
