@@ -83,3 +83,8 @@ Hearthstead now has Mira, the Frontier Guide, as a visible NPC with a proximity-
 
 Mobile movement uses a circular virtual joystick supporting 360-degree input, with keyboard movement retained for desktop testing. The camera uses a separate root-level follow rig and frame-rate-independent exponential smoothing. This is a source-level implementation; validate touch capture, camera feel, and Android performance in a later device build before treating the controls as final.
 
+
+
+## Sailor Piece pattern adaptation
+
+Research patterns have been translated into original, offline-first Aetherion system contracts. See [Adaptation Workspace](docs/sailor-piece-adaptation/README.md), [Systems Adaptation Matrix](docs/sailor-piece-adaptation/systems-adaptation-matrix.md), and [Implementation Backlog](docs/sailor-piece-adaptation/implementation-backlog.md). These are design specifications, not a claim that every system is implemented in the runtime.
