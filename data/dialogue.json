@@ -217,6 +217,130 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dialog_hearthwarden_envoy",
+      "npc_id": "npc_greenwake_envoy",
+      "start_node": "sera_start",
+      "nodes": [
+        {
+          "id": "sera_start",
+          "speaker": "npc",
+          "text": "The Hearthwardens keep the roads open and the villages safe. Earn our trust by helping the people who travel them.",
+          "options": [
+            {
+              "text": "Review Hearthwarden standing.",
+              "action": "open_faction_panel:faction_hearthwardens"
+            },
+            {
+              "text": "What needs doing?",
+              "action": "open_faction_quest_board:faction_hearthwardens"
+            },
+            {
+              "text": "Leave.",
+              "action": "close"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialog_ember_compact_factor",
+      "npc_id": "npc_cinder_syndic",
+      "start_node": "dain_start",
+      "conditions": [
+        "region_unlocked:region_ashen_highlands"
+      ],
+      "nodes": [
+        {
+          "id": "dain_start",
+          "speaker": "npc",
+          "text": "The Compact does not ask for grand speeches. Keep the forge road clear, and the highlands will remember.",
+          "options": [
+            {
+              "text": "Review Ember Compact standing.",
+              "action": "open_faction_panel:faction_ember_compact"
+            },
+            {
+              "text": "Show Compact assignments.",
+              "action": "open_faction_quest_board:faction_ember_compact"
+            },
+            {
+              "text": "Leave.",
+              "action": "close"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialog_astral_archivist",
+      "npc_id": "npc_lunaris_astrologer",
+      "start_node": "ilyra_start",
+      "conditions": [
+        "region_unlocked:region_lunaris_reach"
+      ],
+      "nodes": [
+        {
+          "id": "ilyra_start",
+          "speaker": "npc",
+          "text": "Every light over Lunaris leaves a record. Help us preserve what the old observatory forgot.",
+          "options": [
+            {
+              "text": "Review Archive standing.",
+              "action": "open_faction_panel:faction_astral_archive"
+            },
+            {
+              "text": "View research assignments.",
+              "action": "open_faction_quest_board:faction_astral_archive"
+            },
+            {
+              "text": "Leave.",
+              "action": "close"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dialog_starwind_shipwright",
+      "npc_id": "npc_lunaris_shipwright",
+      "start_node": "pavo_start",
+      "conditions": [
+        "region_unlocked:region_lunaris_reach"
+      ],
+      "nodes": [
+        {
+          "id": "pavo_start",
+          "speaker": "npc",
+          "text": "That skiff has carried you far. I can reinforce the hull, tune the rigging, or give it a Starwind finish. No combat tricks—just a better vessel.",
+          "options": [
+            {
+              "text": "Upgrade my vessel.",
+              "action": "open_service:service_vessel_upgrade"
+            },
+            {
+              "text": "How do island routes work?",
+              "next": "pavo_routes"
+            },
+            {
+              "text": "Leave.",
+              "action": "close"
+            }
+          ]
+        },
+        {
+          "id": "pavo_routes",
+          "speaker": "npc",
+          "text": "The port chart only shows routes you've unlocked. Finish the local story, then return here when the next island is ready.",
+          "options": [
+            {
+              "text": "Back.",
+              "next": "pavo_start"
+            }
+          ]
+        }
+      ]
     }
   ],
   "service_interactions": [
@@ -242,6 +366,10 @@
     "close_on_scene_transition": true,
     "validate_option_conditions": true,
     "actions_must_use_existing_quest_service_ids": true,
-    "board_action_must_resolve_board_id": true
+    "board_action_must_resolve_board_id": true,
+    "allowed_extension_actions": [
+      "open_faction_panel",
+      "open_faction_quest_board"
+    ]
   }
 }
