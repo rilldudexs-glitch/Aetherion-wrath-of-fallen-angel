@@ -170,49 +170,51 @@ func award_enemy_defeat(enemy_id: String) -> void:
 
 func award_boss_clear(boss_id: String) -> void:
 	var boss_tables := {
-	\t"boss_shrine_guardian": ["reward_shrine_guardian_first_clear", "reward_shrine_guardian_repeat", "gear_guardian_token"]
+		"boss_shrine_guardian": ["reward_shrine_guardian_first_clear", "reward_shrine_guardian_repeat", "gear_guardian_token"]
 	}
 	if not boss_tables.has(boss_id):
-	\tpush_warning("Unknown boss reward: " + boss_id)
-	\treturn
+		push_warning("Unknown boss reward: " + boss_id)
+		return
 	var definition: Array = boss_tables[boss_id]
 	var first_clear := not cleared_bosses.has(boss_id)
 	var table_id := str(definition[0] if first_clear else definition[1])
 	var reward_id := "boss:%s:%s" % [boss_id, "first" if first_clear else "repeat"]
 	if applied_reward_ids.has(reward_id):
-	\treturn
+		return
 	if first_clear:
-	\tcleared_bosses.append(boss_id)
+		cleared_bosses.append(boss_id)
 	_award_reward_table(table_id, reward_id)
 	if first_clear:
-	\tLoadoutRuntime.own_equipment(str(definition[2]))
-	_save()\n\nfunc _award_reward_table(table_id: String, reward_id: String) -> void:
+		LoadoutRuntime.own_equipment(str(definition[2]))
+	_save()\n
+func _award_reward_table(table_id: String, reward_id: String) -> void:
 	if not reward_catalog.has(table_id) or applied_reward_ids.has(reward_id):
-	\treturn
+		return
 	applied_reward_ids.append(reward_id)
 	if applied_reward_ids.size() > 200:
-	\tapplied_reward_ids.pop_front()
+		applied_reward_ids.pop_front()
 	var reward: Dictionary = reward_catalog[table_id]
 	add_exp(int(reward.get("guaranteed_exp", 0)), reward_id)
 	var minimum := int(reward.get("guaranteed_currency_min", 0))
 	var maximum := maxi(minimum, int(reward.get("guaranteed_currency_max", minimum)))
 	add_currency(randi_range(minimum, maximum))
 	for drop in reward.get("guaranteed_materials", []):
-	\tif drop is Dictionary:
-	\t\tvar low := int(drop.get("min", 0))
-	\t\tvar high := maxi(low, int(drop.get("max", low)))
-	\t\tadd_item(str(drop.get("item_id", "")), randi_range(low, high))
+		if drop is Dictionary:
+			var low := int(drop.get("min", 0))
+			var high := maxi(low, int(drop.get("max", low)))
+			add_item(str(drop.get("item_id", "")), randi_range(low, high))
 	var optional_drops: Array = reward.get("weighted_optional_rewards", [])
 	var total_weight := 0.0
 	for drop in optional_drops:
-	\ttotal_weight += maxf(0.0, float(drop.get("weight", 0.0)))
+		total_weight += maxf(0.0, float(drop.get("weight", 0.0)))
 	if total_weight > 0.0:
-	\tvar roll := randf() * total_weight
-	\tfor drop in optional_drops:
-	\t\troll -= maxf(0.0, float(drop.get("weight", 0.0)))
-	\t\tif roll <= 0.0:
-	\t\t\tadd_item(str(drop.get("item_id", "")), 1)
-	\t\t\tbreak\n\nfunc _on_quest_reward_ready(_quest_id: String, exp_amount: int, currency_amount: int, item_ids: Array) -> void:
+		var roll := randf() * total_weight
+		for drop in optional_drops:
+			roll -= maxf(0.0, float(drop.get("weight", 0.0)))
+			if roll <= 0.0:
+				add_item(str(drop.get("item_id", "")), 1)
+				break\n
+func _on_quest_reward_ready(_quest_id: String, exp_amount: int, currency_amount: int, item_ids: Array) -> void:
 	add_exp(exp_amount, "quest")
 	add_currency(currency_amount)
 	for item_value in item_ids:
@@ -288,7 +290,7 @@ func _save() -> void:
 			"pending_claims": pending_claims,
 			"reward_sequence": reward_sequence,
 			"applied_reward_ids": applied_reward_ids,
-	\t\t"cleared_bosses": cleared_bosses
+			"cleared_bosses": cleared_bosses
 		}))
 
 func _emit_state() -> void:
