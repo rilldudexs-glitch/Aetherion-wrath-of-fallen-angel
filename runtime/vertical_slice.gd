@@ -68,6 +68,10 @@ var heavy_key_was_down := false
 var heavy_charge := 0.0
 var heavy_charge_ready := false
 var heavy_touch_charging := false
+var attack_buffer_timer := 0.0
+var dodge_buffer_timer := 0.0
+var parry_buffer_timer := 0.0
+var parry_anim := 0.0
 var dodge_counter_timer := 0.0
 var weapon_swap_cooldown := 0.0
 var current_weapon_family := "blade"
@@ -370,6 +374,10 @@ func _update_player(delta: float) -> void:
 	if combo_window <= 0.0:
 		combo_step = 0
 	attack_anim = maxf(0.0, attack_anim - delta)
+	parry_anim = maxf(0.0, parry_anim - delta)
+	attack_buffer_timer = maxf(0.0, attack_buffer_timer - delta)
+	dodge_buffer_timer = maxf(0.0, dodge_buffer_timer - delta)
+	parry_buffer_timer = maxf(0.0, parry_buffer_timer - delta)
 	dodge_timer = maxf(0.0, dodge_timer - delta)
 	guard_timer = maxf(0.0, guard_timer - delta)
 	dodge_counter_timer = maxf(0.0, dodge_counter_timer - delta)
@@ -432,6 +440,7 @@ func _update_player(delta: float) -> void:
 		heavy_charge_ready = false
 	heavy_key_was_down = heavy_key_down
 	heavy_requested = false
+	_process_combat_buffers(direction)
 	player.move_and_slide()
 	if player_hp <= 0:
 		player_hp = float(ProgressionRuntime.get_max_health())
@@ -453,6 +462,13 @@ func _update_player(delta: float) -> void:
 func _start_dodge(direction: Vector3) -> void:
 	if dodge_timer > 0.0:
 		return
+	if attack_anim > 0.0:
+		if attack_anim > attack_anim_total * 0.42:
+			dodge_buffer_timer = 0.22
+			return
+		attack_anim = 0.0
+		attack_cooldown = minf(attack_cooldown, 0.12)
+		combo_window = maxf(combo_window, 0.28)
 	dodge_timer = 0.38
 	perfect_dodge_ready = (enemy_windup > 0.0 and enemy_windup <= 0.3) or (boss_windup > 0.0 and boss_windup <= 0.3)
 	var dodge_direction := direction
@@ -472,7 +488,10 @@ func _get_weapon_profile() -> Dictionary:
 			return {"family": "blade", "chain": 3, "damage": [20.0, 23.0, 30.0], "cooldown": 0.24, "window": 0.88, "reach": 2.35, "break": [9.0, 13.0, 18.0], "heavy": 36.0, "heavy_break": 28.0, "heavy_reach": 2.65}
 
 func _try_player_attack() -> void:
-	if attack_cooldown > 0.0 or weapon_swap_cooldown > 0.0:
+	if weapon_swap_cooldown > 0.0:
+		return
+	if attack_cooldown > 0.0:
+		attack_buffer_timer = 0.24
 		return
 	var profile := _get_weapon_profile()
 	var chain_length := int(profile.get("chain", 3))
@@ -509,7 +528,10 @@ func _try_player_attack() -> void:
 	status_label.text = "%s combo %d/%d%s" % [str(profile.family).capitalize(), combo_step, chain_length, " • dodge counter" if counter_bonus > 1.0 else ""]
 
 func _try_heavy_attack(charge_seconds: float = 0.0) -> void:
-	if attack_cooldown > 0.0 or weapon_swap_cooldown > 0.0:
+	if weapon_swap_cooldown > 0.0:
+		return
+	if attack_cooldown > 0.0:
+		status_label.text = "Heavy queued — finish the current move first."
 		return
 	combo_step = 0
 	combo_window = 0.0
@@ -806,7 +828,9 @@ func _update_visual_animation() -> void:
 		player_right_leg.rotation.x = -stride * 0.62 if moving and not airborne else (0.28 if airborne else 0.0)
 	if player_arm != null:
 		var arm_swing := stride * 0.28 if moving else 0.0
-		if attack_anim > 0.0:
+		if parry_anim > 0.0:
+			player_arm.rotation = Vector3(-1.15, 0.0, 0.72)
+		elif attack_anim > 0.0:
 			var attack_phase := 1.0 - attack_blend
 			match attack_style:
 				1:
@@ -829,7 +853,7 @@ func _update_visual_animation() -> void:
 		var run_bob := absf(sin(stride_phase * 2.0)) * 0.045 if moving else 0.0
 		var jump_pose := 0.08 if airborne else 0.0
 		player_visual.position.y = run_bob + jump_pose - dodge_blend * 0.16
-		player_visual.rotation.z = -player.velocity.x * 0.025 if moving else 0.0
+		player_visual.rotation.z = (-player.velocity.x * 0.025 if moving else 0.0) + (0.18 if parry_anim > 0.0 else 0.0) - dodge_blend * 0.12
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -1276,6 +1300,15 @@ func _request_parry() -> void:
 	_start_parry()
 
 func _start_parry() -> void:
+	if attack_anim > 0.0:
+		if attack_anim > attack_anim_total * 0.42:
+			parry_buffer_timer = 0.22
+			return
+		attack_anim = 0.0
+		attack_cooldown = minf(attack_cooldown, 0.1)
+	combo_step = 0
+	combo_window = 0.0
+	parry_anim = 0.24
 	guard_timer = 0.32
 	status_label.text = "Parry stance — time it with the enemy strike."
 
@@ -1372,6 +1405,19 @@ func _add_action_button(layer: CanvasLayer, caption: String, offset: Vector2, ca
 	button.anchor_bottom = 1.0
 	button.pressed.connect(callback)
 	layer.add_child(button)
+
+func _process_combat_buffers(direction: Vector3) -> void:
+	if dodge_buffer_timer > 0.0 and (attack_anim <= 0.0 or attack_anim <= attack_anim_total * 0.42):
+		dodge_buffer_timer = 0.0
+		_start_dodge(direction)
+		return
+	if parry_buffer_timer > 0.0 and (attack_anim <= 0.0 or attack_anim <= attack_anim_total * 0.42):
+		parry_buffer_timer = 0.0
+		_start_parry()
+		return
+	if attack_buffer_timer > 0.0 and attack_cooldown <= 0.0 and attack_anim <= 0.0:
+		attack_buffer_timer = 0.0
+		_try_player_attack()
 
 func _request_attack() -> void:
 	attack_requested = true
