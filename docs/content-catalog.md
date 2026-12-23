@@ -43,6 +43,8 @@ All content is original working material. Names, values, level bands, formulas, 
 | `data/endgame.json` | Offline endgame gauntlet, material trial, and mastery challenges |
 | `data/innate-arts.json` | Original equipable power arts, active skills, passives, mastery, and VFX limits |
 | `data/dungeon-loot.json` | Dungeon clear rewards, boss bonus drops, pity, and duplicate conversion |
+| `data/sea-travel.json` | Offline port routes, island sailing transitions, vessel upgrades, and travel validation |
+| `data/world-secrets.json` | Persistent hidden caches, environmental puzzles, sealed chambers, and clue progression |
 
 Combat implementation contract: see `docs/combat-and-ai-spec.md`. Enemy archetypes connect to AI profile IDs; AI profiles reference authored attack IDs. Weapon, boss, and loot contracts: see `docs/weapon-boss-loot-spec.md`. Anime visual direction: see `docs/anime-adventure-art-direction.md`. Character, rig, and animation contract: see `docs/character-animation-spec.md`. World, island, exploration, dialogue, dungeon, and spawn contract: see `docs/world-exploration-spec.md`. Offline contracts and world events are defined in `data/contracts.json` and `data/world-events.json`. Mastery, awakening, equipment progression, and endgame contracts are defined in the corresponding new data files; see `docs/progression-mastery-endgame-spec.md`. Innate Arts and dungeon drop rules are defined in `data/innate-arts.json` and `data/dungeon-loot.json`; see `docs/innate-arts-dungeon-loot-spec.md`.
 
@@ -144,3 +146,12 @@ Three additional original boss encounters are catalogued: Rootbound Warden (Verd
 ## 14. Lunaris Reach and late-game island
 
 Lunaris Reach is a third original island unlocked after level 20 and the Skyforge Echo quest. It contains Moonhaven Outpost, Glasswood Expanse, Starfall Cliffs, and Lunar Sanctum, with four safe travel anchors and one permanent exploration cache. The Lunar Archon is its level-26 capstone boss, supported by a checkpointed solo dungeon, a two-phase encounter, a mythic head equipment reward, Moonshard material drops, and local pity tracking. A hidden-boss endgame challenge is added without daily or online dependencies. All scene paths, anchors, enemies, art, and encounter runtime still require implementation and playtesting; this is design data only.
+
+
+## 15. Island sea travel
+
+The three islands are connected through safe port-to-port sailing routes. Travel is a short offline scene transition, not a continuous ocean simulation. Route access follows existing region level and quest gates; departure is blocked during combat or activities, and the fare is charged only after destination validation. Vessel upgrades are cosmetic and quality-of-life only, with no combat advantage. Port discovery, route unlocks, and vessel tier are saved locally.
+
+## 16. World secrets and exploration puzzles
+
+Three original secrets are defined across Greenwake, Cinderfall, and Lunaris: a hidden root cellar cache, a forge-echo chamber puzzle, and a sealed starwell. Clues appear through local exploration, each puzzle step is persisted, and each reward can be claimed only once per save. No secret requires online schedules, daily resets, or multiplayer.
