@@ -10,6 +10,10 @@ var enemy_arm: Node3D
 var sword: MeshInstance3D
 var status_label: Label
 var health_label: Label
+var inventory_panel: PanelContainer
+var inventory_text: Label
+var attribute_text: Label
+var inventory_panel_open := false
 var touch_dirs := {"up": false, "down": false, "left": false, "right": false}
 var attack_requested := false
 var dodge_requested := false
@@ -340,8 +344,8 @@ func _defeat_enemy() -> void:
 	enemy.visible = false
 	enemy.set_physics_process(false)
 	GameEvents.publish("defeat", "enemy_field_stalker")
-	ProgressionRuntime.award_enemy_defeat("enemy_field_stalker", 12, randi_range(2, 4), "material_woven_fiber", 1)
-	status_label.text = "Field Stalker defeated! +12 EXP, +Silver, +Woven Fiber."
+	ProgressionRuntime.award_enemy_defeat("enemy_field_stalker")
+	status_label.text = "Field Stalker defeated! Loot added to inventory."
 	await get_tree().create_timer(3.0).timeout
 	enemy_hp = 60.0
 	enemy.global_position = Vector3(2.5, 1.0, -5.0)
@@ -401,6 +405,7 @@ func _update_visual_animation() -> void:
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	ProgressionRuntime.progression_changed.connect(_on_progression_changed)
 	var title := Label.new()
 	title.text = "WAYFARER  /  GREENWAKE TRAINING FIELD"
 	title.position = Vector2(20, 14)
@@ -424,6 +429,7 @@ func _build_hud() -> void:
 	_add_action_button(layer, "DODGE", Vector2(-170, -140), _request_dodge)
 	_add_action_button(layer, "ATTACK", Vector2(-170, -75), _request_attack)
 	_add_action_button(layer, "HEAVY", Vector2(-310, -75), _request_heavy)
+	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
 	discover.position = Vector2(-170, -10)
@@ -434,6 +440,66 @@ func _build_hud() -> void:
 	discover.anchor_bottom = 1.0
 	discover.pressed.connect(_discover_watchfield)
 	layer.add_child(discover)
+	_build_inventory_panel(layer)
+
+func _build_inventory_panel(layer: CanvasLayer) -> void:
+	inventory_panel = PanelContainer.new()
+	inventory_panel.position = Vector2(250, 105)
+	inventory_panel.size = Vector2(460, 330)
+	inventory_panel.visible = false
+	layer.add_child(inventory_panel)
+	var content := VBoxContainer.new()
+	inventory_panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "WAYFARER  /  INVENTORY & ATTRIBUTES"
+	content.add_child(heading)
+	inventory_text = Label.new()
+	inventory_text.custom_minimum_size = Vector2(420, 130)
+	inventory_text.text = ProgressionRuntime.get_inventory_summary()
+	content.add_child(inventory_text)
+	var pending_button := Button.new()
+	pending_button.text = "CLAIM PENDING ITEMS"
+	pending_button.pressed.connect(_claim_pending_items)
+	content.add_child(pending_button)
+	attribute_text = Label.new()
+	attribute_text.text = ProgressionRuntime.get_attribute_summary()
+	content.add_child(attribute_text)
+	var attribute_row := HBoxContainer.new()
+	content.add_child(attribute_row)
+	for attribute_id in ["vitality", "power", "technique", "endurance"]:
+		var button := Button.new()
+		button.text = "+ " + str(attribute_id).capitalize()
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_spend_attribute.bind(attribute_id))
+		attribute_row.add_child(button)
+	var close_button := Button.new()
+	close_button.text = "CLOSE"
+	close_button.pressed.connect(_toggle_inventory_panel)
+	content.add_child(close_button)
+
+func _toggle_inventory_panel() -> void:
+	inventory_panel_open = not inventory_panel_open
+	inventory_panel.visible = inventory_panel_open
+	if inventory_panel_open:
+		_refresh_inventory_panel()
+
+func _refresh_inventory_panel() -> void:
+	if inventory_text != null:
+		inventory_text.text = ProgressionRuntime.get_inventory_summary()
+	if attribute_text != null:
+		attribute_text.text = ProgressionRuntime.get_attribute_summary()
+
+func _spend_attribute(attribute_id: String) -> void:
+	if ProgressionRuntime.spend_attribute(attribute_id):
+		_refresh_inventory_panel()
+
+func _claim_pending_items() -> void:
+	for item_id in ProgressionRuntime.pending_claims.keys():
+		ProgressionRuntime.claim_pending(str(item_id))
+	_refresh_inventory_panel()
+
+func _on_progression_changed(_level: int, _current: int, _next: int, _currency: int) -> void:
+	_refresh_inventory_panel()
 
 func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, direction: String) -> void:
 	var button := Button.new()
