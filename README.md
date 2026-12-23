@@ -64,3 +64,8 @@ The loadout skill runtime now returns each skill's authored role. The vertical-s
 ### First boss arena prototype — Shrine Guardian
 
 The training-field graybox now has a gated Shrine Guardian trial after the Field Stalker is defeated. The Guardian has a 420 HP bar, two phases with a 50% transition, two alternating telegraphed attack patterns, and phase-two tempo/damage increases. A first-clear reward path uses the existing Shrine Guardian reward tables, persists first-clear state, and grants the Guardian Token equipment item. This is a prototype arena encounter: attacks are proximity checks rather than authored hitboxes, the boss uses the existing primitive humanoid placeholder, and no Godot build/device test has been run.
+
+
+### Quiet Shrine dungeon graybox
+
+The vertical slice now includes an enclosed Quiet Shrine arena reachable from the **ENTER DUNGEON** HUD control. The instance prototype runs three enemy waves followed by the Shrine Guardian boss room. Wave enemies reuse the Field Stalker placeholder and reward table with a small HP increase per wave. Defeating the boss grants the existing first-clear/repeat reward path and returns the player to Greenwake; being defeated inside the instance resets the run and returns the player to the field. The room is built from a few primitive meshes and reuses the existing enemy actor to keep the prototype lightweight. This is a single-room graybox representation of the larger authored dungeon graph, not yet a full room-by-room traversal or checkpoint system. Godot compilation and Android device testing have not been performed.
