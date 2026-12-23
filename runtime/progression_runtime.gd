@@ -22,7 +22,7 @@ var item_catalog: Dictionary = {}
 var enemy_reward_table: Dictionary = {}
 var reward_catalog: Dictionary = {}
 var reward_sequence: int = 0
-var applied_reward_ids: Array[String] = []
+var applied_reward_ids: Array[String] = []\nvar cleared_bosses: Array[String] = []
 
 func _ready() -> void:
 	_load_catalogs()
@@ -168,7 +168,7 @@ func award_enemy_defeat(enemy_id: String) -> void:
 				break
 	_save()
 
-func _on_quest_reward_ready(_quest_id: String, exp_amount: int, currency_amount: int, item_ids: Array) -> void:
+func award_boss_clear(boss_id: String) -> void:\n\tvar boss_tables := {\n\t\t"boss_shrine_guardian": ["reward_shrine_guardian_first_clear", "reward_shrine_guardian_repeat", "gear_guardian_token"]\n\t}\n\tif not boss_tables.has(boss_id):\n\t\tpush_warning("Unknown boss reward: " + boss_id)\n\t\treturn\n\tvar definition: Array = boss_tables[boss_id]\n\tvar first_clear := not cleared_bosses.has(boss_id)\n\tvar table_id := str(definition[0] if first_clear else definition[1])\n\tvar reward_id := "boss:%s:%s" % [boss_id, "first" if first_clear else "repeat"]\n\tif applied_reward_ids.has(reward_id):\n\t\treturn\n\tcleared_bosses.append(boss_id) if first_clear else null\n\t_award_reward_table(table_id, reward_id)\n\tif first_clear:\n\t\tLoadoutRuntime.own_equipment(str(definition[2]))\n\t_save()\n\nfunc _award_reward_table(table_id: String, reward_id: String) -> void:\n\tif not reward_catalog.has(table_id) or applied_reward_ids.has(reward_id):\n\t\treturn\n\tapplied_reward_ids.append(reward_id)\n\tif applied_reward_ids.size() > 200:\n\t\tapplied_reward_ids.pop_front()\n\tvar reward: Dictionary = reward_catalog[table_id]\n\tadd_exp(int(reward.get("guaranteed_exp", 0)), reward_id)\n\tvar minimum := int(reward.get("guaranteed_currency_min", 0))\n\tvar maximum := maxi(minimum, int(reward.get("guaranteed_currency_max", minimum)))\n\tadd_currency(randi_range(minimum, maximum))\n\tfor drop in reward.get("guaranteed_materials", []):\n\t\tif drop is Dictionary:\n\t\t\tvar low := int(drop.get("min", 0))\n\t\t\tvar high := maxi(low, int(drop.get("max", low)))\n\t\t\tadd_item(str(drop.get("item_id", "")), randi_range(low, high))\n\tfor drop in reward.get("weighted_optional_rewards", []):\n\t\tif drop is Dictionary and randf() * 100.0 <= float(drop.get("weight", 0.0)):\n\t\t\tadd_item(str(drop.get("item_id", "")), 1)\n\nfunc _on_quest_reward_ready(_quest_id: String, exp_amount: int, currency_amount: int, item_ids: Array) -> void:
 	add_exp(exp_amount, "quest")
 	add_currency(currency_amount)
 	for item_value in item_ids:
@@ -222,7 +222,7 @@ func _load_save() -> void:
 	inventory = parsed.get("inventory", {})
 	pending_claims = parsed.get("pending_claims", {})
 	reward_sequence = maxi(0, int(parsed.get("reward_sequence", 0)))
-	applied_reward_ids.assign(parsed.get("applied_reward_ids", []))
+	applied_reward_ids.assign(parsed.get("applied_reward_ids", []))\n\tcleared_bosses.assign(parsed.get("cleared_bosses", []))
 	while level < MAX_LEVEL and current_exp >= exp_to_next_level():
 		current_exp -= exp_to_next_level()
 		level += 1
@@ -242,7 +242,7 @@ func _save() -> void:
 			"inventory": inventory,
 			"pending_claims": pending_claims,
 			"reward_sequence": reward_sequence,
-			"applied_reward_ids": applied_reward_ids
+			"applied_reward_ids": applied_reward_ids,\n\t\t\t"cleared_bosses": cleared_bosses
 		}))
 
 func _emit_state() -> void:
