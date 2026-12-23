@@ -27,3 +27,10 @@ This repository now contains two separate tracks:
 Pre-production documentation is in place. The first playable milestone is a small vertical slice: one hub, one region, a quest chain, one enemy archetype, one boss, progression rewards, and reliable local saves.
 
 A Godot 4.x starter project now exists at the repository root. It uses the Compatibility renderer as a low-end Android starting point; this is a provisional choice and still needs import, export, and device profiling.
+
+
+## Current playable prototype status
+
+The project now launches `scenes/vertical_slice.tscn` by default. The scene builds a small procedural Greenwake training field, a capsule placeholder player, a follow camera, keyboard movement, basic touch-direction buttons, and a discovery button that publishes the Old Watchfield quest event.
+
+This is a **graybox movement prototype**, not yet the full RPG. It has no authored character model/animations, combat system, enemies, quest reward receiver, island streaming, or Android export package. The earlier event test harness remains available at `scenes/runtime_test.tscn`. The new scene and scripts have been committed but have not been compiled or run in Godot in this environment.
