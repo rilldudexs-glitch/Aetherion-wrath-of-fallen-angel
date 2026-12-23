@@ -329,7 +329,7 @@ func _build_player() -> void:
 	capsule_shape.height = 1.9
 	collider.shape = capsule_shape
 	player.add_child(collider)
-	player_visual = _build_humanoid(player, Color(0.16, 0.38, 0.72), Color(0.88, 0.88, 0.94), false)
+	player_visual = preload("res://runtime/hero_model.gd").build(player)
 	player_arm = player_visual.get_node("WeaponArmPivot")
 	player_left_leg = player_visual.get_node("LeftLeg")
 	player_right_leg = player_visual.get_node("RightLeg")

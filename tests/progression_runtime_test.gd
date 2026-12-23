@@ -17,7 +17,12 @@ func _run_tests() -> void:
 
 	var known_item_ids: Array = runtime.item_catalog.keys()
 	known_item_ids.sort()
-	var known_item_id := str(known_item_ids[0]) if not known_item_ids.is_empty() else ""
+	# butuh item yang bisa ditumpuk: tes ini menyimpan 2 buah
+	var known_item_id := ""
+	for id in known_item_ids:
+		if int(runtime.item_catalog[id].get("stack_limit", 99)) >= 2:
+			known_item_id = str(id)
+			break
 	_check(not known_item_id.is_empty(), "Progression item catalog contains a test item.")
 
 	runtime.currency = 1234

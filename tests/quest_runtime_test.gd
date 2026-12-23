@@ -23,9 +23,9 @@ func _run_tests() -> void:
 		quit(1)
 		return
 
-	runtime.active_ids = [quest_id]
-	runtime.completed_ids = []
-	runtime.claimed_ids = []
+	runtime.active_ids.assign([quest_id])
+	runtime.completed_ids.clear()
+	runtime.claimed_ids.clear()
 	runtime.objective_progress = {quest_id: 1}
 	runtime._save()
 	_check(FileAccess.file_exists(SAVE_PATH), "Quest progress writes a primary save.")

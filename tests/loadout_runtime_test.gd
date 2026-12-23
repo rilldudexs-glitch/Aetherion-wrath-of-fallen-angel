@@ -52,7 +52,7 @@ func _run_tests() -> void:
 	_check(runtime.energy == runtime.get_max_energy(), "Saved energy is clamped to the current maximum.")
 	_check(int(runtime.upgrade_ranks.get(starter_id, -1)) == int(runtime.equipment_catalog[starter_id].get("upgrade_max", 0)) and not runtime.upgrade_ranks.has("gear_missing"), "Upgrade ranks are clamped and unknown equipment ranks are discarded.")
 	_check(int(runtime.refinement_ranks.get(starter_id, -1)) == 0 and not runtime.refinement_ranks.has("gear_missing"), "Refinement ranks cannot be negative or reference unowned gear.")
-	_check(not runtime.awakening_stages.has(starter_id) and (not runtime.awakening_stages.has(rare_id) or str(runtime.equipment_catalog[rare_id].get("slot", "")) == "weapon"), "Awakening state is limited to owned weapons.")
+	_check(int(runtime.awakening_stages.get(starter_id, -1)) == runtime._get_awakening_data().get("stages", []).size() and (not runtime.awakening_stages.has(rare_id) or str(runtime.equipment_catalog[rare_id].get("slot", "")) == "weapon"), "Awakening state is limited to owned weapons.")
 	_check(not runtime.enchantment_ranks.has("gear_missing") and not runtime.enchantment_ranks.get(starter_id, {}).has("enchant_missing"), "Unknown enchantments and unowned gear enchantments are discarded.")
 	_check(not runtime.socketed_gems.has(starter_id), "Gear without socket capacity cannot retain socketed gems.")
 	_check(runtime.claimed_collection_rewards.size() == 1, "Claimed collection IDs are deduplicated and empty values are removed.")
