@@ -6,6 +6,7 @@ var enemy: CharacterBody3D
 var player_visual: Node3D
 var enemy_visual: Node3D
 var boss_hp_label: Label
+var zone_label: Label
 var boss_active := false
 var boss_phase := 1
 var boss_phase_transitioned := false
@@ -85,7 +86,7 @@ func _build_world() -> void:
 	ground.name = "TrainingGround"
 	var ground_mesh := MeshInstance3D.new()
 	var plane := BoxMesh.new()
-	plane.size = Vector3(80, 1, 80)
+	plane.size = Vector3(150, 1, 150)
 	ground_mesh.mesh = plane
 	ground_mesh.material_override = _material(Color(0.25, 0.42, 0.25))
 	ground.add_child(ground_mesh)
@@ -100,8 +101,41 @@ func _build_world() -> void:
 	_add_block(Vector3(0, 1, -12), Vector3(8, 2, 2), Color(0.42, 0.46, 0.52))
 	_add_block(Vector3(-10, 1.2, -7), Vector3(3, 2.4, 3), Color(0.52, 0.39, 0.25))
 	_add_block(Vector3(10, 0.8, -9), Vector3(4, 1.6, 4), Color(0.48, 0.48, 0.43))
-	_add_marker(Vector3(0, 0.1, -20), "OLD WATCHFIELD")
+	_add_hearthstead_village()\n\t_add_marker(Vector3(0, 0.1, -20), "OLD WATCHFIELD")
 	_add_dungeon_arena()
+
+func _add_hearthstead_village() -> void:
+	_add_marker(Vector3(0, 0.12, 18), "HEARTHSTEAD — STARTER VILLAGE")
+	_add_block(Vector3(0, 0.03, 4), Vector3(5, 0.06, 42), Color(0.52, 0.44, 0.31))
+	_add_village_house(Vector3(-9, 0, 15), Color(0.68, 0.48, 0.31))
+	_add_village_house(Vector3(9, 0, 18), Color(0.55, 0.42, 0.32))
+	_add_village_house(Vector3(-12, 0, 31), Color(0.62, 0.52, 0.38))
+	for point in [Vector3(-19, 0, 8), Vector3(19, 0, 9), Vector3(-21, 0, 23), Vector3(21, 0, 27), Vector3(-18, 0, 39), Vector3(17, 0, 42), Vector3(-28, 0, 31), Vector3(29, 0, 16)]:
+		_add_tree(point)
+
+func _add_village_house(at: Vector3, wall_color: Color) -> void:
+	_add_block(at + Vector3(0, 1.25, 0), Vector3(6, 2.5, 5), wall_color)
+	_add_block(at + Vector3(0, 2.85, 0), Vector3(6.8, 0.7, 5.8), Color(0.31, 0.22, 0.2))
+	_add_block(at + Vector3(0, 0.8, -2.56), Vector3(1.2, 1.6, 0.12), Color(0.25, 0.17, 0.12))
+
+func _add_tree(at: Vector3) -> void:
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.22
+	trunk_mesh.bottom_radius = 0.34
+	trunk_mesh.height = 2.2
+	trunk.mesh = trunk_mesh
+	trunk.material_override = _material(Color(0.3, 0.2, 0.12))
+	trunk.position = at + Vector3(0, 1.1, 0)
+	add_child(trunk)
+	var crown := MeshInstance3D.new()
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 1.35
+	crown_mesh.height = 2.5
+	crown.mesh = crown_mesh
+	crown.material_override = _material(Color(0.18, 0.42, 0.2))
+	crown.position = at + Vector3(0, 2.55, 0)
+	add_child(crown)
 
 func _add_dungeon_arena() -> void:
 	_add_block(Vector3(0, 0.1, -38), Vector3(20, 0.2, 28), Color(0.24, 0.25, 0.29))
@@ -566,7 +600,7 @@ func _build_hud() -> void:
 	cached_max_health = ProgressionRuntime.get_max_health()
 	player_hp = float(cached_max_health)
 	var title := Label.new()
-	title.text = "WAYFARER  /  GREENWAKE TRAINING FIELD"
+	title.text = "WAYFARER  /  HEARTHSTEAD — GREENWAKE ISLE"
 	title.position = Vector2(20, 14)
 	title.add_theme_font_size_override("font_size", 19)
 	layer.add_child(title)
@@ -575,13 +609,13 @@ func _build_hud() -> void:
 	boss_hp_label.add_theme_font_size_override("font_size", 16)
 	boss_hp_label.visible = false
 	layer.add_child(boss_hp_label)
-	health_label = Label.new()
-	health_label.position = Vector2(20, 43)
+	zone_label = Label.new()\n\tzone_label.position = Vector2(20, 43)\n\tzone_label.add_theme_font_size_override("font_size", 16)\n\tlayer.add_child(zone_label)\n\thealth_label = Label.new()
+	health_label.position = Vector2(20, 64)
 	health_label.add_theme_font_size_override("font_size", 16)
 	layer.add_child(health_label)
 	status_label = Label.new()
 	status_label.text = "Move: WASD / touch pad  •  Attack: J  •  Dodge: Shift  •  Jump: Space"
-	status_label.position = Vector2(20, 68)
+	status_label.position = Vector2(20, 88)
 	status_label.add_theme_font_size_override("font_size", 14)
 	layer.add_child(status_label)
 
@@ -595,7 +629,7 @@ func _build_hud() -> void:
 	_add_action_button(layer, "HEAVY", Vector2(-310, -75), _request_heavy)
 	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)
 	_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
-	_add_action_button(layer, "ENTER DUNGEON", Vector2(-470, -75), _start_dungeon)
+	_add_action_button(layer, "SHRINE TRIAL", Vector2(-470, -75), _start_dungeon)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
 	discover.position = Vector2(-170, -10)
@@ -761,5 +795,19 @@ func _discover_watchfield() -> void:
 	GameEvents.publish("interact", "landmark_old_watchfield")
 	status_label.text = "Old Watchfield discovery event sent to QuestRuntime."
 
+func _get_world_zone_name() -> String:
+	if dungeon_active:
+		return "INSTANCE  /  QUIET SHRINE"
+	var position := player.global_position
+	if position.z > 7.0 and absf(position.x) < 38.0:
+		return "HEARTHSTEAD  /  SAFE VILLAGE"
+	if position.z > -15.0:
+		return "MEADOW PATH  /  EXPLORATION"
+	if position.z > -25.0:
+		return "OLD WATCHFIELD  /  LEVEL 1–5"
+	if position.z > -35.0:
+		return "STONEWAKE APPROACH  /  LEVEL 4–8"
+	return "GREENWAKE WILDS  /  EXPLORE"
+
 func _update_hud() -> void:
-	health_label.text = "HP  %d / %d     %s  %d     LV.%d  EXP %d/%d  SILVER %d" % [roundi(player_hp), ProgressionRuntime.get_max_health(), "BOSS" if boss_active else ("DUNGEON WAVE" if dungeon_active else "FIELD STALKER"), roundi(enemy_hp), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
+	zone_label.text = _get_world_zone_name()\n\thealth_label.text = "HP %d/%d   LV.%d   EXP %d/%d   SILVER %d" % [roundi(player_hp), ProgressionRuntime.get_max_health(), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
