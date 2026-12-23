@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "combat_mechanics": [
+    {
+      "id": "perfect_dodge",
+      "trigger": "dodge_started_within_0_30s_of_enemy_impact",
+      "meter_gain": 22,
+      "enemy_stagger_seconds": 0.75,
+      "boss_stagger_seconds": 0.55
+    },
+    {
+      "id": "parry",
+      "trigger": "parry_window_0_32s_at_melee_impact_range",
+      "meter_gain": 30,
+      "enemy_stagger_seconds": 1.25,
+      "boss_stagger_seconds": 1.35,
+      "damage_prevented": true
+    },
+    {
+      "id": "enemy_break",
+      "threshold": 50,
+      "stagger_seconds": 1
+    },
+    {
+      "id": "boss_break",
+      "threshold": 130,
+      "stagger_seconds": 1.15
+    },
+    {
+      "id": "aerial_combo",
+      "damage_multiplier": 1.25,
+      "break_power_bonus": 0
+    },
+    {
+      "id": "ultimate",
+      "meter_required": 100,
+      "meter_gain_per_landed_hit": 8,
+      "damage_formula": "58 + 2 * melee_damage_bonus",
+      "reach": 4,
+      "break_power": 55
+    }
+  ],
+  "controls": {
+    "parry": "G / PARRY button",
+    "ultimate": "L / ULTIMATE button",
+    "dodge": "SHIFT / DODGE button",
+    "aerial": "jump then ATTACK"
+  }
+}
