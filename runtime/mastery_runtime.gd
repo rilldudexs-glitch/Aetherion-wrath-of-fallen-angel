@@ -5,11 +5,17 @@ signal mastery_level_up(track_id: String, new_level: int)
 
 const DATA_PATH := "res://data/mastery-system.json"
 const SAVE_PATH := "user://mastery_state.json"
+const ENEMIES_PATH := "res://data/enemies.json"
+const BOSSES_PATH := "res://data/bosses.json"
+const ACTIVITIES_PATH := "res://data/activities.json"
 const MAX_TRACK_LEVEL := 30
 
 var track_catalog: Dictionary = {}
 var track_state: Dictionary = {}
 var weapon_family_by_equipment: Dictionary = {}
+var enemy_mastery_xp: Dictionary = {}
+var boss_mastery_xp: Dictionary = {}
+var activity_mastery_xp: Dictionary = {}
 var applied_event_ids: Array[String] = []
 
 func _ready() -> void:
@@ -17,6 +23,13 @@ func _ready() -> void:
 	_load_save()
 
 func _load_catalog() -> void:
+	_load_tracks()
+	_load_weapon_families()
+	_load_source_xp(ENEMIES_PATH, "enemy_archetypes", enemy_mastery_xp)
+	_load_source_xp(BOSSES_PATH, "bosses", boss_mastery_xp)
+	_load_source_xp(ACTIVITIES_PATH, "activities", activity_mastery_xp)
+
+func _load_tracks() -> void:
 	if not FileAccess.file_exists(DATA_PATH):
 		push_error("Missing mastery catalog: " + DATA_PATH)
 		return
@@ -29,13 +42,30 @@ func _load_catalog() -> void:
 			var track_id := str(entry.id)
 			track_catalog[track_id] = entry
 			track_state[track_id] = {"level": 0, "xp": 0}
-	var weapon_data_path := "res://data/weapons.json"
-	if FileAccess.file_exists(weapon_data_path):
-		var weapon_data = JSON.parse_string(FileAccess.get_file_as_string(weapon_data_path))
-		if weapon_data is Dictionary:
-			for weapon in weapon_data.get("weapons", []):
-				if weapon is Dictionary:
-					weapon_family_by_equipment[str(weapon.get("equipment_id", ""))] = str(weapon.get("family_id", ""))
+
+func _load_weapon_families() -> void:
+	var path := "res://data/weapons.json"
+	if not FileAccess.file_exists(path):
+		push_warning("Weapon catalog missing; family mastery will be unavailable.")
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		return
+	for weapon in parsed.get("weapons", []):
+		if weapon is Dictionary and weapon.get("equipment_id") != null:
+			weapon_family_by_equipment[str(weapon.equipment_id)] = str(weapon.get("family_id", ""))
+
+func _load_source_xp(path: String, collection_key: String, target: Dictionary) -> void:
+	if not FileAccess.file_exists(path):
+		push_warning("Mastery source catalog missing: " + path)
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not parsed is Dictionary:
+		push_warning("Invalid mastery source catalog: " + path)
+		return
+	for entry in parsed.get(collection_key, []):
+		if entry is Dictionary and entry.has("id"):
+			target[str(entry.id)] = maxi(0, int(entry.get("mastery_xp", 0)))
 
 func get_xp_required(track_id: String, for_level: int = -1) -> int:
 	if not track_catalog.has(track_id):
@@ -46,10 +76,21 @@ func get_xp_required(track_id: String, for_level: int = -1) -> int:
 	var target_level := current_level if for_level < 0 else for_level
 	return maxi(1, int(ceil(float(curve.get("base", 80)) * pow(float(target_level + 1), float(curve.get("exponent", 1.2))))))
 
-func award_combat_xp(source_id: String, amount: int, event_id: String) -> void:
-	if source_id.is_empty() or event_id.is_empty() or amount <= 0:
+func award_enemy_defeat(enemy_id: String, event_id: String) -> void:
+	_award_source_xp(enemy_id, enemy_mastery_xp, event_id)
+
+func award_boss_clear(boss_id: String, event_id: String) -> void:
+	_award_source_xp(boss_id, boss_mastery_xp, event_id)
+
+func award_activity_clear(activity_id: String, event_id: String) -> void:
+	_award_source_xp(activity_id, activity_mastery_xp, event_id)
+
+func _award_source_xp(source_id: String, source_catalog: Dictionary, event_id: String) -> void:
+	if source_id.is_empty() or event_id.is_empty() or applied_event_ids.has(event_id):
 		return
-	if applied_event_ids.has(event_id):
+	var amount := int(source_catalog.get(source_id, 0))
+	if amount <= 0:
+		push_warning("No mastery XP configured for source: " + source_id)
 		return
 	applied_event_ids.append(event_id)
 	if applied_event_ids.size() > 500:
@@ -87,6 +128,15 @@ func _add_track_xp(track_id: String, amount: int) -> void:
 
 func get_track_level(track_id: String) -> int:
 	return int(track_state.get(track_id, {}).get("level", 0))
+
+func get_track_summary(track_id: String) -> String:
+	if not track_catalog.has(track_id):
+		return "Unknown mastery track."
+	var state: Dictionary = track_state.get(track_id, {"level": 0, "xp": 0})
+	var cap := int(track_catalog[track_id].get("max_level", MAX_TRACK_LEVEL))
+	var level := int(state.get("level", 0))
+	var xp := int(state.get("xp", 0))
+	return "%s  Lv.%d/%d  XP %d/%d" % [str(track_catalog[track_id].get("name", track_id)), level, cap, xp, 0 if level >= cap else get_xp_required(track_id, level)]
 
 func _load_save() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
