@@ -73,6 +73,40 @@
         "basic_training"
       ],
       "currency": "silver_marks"
+    },
+    {
+      "id": "service_vessel_upgrade",
+      "type": "shipwright",
+      "npc_id": "npc_lunaris_shipwright",
+      "currency": "silver_marks",
+      "offers": [
+        "vessel_upgrade_level_1",
+        "vessel_upgrade_level_2"
+      ],
+      "upgrade_rules": [
+        {
+          "upgrade_id": "vessel_upgrade_level_1",
+          "requires_current_level": 0,
+          "currency_cost": 250,
+          "sets_vessel_level": 1,
+          "visual_unlock": "vessel_paint_reinforced"
+        },
+        {
+          "upgrade_id": "vessel_upgrade_level_2",
+          "requires_current_level": 1,
+          "player_level": 20,
+          "currency_cost": 900,
+          "sets_vessel_level": 2,
+          "visual_unlock": "vessel_paint_starwind"
+        }
+      ],
+      "service_rules": {
+        "check_requirements_before_spend": true,
+        "transaction_atomic": true,
+        "show_cost_before_confirm": true,
+        "prevent_duplicate_transaction_ids": true,
+        "cosmetic_only": true
+      }
     }
   ],
   "recipes": [
