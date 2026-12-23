@@ -39,3 +39,8 @@ This is a **graybox movement prototype**, not yet the full RPG. It has no author
 ### Combat graybox update
 
 The 3D vertical slice now includes a simple procedural humanoid placeholder with a visible blade, basic movement bob/arm swing, one Field Stalker training enemy, a short telegraphed enemy attack, player HP, light attack, dodge, jump, and touch buttons. Defeating the Field Stalker publishes the existing `defeat / enemy_field_stalker` quest event. All models are primitive graybox meshes and the combat values are prototype tuning only.
+
+
+### Combo combat and offline rewards update
+
+The graybox now has a three-step light combo (20 / 23 / 30 prototype damage), a separate heavy strike, enemy hit-stun/knockback, and keyboard/touch heavy-attack input. A new `ProgressionRuntime` receives quest rewards and grants Field Stalker test rewards (EXP, Silver Marks, and Woven Fiber), tracks level/EXP/currency/basic item stacks, and persists them locally in `user://progression_state.json`. The HUD displays level, EXP progress, and currency. These are early prototype systems: there is no full inventory screen, equipment UI, balanced drop table roll, or attribute allocation yet. The updated scripts have not been compiled or run in Godot in this environment.
