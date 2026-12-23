@@ -18,6 +18,7 @@ ExplorationLootRuntime="*res://runtime/exploration_loot_runtime.gd"
 CraftingEconomyRuntime="*res://runtime/crafting_economy_runtime.gd"
 CombatFeedbackRuntime="*res://runtime/combat_feedback_runtime.gd"
 WorldEventRuntime="*res://runtime/world_event_runtime.gd"
+EndgameRuntime="*res://runtime/endgame_runtime.gd"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
