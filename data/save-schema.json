@@ -27,7 +27,9 @@
     "endgame_records",
     "innate_art_state",
     "boss_drop_state",
-    "boss_collection_flags"
+    "boss_collection_flags",
+    "sea_travel_state",
+    "world_secret_state"
   ],
   "player": {
     "fields": [
@@ -58,7 +60,11 @@
       "dungeon_first_clear_flags",
       "unlocked_islands",
       "discovered_island_ids",
-      "lunaris_secret_flags"
+      "lunaris_secret_flags",
+      "discovered_ports",
+      "unlocked_sea_routes",
+      "world_secret_progress",
+      "claimed_world_secret_ids"
     ]
   },
   "progression": {
@@ -163,6 +169,21 @@
       "pity_counters",
       "clear_indices",
       "claimed_drop_keys"
+    ]
+  },
+  "sea_travel_state": {
+    "fields": [
+      "unlocked_route_ids",
+      "discovered_port_ids",
+      "vessel_upgrade_level",
+      "completed_sailing_intro_ids"
+    ]
+  },
+  "world_secret_state": {
+    "fields": [
+      "secret_step_flags",
+      "completed_secret_ids",
+      "claimed_secret_reward_keys"
     ]
   }
 }
