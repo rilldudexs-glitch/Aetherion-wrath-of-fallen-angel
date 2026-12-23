@@ -51,7 +51,8 @@
           "type": "exit",
           "next": []
         }
-      ]
+      ],
+      "treasure_chest_id": "chest_shrine_treasure"
     },
     {
       "id": "dungeon_skyforge_echo",
@@ -112,7 +113,8 @@
           "type": "exit",
           "next": []
         }
-      ]
+      ],
+      "treasure_chest_id": "chest_skyforge_treasure"
     },
     {
       "id": "dungeon_rootbound_depths",
@@ -163,7 +165,8 @@
           "type": "exit",
           "next": []
         }
-      ]
+      ],
+      "treasure_chest_id": "chest_rootbound_treasure"
     },
     {
       "id": "dungeon_emberwatch",
@@ -214,7 +217,8 @@
           "type": "exit",
           "next": []
         }
-      ]
+      ],
+      "treasure_chest_id": "chest_emberwatch_treasure"
     },
     {
       "id": "dungeon_stormglass_observatory",
@@ -276,7 +280,8 @@
           "type": "exit",
           "next": []
         }
-      ]
+      ],
+      "treasure_chest_id": "chest_stormglass_treasure"
     },
     {
       "id": "dungeon_lunar_sanctum",
@@ -338,7 +343,8 @@
           "type": "exit",
           "next": []
         }
-      ]
+      ],
+      "treasure_chest_id": "chest_lunar_treasure"
     }
   ],
   "instance_rules": {
