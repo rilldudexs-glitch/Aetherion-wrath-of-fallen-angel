@@ -328,11 +328,16 @@ func _load_rewards() -> void:
 					enemy_reward_table[str(entry.get("id", ""))] = str(entry.get("reward_table_id", ""))
 
 func _load_save() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
-		return
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var source_path := SAVE_PATH
+	var parsed: Variant = _read_save_payload(source_path)
+	if not parsed is Dictionary and FileAccess.file_exists(SAVE_PATH + ".bak"):
+		source_path = SAVE_PATH + ".bak"
+		parsed = _read_save_payload(source_path)
+		if parsed is Dictionary:
+			push_warning("Progression save recovered from backup.")
 	if not parsed is Dictionary:
-		push_warning("Progression save invalid; using fresh progress.")
+		if FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists(SAVE_PATH + ".bak"):
+			push_warning("Progression save and backup are invalid; using fresh progress.")
 		return
 	level = clampi(int(parsed.get("level", 1)), 1, MAX_LEVEL)
 	current_exp = maxi(0, int(parsed.get("current_exp", 0)))
@@ -341,15 +346,19 @@ func _load_save() -> void:
 	attribute_points = maxi(0, int(parsed.get("attribute_points", 0)))
 	# Older saves predate Skill Points; grant the equivalent earned-level balance once.
 	skill_points = maxi(0, int(parsed.get("skill_points", maxi(0, level - 1))))
-	var saved_attributes: Dictionary = parsed.get("attributes", {})
-	for key in attributes:
-		attributes[key] = maxi(0, int(saved_attributes.get(key, 0)))
-	inventory = parsed.get("inventory", {})
-	pending_claims = parsed.get("pending_claims", {})
+	var saved_attributes: Variant = parsed.get("attributes", {})
+	if saved_attributes is Dictionary:
+		for key in attributes:
+			attributes[key] = maxi(0, int(saved_attributes.get(key, 0)))
+	inventory = _sanitize_count_map(parsed.get("inventory", {}))
+	pending_claims = _sanitize_count_map(parsed.get("pending_claims", {}))
 	reward_sequence = maxi(0, int(parsed.get("reward_sequence", 0)))
-	applied_reward_ids.assign(parsed.get("applied_reward_ids", []))
-	cleared_bosses.assign(parsed.get("cleared_bosses", []))
-	drop_pity_counters = parsed.get("drop_pity_counters", {})
+	var saved_rewards: Variant = parsed.get("applied_reward_ids", [])
+	applied_reward_ids.assign(saved_rewards if saved_rewards is Array else [])
+	var saved_bosses: Variant = parsed.get("cleared_bosses", [])
+	cleared_bosses.assign(saved_bosses if saved_bosses is Array else [])
+	var saved_pity: Variant = parsed.get("drop_pity_counters", {})
+	drop_pity_counters = saved_pity if saved_pity is Dictionary else {}
 	while level < MAX_LEVEL and current_exp >= exp_to_next_level():
 		current_exp -= exp_to_next_level()
 		level += 1
@@ -357,24 +366,71 @@ func _load_save() -> void:
 		skill_points += 1
 	QuestRuntime.set_player_level(level)
 
+func _read_save_payload(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else null
+
+func _sanitize_count_map(value: Variant) -> Dictionary:
+	var result: Dictionary = {}
+	if not value is Dictionary:
+		return result
+	for key in value:
+		var item_id := str(key)
+		var count := maxi(0, int(value[key]))
+		if count > 0 and item_catalog.has(item_id):
+			result[item_id] = count
+	return result
+
 func _save() -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify({
-			"level": level,
-			"current_exp": current_exp,
-			"total_exp": total_exp,
-			"currency": currency,
-			"attribute_points": attribute_points,
-			"skill_points": skill_points,
-			"attributes": attributes,
-			"inventory": inventory,
-			"pending_claims": pending_claims,
-			"reward_sequence": reward_sequence,
-			"applied_reward_ids": applied_reward_ids,
-			"cleared_bosses": cleared_bosses,
-			"drop_pity_counters": drop_pity_counters
-		}))
+	var payload: Dictionary = {
+		"level": level,
+		"current_exp": current_exp,
+		"total_exp": total_exp,
+		"currency": currency,
+		"attribute_points": attribute_points,
+		"skill_points": skill_points,
+		"attributes": attributes,
+		"inventory": inventory,
+		"pending_claims": pending_claims,
+		"reward_sequence": reward_sequence,
+		"applied_reward_ids": applied_reward_ids,
+		"cleared_bosses": cleared_bosses,
+		"drop_pity_counters": drop_pity_counters
+	}
+	var temp_path := SAVE_PATH + ".tmp"
+	var file := FileAccess.open(temp_path, FileAccess.WRITE)
+	if file == null:
+		push_error("Could not open temporary progression save.")
+		return
+	file.store_string(JSON.stringify(payload))
+	file.flush()
+	var write_error: Error = file.get_error()
+	file = null
+	if write_error != OK or not _read_save_payload(temp_path) is Dictionary:
+		push_error("Temporary progression save failed verification.")
+		return
+
+	var save_absolute := ProjectSettings.globalize_path(SAVE_PATH)
+	var temp_absolute := ProjectSettings.globalize_path(temp_path)
+	var backup_absolute := ProjectSettings.globalize_path(SAVE_PATH + ".bak")
+	if FileAccess.file_exists(backup_absolute):
+		var remove_error := DirAccess.remove_absolute(backup_absolute)
+		if remove_error != OK:
+			push_error("Could not rotate progression save backup.")
+			return
+	var had_previous := FileAccess.file_exists(save_absolute)
+	if had_previous:
+		var backup_error := DirAccess.rename_absolute(save_absolute, backup_absolute)
+		if backup_error != OK:
+			push_error("Could not preserve previous progression save.")
+			return
+	var replace_error := DirAccess.rename_absolute(temp_absolute, save_absolute)
+	if replace_error != OK:
+		if had_previous:
+			DirAccess.rename_absolute(backup_absolute, save_absolute)
+		push_error("Could not replace progression save.")
 
 func _emit_state() -> void:
 	progression_changed.emit(level, current_exp, exp_to_next_level(), currency)
