@@ -7,6 +7,7 @@ run/main_scene="res://scenes/vertical_slice.tscn"
 [autoload]
 GameEvents="*res://runtime/game_events.gd"
 QuestRuntime="*res://runtime/quest_runtime.gd"
+ProgressionRuntime="*res://runtime/progression_runtime.gd"
 StoryRuntime="*res://runtime/story_runtime.gd"
 CutsceneController="*res://runtime/cutscene_controller.gd"
 RuntimeBootstrap="*res://runtime/runtime_bootstrap.gd"
