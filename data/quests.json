@@ -151,6 +151,105 @@
         "event_cinderfall_surge"
       ],
       "repeatable": false
+    },
+    {
+      "id": "quest_lunaris_chart",
+      "giver_npc_id": "npc_lunaris_astrologer",
+      "prerequisite_quest_ids": [
+        "quest_skyforge_echo"
+      ],
+      "required_level": 20,
+      "objective_type": "interact",
+      "target_id": "landmark_moonhaven",
+      "target_count": 1,
+      "reward_exp": 260,
+      "reward_currency": 120,
+      "reward_item_ids": [
+        "material_moonshard"
+      ],
+      "unlock_ids": [
+        "quest_glasswood_trace"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "quest_glasswood_trace",
+      "giver_npc_id": "npc_lunaris_astrologer",
+      "prerequisite_quest_ids": [
+        "quest_lunaris_chart"
+      ],
+      "required_level": 21,
+      "objective_type": "discover",
+      "target_id": "landmark_glasswood",
+      "target_count": 1,
+      "reward_exp": 320,
+      "reward_currency": 145,
+      "reward_item_ids": [
+        "material_moonshard"
+      ],
+      "unlock_ids": [
+        "quest_starfall_rival"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "quest_starfall_rival",
+      "giver_npc_id": "npc_lunaris_astrologer",
+      "prerequisite_quest_ids": [
+        "quest_glasswood_trace"
+      ],
+      "required_level": 23,
+      "objective_type": "interact",
+      "target_id": "landmark_starfall_cliffs",
+      "target_count": 1,
+      "reward_exp": 360,
+      "reward_currency": 160,
+      "reward_item_ids": [],
+      "unlock_ids": [
+        "quest_lunar_sanctum"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "quest_lunar_sanctum",
+      "giver_npc_id": "npc_lunaris_astrologer",
+      "prerequisite_quest_ids": [
+        "quest_starfall_rival"
+      ],
+      "required_level": 25,
+      "objective_type": "discover",
+      "target_id": "landmark_lunar_sanctum",
+      "target_count": 1,
+      "reward_exp": 420,
+      "reward_currency": 190,
+      "reward_item_ids": [
+        "material_moonshard"
+      ],
+      "unlock_ids": [
+        "quest_archon_final"
+      ],
+      "repeatable": false
+    },
+    {
+      "id": "quest_archon_final",
+      "giver_npc_id": "npc_lunaris_astrologer",
+      "prerequisite_quest_ids": [
+        "quest_lunar_sanctum"
+      ],
+      "required_level": 26,
+      "objective_type": "activity",
+      "target_id": "activity_lunar_archon",
+      "target_count": 1,
+      "reward_exp": 900,
+      "reward_currency": 450,
+      "reward_item_ids": [
+        "item_lunar_seal"
+      ],
+      "unlock_ids": [
+        "story_campaign_complete",
+        "unlock_endgame_echo"
+      ],
+      "repeatable": false
     }
   ]
 }
