@@ -692,7 +692,8 @@ func _update_boss_ai(delta: float) -> void:
 				var base_damage := [18.0, 22.0, 27.0][boss_attack_pattern]
 				var phase_scale := 1.0 + float(boss_phase - 1) * 0.16
 				player_hp = maxf(0.0, player_hp - ProgressionRuntime.get_incoming_damage(base_damage * phase_scale))
-				status_label.text = "Guardian %s connected!" % ["slam", "sweep", "rush"][boss_attack_pattern]
+				var attack_name := ["slam", "sweep", "rush"][boss_attack_pattern]
+				status_label.text = "Guardian %s connected!" % attack_name
 			elif perfect_dodge_ready:
 				perfect_dodge_ready = false
 				boss_stagger_timer = 0.55
@@ -702,12 +703,12 @@ func _update_boss_ai(delta: float) -> void:
 			else:
 				status_label.text = "Guardian attack missed."
 			boss_pattern_timer = [1.15, 0.92, 0.72][boss_phase - 1]
-	elif boss_pattern_timer <= 0.0 and boss_stagger_timer <= 0.0:
+	elif boss_pattern_timer <= 0.0 and boss_stagger_timer <= 0.0 and boss_phase_banner_timer <= 0.0:
 		boss_attack_pattern = (boss_attack_pattern + 1) % 3
 		boss_windup = [0.92, 0.76, 0.62][boss_phase - 1]
 		status_label.text = "GUARDIAN PHASE %d: %s — DODGE!" % [boss_phase, ["HEAVY SLAM", "WIDE SWEEP", "RUSH STRIKE"][boss_attack_pattern]]
 	var desired_speed := [1.8, 2.35, 2.9][boss_phase - 1]
-	if boss_stagger_timer > 0.0:
+	if boss_stagger_timer > 0.0 or boss_phase_banner_timer > 0.0:
 		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 16.0 * delta)
 		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 16.0 * delta)
 	elif distance > 2.5 and boss_windup <= 0.0:
@@ -801,7 +802,7 @@ func _update_enemy(delta: float) -> void:
 	if enemy_windup > 0.0:
 		enemy_windup = maxf(0.0, enemy_windup - delta)
 		if enemy_windup == 0.0:
-			if guard_timer > 0.0 and distance <= attack_range:
+			if guard_timer > 0.0 and distance <= ENEMY_ATTACK_RANGE + 0.3:
 				guard_timer = 0.0
 				enemy_stagger_timer = 1.25
 				enemy_recovery = 0.9
