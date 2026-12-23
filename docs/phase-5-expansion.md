@@ -13,15 +13,16 @@ Phase 5 expands Aetherion after the offline core campaign is stable. New content
 - **Mastery Challenge:** weapon-family trials with local medal records.
 - **Lunar Remnant:** an optional hidden-boss challenge with local completion-time records.
 
-The catalog also defines collection categories, a completion title, bounded difficulty scaling, and an offline policy. The save contract already reserves local endgame record fields. These are design/data foundations, not yet complete playable modes.
+The catalog also defines collection categories, a completion title, bounded difficulty scaling, and an offline policy. The save contract already reserves local endgame record fields. `runtime/endgame_runtime.gd` is now registered as an autoload and persists local highest-floor, best-time, medal, and clear records with a temporary write and backup fallback. The challenge modes themselves are still not complete playable scenes.
 
 ## Delivery order
 
 1. **Endgame runtime and persistence**
-   - Validate catalog entries and unlock requirements.
-   - Store best floors, times, medals, and clear flags locally.
-   - Use stable record keys and idempotent reward claims.
-   - Resume only from explicitly defined checkpoints; never restore an unsafe actor state.
+   - [x] Store best floors, times, medals, and clear flags locally using stable mode IDs.
+   - [x] Use temporary writes and preserve a previous save as a backup.
+   - [ ] Validate catalog unlock requirements against live progression and region state.
+   - [ ] Add idempotent endgame reward claims.
+   - [ ] Resume only from explicitly defined checkpoints; never restore an unsafe actor state.
 2. **Challenge integration**
    - Connect the four catalog modes to playable encounters and clear/fail states.
    - Keep difficulty scaling bounded and legible.
