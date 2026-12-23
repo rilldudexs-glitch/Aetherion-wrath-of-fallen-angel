@@ -285,11 +285,51 @@ func _roll_equipment_drop(reward: Dictionary) -> String:
 			return str(LoadoutRuntime.equipment_catalog[item_id].get("name", item_id)) + " acquired!"
 	return ""
 
-func _on_quest_reward_ready(_quest_id: String, exp_amount: int, currency_amount: int, item_ids: Array) -> void:
-	add_exp(exp_amount, "quest")
-	add_currency(currency_amount)
+func _on_quest_reward_ready(quest_id: String, exp_amount: int, currency_amount: int, item_ids: Array) -> void:
+	apply_quest_reward(quest_id, exp_amount, currency_amount, item_ids)
+
+func apply_quest_reward(quest_id: String, exp_amount: int, currency_amount: int, item_ids: Array) -> bool:
+	if quest_id.is_empty():
+		return false
+	var reward_id := "quest:" + quest_id
+	if applied_reward_ids.has(reward_id):
+		return false
+
+	# Persist the idempotency key together with the reward payload in one save.
+	# If QuestRuntime retries after a restart, this key prevents a second grant.
+	applied_reward_ids.append(reward_id)
+	if applied_reward_ids.size() > 1000:
+		applied_reward_ids.pop_front()
+
+	var safe_exp := maxi(0, exp_amount)
+	if safe_exp > 0 and level < MAX_LEVEL:
+		total_exp += safe_exp
+		current_exp += safe_exp
+		while level < MAX_LEVEL and current_exp >= exp_to_next_level():
+			current_exp -= exp_to_next_level()
+			level += 1
+			attribute_points += 3
+			skill_points += 1
+			level_up.emit(level)
+		QuestRuntime.set_player_level(level)
+
+	currency += maxi(0, currency_amount)
 	for item_value in item_ids:
-		add_item(str(item_value), 1)
+		var item_id := str(item_value)
+		if item_id.is_empty() or not item_catalog.has(item_id):
+			continue
+		var cap := int(item_catalog[item_id].get("stack_limit", 99))
+		var current := int(inventory.get(item_id, 0))
+		if current < cap:
+			inventory[item_id] = current + 1
+			inventory_changed.emit(item_id, int(inventory[item_id]))
+		else:
+			pending_claims[item_id] = int(pending_claims.get(item_id, 0)) + 1
+
+	_save()
+	_emit_state()
+	attributes_changed.emit(attribute_points)
+	return true
 
 func _load_catalogs() -> void:
 	_load_items()
