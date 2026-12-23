@@ -48,7 +48,8 @@
       "source": [
         "service_basic_supply",
         "reward_shrine_guardian_first_clear"
-      ]
+      ],
+      "set_id": "set_wayfarer"
     },
     {
       "id": "gear_watchfield_coat",
@@ -63,7 +64,8 @@
       "upgrade_max": 4,
       "source": [
         "reward_field_stalker"
-      ]
+      ],
+      "set_id": "set_wayfarer"
     },
     {
       "id": "gear_guardian_token",
@@ -78,7 +80,8 @@
       "upgrade_max": 5,
       "source": [
         "reward_shrine_guardian_first_clear"
-      ]
+      ],
+      "set_id": "set_wayfarer"
     },
     {
       "id": "gear_rootbound_wrap",
@@ -93,7 +96,8 @@
       "upgrade_max": 5,
       "source": [
         "reward_rootbound_first_clear"
-      ]
+      ],
+      "set_id": "set_emberwatch"
     },
     {
       "id": "gear_emberwatch_edge",
@@ -108,7 +112,8 @@
       "upgrade_max": 7,
       "source": [
         "reward_emberwatch_first_clear"
-      ]
+      ],
+      "set_id": "set_emberwatch"
     },
     {
       "id": "gear_stormglass_charm",
@@ -123,7 +128,8 @@
       "upgrade_max": 7,
       "source": [
         "reward_stormglass_first_clear"
-      ]
+      ],
+      "set_id": "set_emberwatch"
     },
     {
       "id": "gear_lunar_archon_circlet",
@@ -139,7 +145,8 @@
       "upgrade_max": 9,
       "source": [
         "reward_lunar_archon_first"
-      ]
+      ],
+      "set_id": "set_emberwatch"
     }
   ],
   "upgrade": {
