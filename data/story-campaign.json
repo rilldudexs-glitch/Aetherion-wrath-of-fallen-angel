@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "title": "The Broken Aether Current",
+  "premise": "The three islands share an ancient current that once stabilized travel, weather, and the old observatories. Its flow is weakening. The Wayfarer follows scattered chart fragments while Kael Veyr pursues the same mystery for his own reasons.",
+  "themes": [
+    "self-determination",
+    "trust earned through action",
+    "the cost of preserving power"
+  ],
+  "player_role": "The player is the Wayfarer; identity and appearance remain player-defined.",
+  "recurring_rival": {
+    "npc_id": "npc_wayfarer_rival",
+    "profile_id": "character_npc_kael",
+    "arc": "Kael begins guarded and competitive, becomes a conditional ally after the Starfall encounter, and remains an independent character after the finale.",
+    "relationship_values": [
+      "unknown",
+      "wary",
+      "cooperative"
+    ],
+    "choice_effect": "Dialogue variants and ending presentation only; no quest, region, boss, or endgame lockout."
+  },
+  "chapters": [
+    {
+      "id": "chapter_01_greenwake",
+      "title": "A Signal in the Grass",
+      "region_id": "region_verdant_frontier",
+      "quest_ids": [
+        "quest_frontier_intro",
+        "quest_clear_watchfield",
+        "quest_shrine_signal",
+        "quest_guardian_trial"
+      ],
+      "beats": [
+        "The Wayfarer reaches Hearthstead and learns the local routes.",
+        "Unusual pulses are found around the Old Watchfield.",
+        "The Stonewake Shrine reacts to the Guardian Emblem, revealing a chart fragment."
+      ],
+      "cutscene_ids": [
+        "cs01_arrival_hearthstead",
+        "cs02_shrine_signal"
+      ],
+      "chapter_complete_flag": "story_ch01_complete"
+    },
+    {
+      "id": "chapter_02_cinderfall",
+      "title": "Ashes Beneath the Forge",
+      "region_id": "region_ashen_highlands",
+      "quest_ids": [
+        "quest_cinder_bridge",
+        "quest_skyforge_path",
+        "quest_skyforge_echo"
+      ],
+      "beats": [
+        "Rook guides the Wayfarer across Cinder Bridge.",
+        "The Skyforge Sentinel guards a damaged current conduit.",
+        "The forge echo reveals a route to Lunaris and a second traveler has already departed."
+      ],
+      "cutscene_ids": [
+        "cs03_cinderfall_arrival",
+        "cs04_forge_echo"
+      ],
+      "chapter_complete_flag": "story_ch02_complete"
+    },
+    {
+      "id": "chapter_03_lunaris",
+      "title": "The Star Chart Divide",
+      "region_id": "region_lunaris_reach",
+      "quest_ids": [
+        "quest_lunaris_chart",
+        "quest_glasswood_trace",
+        "quest_starfall_rival"
+      ],
+      "beats": [
+        "Ilyra helps decode the chart at Moonhaven.",
+        "The Glasswood trace shows the current is being diverted, not simply fading.",
+        "Kael confronts the Wayfarer at Starfall Cliffs; the player can respond with independence or cooperation."
+      ],
+      "cutscene_ids": [
+        "cs05_moonhaven_arrival",
+        "cs06_kael_confrontation"
+      ],
+      "chapter_complete_flag": "story_ch03_complete"
+    },
+    {
+      "id": "chapter_04_lunar_sanctum",
+      "title": "The Last Resonance",
+      "region_id": "region_lunaris_reach",
+      "quest_ids": [
+        "quest_lunar_sanctum",
+        "quest_archon_final"
+      ],
+      "beats": [
+        "The Wayfarer reaches the Lunar Sanctum and restores the final seal sequence.",
+        "The Lunar Archon tests whether the current should be restored unchanged or carefully rebalanced.",
+        "The current stabilizes; the islands remain connected and endgame challenges become available."
+      ],
+      "cutscene_ids": [
+        "cs07_sanctum_seal",
+        "cs08_archon_resolution"
+      ],
+      "chapter_complete_flag": "story_campaign_complete"
+    }
+  ],
+  "cutscenes": [
+    {
+      "id": "cs01_arrival_hearthstead",
+      "trigger": "first_enter:hub_hearthstead",
+      "duration_seconds": 8,
+      "skippable": true,
+      "method": "in_engine_camera_and_subtitles",
+      "beats": [
+        "Wide shot of the coast",
+        "Camera settles on Hearthstead gate",
+        "Control returns to player"
+      ]
+    },
+    {
+      "id": "cs02_shrine_signal",
+      "trigger": "complete:quest_shrine_signal",
+      "duration_seconds": 7,
+      "skippable": true,
+      "method": "in_engine_camera_and_subtitles",
+      "beats": [
+        "Shrine markings illuminate",
+        "A chart fragment appears",
+        "Mira reacts"
+      ]
+    },
+    {
+      "id": "cs03_cinderfall_arrival",
+      "trigger": "first_enter:hub_cinder_rest",
+      "duration_seconds": 8,
+      "skippable": true,
+      "method": "in_engine_camera_and_subtitles",
+      "beats": [
+        "Reveal volcanic ridgeline",
+        "Show forge glow",
+        "Introduce Rook"
+      ]
+    },
+    {
+      "id": "cs04_forge_echo",
+      "trigger": "complete:quest_skyforge_echo",
+      "duration_seconds": 10,
+      "skippable": true,
+      "method": "in_engine_camera_and_subtitles",
+      "beats": [
+        "Forge conduit pulses",
+        "Chart projection reveals Lunaris",
+        "A distant figure leaves the port"
+      ]
+    },
+    {
+      "id": "cs05_moonhaven_arrival",
+      "trigger": "first_enter:hub_moonhaven",
+      "duration_seconds": 8,
+      "skippable": true,
+      "method": "in_engine_camera_and_subtitles",
+      "beats": [
+        "Reveal moonlit harbor",
+        "Show damaged observatory beacon",
+        "Ilyra greets the Wayfarer"
+      ]
+    },
+    {
+      "id": "cs06_kael_confrontation",
+      "trigger": "complete:quest_starfall_rival",
+      "duration_seconds": 12,
+      "skippable": true,
+      "method": "in_engine_camera_and_subtitles",
+      "beats": [
+        "Kael blocks the cliff path",
+        "Short exchange with two dialogue variants",
+        "Both notice the Lunar Sanctum signal"
+      ]
+    },
+    {
+      "id": "cs07_sanctum_seal",
+      "trigger": "complete:quest_lunar_sanctum",
+      "duration_seconds": 10,
+      "skippable": true,
+      "method": "in_engine_camera_and_subtitles",
+      "beats": [
+        "Three seal marks align",
+        "Sanctum doors open",
+        "Boss arena becomes available"
+      ]
+    },
+    {
+      "id": "cs08_archon_resolution",
+      "trigger": "complete:quest_archon_final",
+      "duration_seconds": 14,
+      "skippable": true,
+      "method": "in_engine_camera_and_subtitles",
+      "beats": [
+        "Current stabilizes across the islands",
+        "Kael acknowledges the player's choice",
+        "Endgame access is announced"
+      ]
+    }
+  ],
+  "ending_variants": [
+    {
+      "id": "ending_independent",
+      "condition": "choice_kael_trust=independent",
+      "presentation": "The Wayfarer and Kael agree to follow separate paths while respecting each other's work.",
+      "unlocks": [
+        "unlock_endgame_echo"
+      ]
+    },
+    {
+      "id": "ending_cooperative",
+      "condition": "choice_kael_trust=cooperate",
+      "presentation": "The Wayfarer and Kael agree to exchange discoveries and watch over the restored routes.",
+      "unlocks": [
+        "unlock_endgame_echo"
+      ]
+    },
+    {
+      "id": "ending_default",
+      "condition": "no_rival_choice",
+      "presentation": "The Wayfarer leaves the future of the routes open, with Kael continuing his own investigation.",
+      "unlocks": [
+        "unlock_endgame_echo"
+      ]
+    }
+  ],
+  "runtime_contract": {
+    "cutscene_camera": "reuse gameplay camera; no prerendered video",
+    "subtitle_support": true,
+    "skip_available_after_input": true,
+    "restore_player_control_on_every_exit": true,
+    "save_seen_cutscene_before_playback": true,
+    "choice_autosave": true,
+    "quest_rewards_atomic": true,
+    "offline_only": true,
+    "low_end_budget": {
+      "target_cutscene_draw_calls_max": 80,
+      "avoid_real_time_cinematic_lighting": true,
+      "maximum_concurrent_vfx": 12
+    }
+  },
+  "validation_rules": [
+    "Every quest ID must exist in data/quests.json.",
+    "Every chapter region and rival NPC must exist.",
+    "Cutscenes must be skippable and restore control even if interrupted.",
+    "Every ending grants the same endgame unlock.",
+    "Story choices may not block main quests, islands, bosses, or rewards."
+  ]
+}
