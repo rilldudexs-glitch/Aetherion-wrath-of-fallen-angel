@@ -617,8 +617,8 @@ func _apply_player_hit(damage: float, knockback: float, break_power: float = 10.
 		var final_damage: float = damage if includes_melee_bonus else damage + ProgressionRuntime.get_melee_damage_bonus()
 		enemy_hp = maxf(0.0, enemy_hp - final_damage)
 		var critical_feedback := attack_style == 4 or attack_style == 6 or (attack_style == 3 and combo_step >= 3)
-		CombatFeedbackRuntime.show_damage(get_tree().current_scene, enemy.global_position + Vector3(0, 2.15, 0), roundi(final_damage), critical_feedback)
-		CombatFeedbackRuntime.spawn_impact(get_tree().current_scene, enemy.global_position + Vector3(0, 0.95, 0), critical_feedback)
+		CombatFeedbackRuntime.show_damage(get_tree().current_scene as Node3D, enemy.global_position + Vector3(0, 2.15, 0), roundi(final_damage), critical_feedback)
+		CombatFeedbackRuntime.spawn_impact(get_tree().current_scene as Node3D, enemy.global_position + Vector3(0, 0.95, 0), critical_feedback)
 		_trigger_camera_shake(0.075 if boss_active or critical_feedback else 0.035)
 		ultimate_meter = minf(100.0, ultimate_meter + 8.0)
 		if boss_active:
@@ -805,14 +805,16 @@ func _defeat_enemy() -> void:
 	enemy.visible = false
 	enemy.set_physics_process(false)
 	GameEvents.publish("defeat", "enemy_field_stalker")
-	var world_event_result: Dictionary = WorldEventRuntime.register_enemy_defeat("enemy_field_stalker")
+	var world_event_result: Dictionary = {"ok": false}
+	if not dungeon_active:
+		world_event_result = WorldEventRuntime.register_enemy_defeat("enemy_field_stalker")
+	ProgressionRuntime.award_enemy_defeat("enemy_field_stalker")
+	MasteryRuntime.award_enemy_defeat("enemy_field_stalker", "enemy_field_stalker:" + str(ProgressionRuntime.reward_sequence))
+	status_label.text = "Field Stalker defeated! Loot added to inventory."
 	if bool(world_event_result.get("completed", false)):
 		status_label.text = "World event cleared! Reward claimed."
 	elif bool(world_event_result.get("ok", false)):
 		status_label.text = "World event wave progress: %d/%d" % [int(world_event_result.get("wave", 1)), int(world_event_result.get("wave_count", 2))]
-	ProgressionRuntime.award_enemy_defeat("enemy_field_stalker")
-	MasteryRuntime.award_enemy_defeat("enemy_field_stalker", "enemy_field_stalker:" + str(ProgressionRuntime.reward_sequence))
-	status_label.text = "Field Stalker defeated! Loot added to inventory."
 	if dungeon_active:
 		await get_tree().create_timer(1.3).timeout
 		_advance_dungeon_wave()
@@ -1529,6 +1531,9 @@ func _request_jump() -> void:
 	jump_requested = true
 
 func _start_greenwake_event() -> void:
+	if dungeon_active or boss_active:
+		status_label.text = "World events cannot start inside a dungeon."
+		return
 	var result: Dictionary = WorldEventRuntime.start_event("event_greenwake_field_patrol")
 	status_label.text = str(result.get("reason", "Unusual Field Patrol started — defeat the marked Field Stalkers."))
 
