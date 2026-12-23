@@ -267,7 +267,8 @@ func _load_save() -> void:
 	total_exp = maxi(0, int(parsed.get("total_exp", 0)))
 	currency = maxi(0, int(parsed.get("currency", 0)))
 	attribute_points = maxi(0, int(parsed.get("attribute_points", 0)))
-	skill_points = maxi(0, int(parsed.get("skill_points", 0)))
+	# Older saves predate Skill Points; grant the equivalent earned-level balance once.
+	skill_points = maxi(0, int(parsed.get("skill_points", maxi(0, level - 1))))
 	var saved_attributes: Dictionary = parsed.get("attributes", {})
 	for key in attributes:
 		attributes[key] = maxi(0, int(saved_attributes.get(key, 0)))
