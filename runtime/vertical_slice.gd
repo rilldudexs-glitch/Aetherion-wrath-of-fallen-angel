@@ -938,6 +938,18 @@ func _build_inventory_panel(layer: CanvasLayer) -> void:
 	gear_button.text = "EQUIP STARTER BLADE"
 	gear_button.pressed.connect(_equip_starter_blade)
 	content.add_child(gear_button)
+	var upgrade_button := Button.new()
+	upgrade_button.text = "UPGRADE EQUIPPED WEAPON"
+	upgrade_button.pressed.connect(_upgrade_equipped_weapon)
+	content.add_child(upgrade_button)
+	var enchant_button := Button.new()
+	enchant_button.text = "ENCHANT POWER"
+	enchant_button.pressed.connect(_enchant_equipped_weapon)
+	content.add_child(enchant_button)
+	var socket_button := Button.new()
+	socket_button.text = "SOCKET EMBER CORE"
+	socket_button.pressed.connect(_socket_equipped_weapon)
+	content.add_child(socket_button)
 	var skill_button := Button.new()
 	skill_button.text = "UNLOCK / CAST RISING ARC"
 	skill_button.pressed.connect(_unlock_and_cast_rising_arc)
@@ -971,6 +983,25 @@ func _refresh_inventory_panel() -> void:
 func _on_mastery_changed(_track_id: String, _level: int, _current_xp: int, _next_xp: int) -> void:
 	if inventory_panel_open:
 		_refresh_inventory_panel()
+
+func _get_equipped_weapon_id() -> String:
+	return str(LoadoutRuntime.equipped.get("weapon", ""))
+
+func _upgrade_equipped_weapon() -> void:
+	var item_id := _get_equipped_weapon_id()
+	var result: Dictionary = LoadoutRuntime.upgrade_equipment(item_id)
+	status_label.text = str(result.get("message", result.get("reason", "Upgrade tidak berhasil.")))
+	_refresh_inventory_panel()
+
+func _enchant_equipped_weapon() -> void:
+	var result: Dictionary = LoadoutRuntime.enchant_equipment(_get_equipped_weapon_id(), "enchant_power")
+	status_label.text = "Power enchant rank %d" % int(result.get("rank", 0)) if bool(result.get("ok", false)) else str(result.get("reason", "Enchant gagal."))
+	_refresh_inventory_panel()
+
+func _socket_equipped_weapon() -> void:
+	var result: Dictionary = LoadoutRuntime.socket_gem(_get_equipped_weapon_id(), "gem_ember_core", 0)
+	status_label.text = "Ember Core terpasang." if bool(result.get("ok", false)) else str(result.get("reason", "Socket gagal."))
+	_refresh_inventory_panel()
 
 func _equip_starter_blade() -> void:
 	LoadoutRuntime.equip("gear_wayfarer_blade")
