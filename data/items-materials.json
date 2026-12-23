@@ -166,6 +166,102 @@
   ],
   "recipes": [
     {
+      "id": "recipe_verdant_core",
+      "display_name": "Verdant Core",
+      "inputs": [
+        {
+          "item_id": "material_verdant_amber",
+          "count": 3
+        },
+        {
+          "item_id": "material_woven_fiber",
+          "count": 5
+        }
+      ],
+      "output": {
+        "item_id": "gem_verdant_core",
+        "count": 1
+      },
+      "service_id": "service_shrine_crafter",
+      "currency_cost": 25,
+      "requirements": {
+        "player_level": 3
+      }
+    },
+    {
+      "id": "recipe_ember_core",
+      "display_name": "Ember Core",
+      "inputs": [
+        {
+          "item_id": "material_cinder_ore",
+          "count": 3
+        },
+        {
+          "item_id": "material_ash_fragment",
+          "count": 4
+        }
+      ],
+      "output": {
+        "item_id": "gem_ember_core",
+        "count": 1
+      },
+      "service_id": "service_shrine_crafter",
+      "currency_cost": 45,
+      "requirements": {
+        "player_level": 8
+      }
+    },
+    {
+      "id": "recipe_sky_core",
+      "display_name": "Sky Core",
+      "inputs": [
+        {
+          "item_id": "material_skyglass",
+          "count": 2
+        },
+        {
+          "item_id": "material_lunar_dust",
+          "count": 2
+        }
+      ],
+      "output": {
+        "item_id": "gem_sky_core",
+        "count": 1
+      },
+      "service_id": "service_shrine_crafter",
+      "currency_cost": 65,
+      "requirements": {
+        "player_level": 14
+      }
+    },
+    {
+      "id": "recipe_cinderforged_saber",
+      "display_name": "Cinderforged Saber",
+      "inputs": [
+        {
+          "item_id": "material_cinder_ore",
+          "count": 6
+        },
+        {
+          "item_id": "material_ash_fragment",
+          "count": 8
+        },
+        {
+          "item_id": "material_resonance_shard",
+          "count": 2
+        }
+      ],
+      "output": {
+        "equipment_id": "gear_cinderforged_saber",
+        "count": 1
+      },
+      "service_id": "service_shrine_crafter",
+      "currency_cost": 180,
+      "requirements": {
+        "player_level": 9
+      }
+    },
+    {
       "id": "recipe_field_wrap",
       "display_name": "Field Wrap",
       "inputs": [
@@ -178,7 +274,8 @@
         "item_id": "item_field_ration",
         "count": 2
       },
-      "service_id": "service_basic_supply"
+      "service_id": "service_basic_supply",
+      "currency_cost": 0
     }
   ]
 }
