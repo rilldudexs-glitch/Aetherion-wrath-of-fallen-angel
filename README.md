@@ -33,7 +33,7 @@ A Godot 4.x starter project now exists at the repository root. It uses the Compa
 
 The project now launches `scenes/vertical_slice.tscn` by default. The scene builds a small procedural Greenwake training field, a capsule placeholder player, a follow camera, keyboard movement, basic touch-direction buttons, and a discovery button that publishes the Old Watchfield quest event.
 
-This is a **graybox movement prototype**, not yet the full RPG. It has no authored character model/animations, combat system, enemies, quest reward receiver, island streaming, or Android export package. The earlier event test harness remains available at `scenes/runtime_test.tscn`. The new scene and scripts have been committed but have not been compiled or run in Godot in this environment.
+This is a **graybox prototype**, not yet the full RPG. It has no authored character model/animations, production combat, full inventory interface, island streaming, or Android export package. The earlier event test harness remains available at `scenes/runtime_test.tscn`. The new scene and scripts have been committed but have not been compiled or run in Godot in this environment.
 
 
 ### Combat graybox update
