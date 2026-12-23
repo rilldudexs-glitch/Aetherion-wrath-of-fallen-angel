@@ -27,6 +27,12 @@ var inventory_text: Label
 var attribute_text: Label
 var loadout_text: Label
 var inventory_panel_open := false
+var talk_button: Button
+var npc_panel: PanelContainer
+var npc_dialogue_label: Label
+var npc_quest_list: VBoxContainer
+var mira_world_position := Vector3(3.0, 0.0, 12.0)
+var npc_panel_open := false
 var touch_dirs := {"up": false, "down": false, "left": false, "right": false}
 var attack_requested := false
 var dodge_requested := false
@@ -113,6 +119,21 @@ func _add_hearthstead_village() -> void:
 	_add_village_house(Vector3(-12, 0, 31), Color(0.62, 0.52, 0.38))
 	for point in [Vector3(-19, 0, 8), Vector3(19, 0, 9), Vector3(-21, 0, 23), Vector3(21, 0, 27), Vector3(-18, 0, 39), Vector3(17, 0, 42), Vector3(-28, 0, 31), Vector3(29, 0, 16)]:
 		_add_tree(point)
+	_add_hearthstead_guide()
+
+func _add_hearthstead_guide() -> void:
+	var mira := Node3D.new()
+	mira.name = "MiraFrontierGuide"
+	mira.position = mira_world_position
+	add_child(mira)
+	_build_humanoid(mira, Color(0.24, 0.48, 0.42), Color(0.91, 0.76, 0.38), true)
+	var name_tag := Label3D.new()
+	name_tag.text = "MIRA  •  FRONTIER GUIDE"
+	name_tag.position = Vector3(0, 2.55, 0)
+	name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	name_tag.font_size = 28
+	mira.add_child(name_tag)
+	_add_marker(mira_world_position + Vector3(0, 0.08, 0), "QUEST GUIDE")
 
 func _add_village_house(at: Vector3, wall_color: Color) -> void:
 	_add_block(at + Vector3(0, 1.25, 0), Vector3(6, 2.5, 5), wall_color)
@@ -646,6 +667,108 @@ func _build_hud() -> void:
 	discover.pressed.connect(_discover_watchfield)
 	layer.add_child(discover)
 	_build_inventory_panel(layer)
+	talk_button = Button.new()
+	talk_button.text = "TALK"
+	talk_button.position = Vector2(-320, -10)
+	talk_button.size = Vector2(130, 48)
+	talk_button.anchor_left = 1.0
+	talk_button.anchor_right = 1.0
+	talk_button.anchor_top = 1.0
+	talk_button.anchor_bottom = 1.0
+	talk_button.pressed.connect(_interact_with_mira)
+	layer.add_child(talk_button)
+	_build_npc_panel(layer)
+	QuestRuntime.quest_state_changed.connect(_on_quest_state_changed)
+
+func _build_npc_panel(layer: CanvasLayer) -> void:
+	npc_panel = PanelContainer.new()
+	npc_panel.position = Vector2(250, 112)
+	npc_panel.size = Vector2(460, 300)
+	npc_panel.visible = false
+	layer.add_child(npc_panel)
+	var content := VBoxContainer.new()
+	npc_panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "MIRA  /  FRONTIER GUIDE"
+	heading.add_theme_font_size_override("font_size", 19)
+	content.add_child(heading)
+	npc_dialogue_label = Label.new()
+	npc_dialogue_label.text = "The roads beyond Hearthstead have grown dangerous. Speak with me when you're ready to help."
+	npc_dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	npc_dialogue_label.custom_minimum_size = Vector2(420, 56)
+	content.add_child(npc_dialogue_label)
+	npc_quest_list = VBoxContainer.new()
+	content.add_child(npc_quest_list)
+	var close_button := Button.new()
+	close_button.text = "CLOSE"
+	close_button.pressed.connect(_close_npc_panel)
+	content.add_child(close_button)
+
+func _interact_with_mira() -> void:
+	if dungeon_active:
+		status_label.text = "Mira is back in Hearthstead."
+		return
+	var distance := Vector2(player.global_position.x - mira_world_position.x, player.global_position.z - mira_world_position.z).length()
+	if distance > 4.5:
+		status_label.text = "Get closer to Mira in Hearthstead to talk."
+		return
+	npc_panel_open = true
+	npc_panel.visible = true
+	_refresh_npc_panel()
+
+func _close_npc_panel() -> void:
+	npc_panel_open = false
+	npc_panel.visible = false
+
+func _refresh_npc_panel() -> void:
+	if npc_quest_list == null:
+		return
+	for child in npc_quest_list.get_children():
+		child.queue_free()
+	var quest_ids := QuestRuntime.quest_by_id.keys()
+	quest_ids.sort()
+	var visible_count := 0
+	for quest_value in quest_ids:
+		var quest_id := str(quest_value)
+		var quest: Dictionary = QuestRuntime.get_quest(quest_id)
+		if str(quest.get("giver_npc_id", "")) != "npc_hub_guide":
+			continue
+		var state := QuestRuntime.get_state(quest_id)
+		if state == "locked":
+			continue
+		visible_count += 1
+		var quest_name := quest_id.trim_prefix("quest_").replace("_", " ").capitalize()
+		if state == "available":
+			var accept_button := Button.new()
+			accept_button.text = "ACCEPT  •  " + quest_name
+			accept_button.pressed.connect(_accept_npc_quest.bind(quest_id))
+			npc_quest_list.add_child(accept_button)
+		elif state == "active":
+			var current := int(QuestRuntime.objective_progress.get(quest_id, 0))
+			var required := int(quest.get("target_count", 1))
+			var active_label := Label.new()
+			active_label.text = "ACTIVE  •  %s  (%d/%d)" % [quest_name, current, required]
+			npc_quest_list.add_child(active_label)
+		else:
+			var done_label := Label.new()
+			done_label.text = "COMPLETED  •  " + quest_name
+			npc_quest_list.add_child(done_label)
+	if visible_count == 0:
+		var empty_label := Label.new()
+		empty_label.text = "No new tasks yet. Explore Greenwake and return later."
+		npc_quest_list.add_child(empty_label)
+
+func _accept_npc_quest(quest_id: String) -> void:
+	if QuestRuntime.start_quest(quest_id):
+		status_label.text = "Quest accepted: %s" % quest_id.trim_prefix("quest_").replace("_", " ").capitalize()
+		npc_dialogue_label.text = "Good. Check your quest progress, then return when the task is complete."
+	else:
+		status_label.text = "Quest requirements are not met."
+	_refresh_npc_panel()
+
+func _on_quest_state_changed(_quest_id: String, _state: String) -> void:
+	if npc_panel_open:
+		_refresh_npc_panel()
 
 func _build_inventory_panel(layer: CanvasLayer) -> void:
 	inventory_panel = PanelContainer.new()
