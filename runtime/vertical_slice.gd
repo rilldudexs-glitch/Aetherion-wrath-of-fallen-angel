@@ -35,6 +35,8 @@ var inventory_panel: PanelContainer
 var inventory_text: Label
 var attribute_text: Label
 var loadout_text: Label
+var equipment_list_container: VBoxContainer
+var equipment_preview_text: Label
 var inventory_panel_open := false
 var talk_button: Button
 var npc_panel: PanelContainer
@@ -939,6 +941,20 @@ func _build_inventory_panel(layer: CanvasLayer) -> void:
 	gear_button.text = "EQUIP STARTER BLADE"
 	gear_button.pressed.connect(_equip_starter_blade)
 	content.add_child(gear_button)
+	var equipment_heading := Label.new()
+	equipment_heading.text = "EQUIPMENT INVENTORY  /  COMPARE & EQUIP"
+	content.add_child(equipment_heading)
+	equipment_preview_text = Label.new()
+	equipment_preview_text.text = "Select owned equipment to preview stat changes."
+	equipment_preview_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(equipment_preview_text)
+	var equipment_scroll := ScrollContainer.new()
+	equipment_scroll.custom_minimum_size = Vector2(420, 110)
+	equipment_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_child(equipment_scroll)
+	equipment_list_container = VBoxContainer.new()
+	equipment_list_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	equipment_scroll.add_child(equipment_list_container)
 	var upgrade_button := Button.new()
 	upgrade_button.text = "UPGRADE EQUIPPED WEAPON"
 	upgrade_button.pressed.connect(_upgrade_equipped_weapon)
@@ -980,6 +996,56 @@ func _refresh_inventory_panel() -> void:
 		attribute_text.text = ProgressionRuntime.get_attribute_summary()
 	if loadout_text != null:
 		loadout_text.text = LoadoutRuntime.get_equipment_summary() + "\n\nDISCIPLINE MASTERY\n" + MasteryRuntime.get_track_summary("mastery_wayfarer")
+
+	if equipment_list_container != null:
+		for child in equipment_list_container.get_children():
+			child.queue_free()
+		var item_ids: Array = LoadoutRuntime.owned_equipment.duplicate()
+		item_ids.sort()
+		for item_value in item_ids:
+			var item_id := str(item_value)
+			var gear: Dictionary = LoadoutRuntime.equipment_catalog.get(item_id, {})
+			var item_button := Button.new()
+			item_button.text = "%s  [%s]" % [str(gear.get("name", item_id)), str(gear.get("rarity", "common")).to_upper()]
+			item_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			item_button.pressed.connect(_preview_equipment.bind(item_id))
+			equipment_list_container.add_child(item_button)
+
+func _preview_equipment(item_id: String) -> void:
+	var result: Dictionary = LoadoutRuntime.get_equipment_comparison(item_id)
+	if equipment_preview_text == null:
+		return
+	if not bool(result.get("ok", false)):
+		equipment_preview_text.text = str(result.get("reason", "Comparison unavailable."))
+		return
+	var lines: PackedStringArray = []
+	lines.append("%s  →  %s" % [str(result.get("replaces_item_name", "Empty")), str(result.get("item_name", item_id))])
+	var changes: Dictionary = result.get("stat_changes", {})
+	if changes.is_empty():
+		lines.append("No net stat change.")
+	else:
+		for stat_id in ["vitality", "power", "technique", "endurance", "defense", "energy"]:
+			if changes.has(stat_id):
+				var delta := int(changes[stat_id])
+				lines.append("%s: %s%d" % [str(stat_id).capitalize(), "+" if delta > 0 else "", delta])
+	var set_bonuses: Array = result.get("set_bonuses_after", [])
+	if not set_bonuses.is_empty():
+		lines.append("Set bonuses after equip:")
+		for bonus_value in set_bonuses:
+			var bonus: Dictionary = bonus_value
+			lines.append("- " + str(bonus.get("display", bonus.get("id", "Set bonus"))))
+	equipment_preview_text.text = "\n".join(lines)
+	var equip_button := Button.new()
+	equip_button.text = "EQUIP " + str(result.get("item_name", item_id)).to_upper()
+	equip_button.pressed.connect(_equip_from_inventory.bind(item_id))
+	equipment_list_container.add_child(equip_button)
+
+func _equip_from_inventory(item_id: String) -> void:
+	if LoadoutRuntime.equip(item_id):
+		status_label.text = "Equipped: " + str(LoadoutRuntime.equipment_catalog.get(item_id, {}).get("name", item_id))
+	else:
+		status_label.text = "Equipment gagal dipasang."
+	_refresh_inventory_panel()
 
 func _on_mastery_changed(_track_id: String, _level: int, _current_xp: int, _next_xp: int) -> void:
 	if inventory_panel_open:
