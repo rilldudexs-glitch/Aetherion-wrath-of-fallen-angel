@@ -14,7 +14,8 @@
       ],
       "reward_table_id": "reward_shrine_guardian_first_clear",
       "repeat_reward_table_id": "reward_shrine_guardian_repeat",
-      "first_clear_flag": "boss_shrine_guardian_first_clear"
+      "first_clear_flag": "boss_shrine_guardian_first_clear",
+      "mastery_xp": 90
     },
     {
       "id": "boss_skyforge_sentinel",
@@ -29,7 +30,8 @@
       ],
       "reward_table_id": "reward_skyforge_sentinel_first_clear",
       "repeat_reward_table_id": "reward_skyforge_sentinel_repeat",
-      "first_clear_flag": "boss_skyforge_sentinel_first_clear"
+      "first_clear_flag": "boss_skyforge_sentinel_first_clear",
+      "mastery_xp": 180
     },
     {
       "id": "boss_rootbound_warden",
@@ -44,7 +46,8 @@
       ],
       "reward_table_id": "reward_rootbound_first_clear",
       "repeat_reward_table_id": "reward_rootbound_repeat",
-      "first_clear_flag": "boss_rootbound_warden_first_clear"
+      "first_clear_flag": "boss_rootbound_warden_first_clear",
+      "mastery_xp": 130
     },
     {
       "id": "boss_emberwatch_duelist",
@@ -59,7 +62,8 @@
       ],
       "reward_table_id": "reward_emberwatch_first_clear",
       "repeat_reward_table_id": "reward_emberwatch_repeat",
-      "first_clear_flag": "boss_emberwatch_duelist_first_clear"
+      "first_clear_flag": "boss_emberwatch_duelist_first_clear",
+      "mastery_xp": 150
     },
     {
       "id": "boss_stormglass_oracle",
@@ -74,7 +78,8 @@
       ],
       "reward_table_id": "reward_stormglass_first_clear",
       "repeat_reward_table_id": "reward_stormglass_repeat",
-      "first_clear_flag": "boss_stormglass_oracle_first_clear"
+      "first_clear_flag": "boss_stormglass_oracle_first_clear",
+      "mastery_xp": 200
     },
     {
       "id": "boss_lunar_archon",
@@ -89,7 +94,8 @@
       ],
       "reward_table_id": "reward_lunar_archon_first",
       "repeat_reward_table_id": "reward_lunar_archon_repeat",
-      "first_clear_flag": "boss_lunar_archon_first_clear"
+      "first_clear_flag": "boss_lunar_archon_first_clear",
+      "mastery_xp": 320
     }
   ]
 }
