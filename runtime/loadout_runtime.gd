@@ -96,6 +96,14 @@ func get_equipment_summary() -> String:
 		if equipment_catalog.has(item_id):
 			item_name = str(equipment_catalog[item_id].get("name", item_id))
 		lines.append("%s: %s" % [slot.capitalize(), item_name])
+	var active_sets := get_active_set_bonuses()
+	lines.append("")
+	lines.append("ACTIVE SET BONUSES")
+	if active_sets.is_empty():
+		lines.append("No active set bonus.")
+	else:
+		for bonus in active_sets:
+			lines.append("%s (%d/%d) - %s" % [str(bonus.get("set_id", "")).replace("set_", "").capitalize(), int(bonus.get("equipped_pieces", 0)), int(bonus.get("pieces", 0)), str(bonus.get("display", "Bonus active"))])
 	lines.append("")
 	lines.append("OWNED EQUIPMENT")
 	for item_id in owned_equipment:
@@ -122,7 +130,35 @@ func get_equipment_stat(stat_id: String) -> int:
 		for gem_id in socketed_gems.get(item_id, []):
 			var gem_stat := _gem_stat_bonus(str(gem_id), stat_id)
 			total += gem_stat
+	for bonus in get_active_set_bonuses():
+		if str(bonus.get("effect", "")) == "stat_bonus" and str(bonus.get("stat", "")) == stat_id:
+			total += int(bonus.get("value", 0))
 	return total
+
+func get_equipped_set_counts() -> Dictionary:
+	var counts: Dictionary = {}
+	for item_value in equipped.values():
+		var item_id := str(item_value)
+		var gear: Dictionary = equipment_catalog.get(item_id, {})
+		var set_id := str(gear.get("set_id", ""))
+		if not set_id.is_empty():
+			counts[set_id] = int(counts.get(set_id, 0)) + 1
+	return counts
+
+func get_active_set_bonuses() -> Array[Dictionary]:
+	var active: Array[Dictionary] = []
+	var counts := get_equipped_set_counts()
+	for entry in equipment_progression_catalog.get("set_bonuses", []):
+		if not entry is Dictionary:
+			continue
+		var set_id := str(entry.get("set_id", ""))
+		var required := int(entry.get("pieces", 0))
+		var equipped_count := int(counts.get(set_id, 0))
+		if not set_id.is_empty() and required > 0 and equipped_count >= required:
+			var bonus: Dictionary = entry.duplicate(true)
+			bonus["equipped_pieces"] = equipped_count
+			active.append(bonus)
+	return active
 
 func _get_upgrade_material(next_rank: int) -> Dictionary:
 	for entry in equipment_progression_catalog.get("upgrade", {}).get("materials_by_rank", []):
