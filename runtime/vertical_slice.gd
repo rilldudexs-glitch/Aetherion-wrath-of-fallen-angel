@@ -721,6 +721,7 @@ func _build_hud() -> void:
 	discover.pressed.connect(_discover_watchfield)
 	layer.add_child(discover)
 	_build_inventory_panel(layer)
+	MasteryRuntime.mastery_changed.connect(_on_mastery_changed)
 	talk_button = Button.new()
 	talk_button.text = "TALK"
 	talk_button.position = Vector2(-320, -10)
@@ -964,6 +965,12 @@ func _refresh_inventory_panel() -> void:
 		inventory_text.text = ProgressionRuntime.get_inventory_summary()
 	if attribute_text != null:
 		attribute_text.text = ProgressionRuntime.get_attribute_summary()
+	if loadout_text != null:
+		loadout_text.text = LoadoutRuntime.get_equipment_summary() + "\n\nDISCIPLINE MASTERY\n" + MasteryRuntime.get_track_summary("mastery_wayfarer")
+
+func _on_mastery_changed(_track_id: String, _level: int, _current_xp: int, _next_xp: int) -> void:
+	if inventory_panel_open:
+		_refresh_inventory_panel()
 
 func _equip_starter_blade() -> void:
 	LoadoutRuntime.equip("gear_wayfarer_blade")
