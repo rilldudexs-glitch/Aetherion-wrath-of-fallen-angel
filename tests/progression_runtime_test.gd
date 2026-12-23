@@ -50,6 +50,8 @@ func _run_tests() -> void:
 	var sanitized_pending: Dictionary = runtime._sanitize_count_map({known_item_id: 999}, false)
 	_check(int(sanitized_inventory.get(known_item_id, 0)) == stack_limit and not sanitized_inventory.has("unknown_item"), "Loaded inventory counts are capped to catalog stack limits and unknown items are removed.")
 	_check(int(sanitized_pending.get(known_item_id, 0)) == 999, "Pending overflow claims retain amounts above a normal inventory stack limit.")
+	var negative_inventory: Dictionary = runtime._sanitize_count_map({known_item_id: -4}, true)
+	_check(not negative_inventory.has(known_item_id), "Negative inventory counts are discarded.")
 
 	# Simulate a quest claim being retried after the progression save committed
 	# but before the separate quest-state save completed.
