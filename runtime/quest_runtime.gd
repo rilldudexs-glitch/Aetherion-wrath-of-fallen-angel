@@ -9,6 +9,7 @@ const SAVE_PATH := "user://quest_state.json"
 var quest_by_id: Dictionary = {}
 var active_ids: Array[String] = []
 var completed_ids: Array[String] = []
+var claimed_ids: Array[String] = []
 var objective_progress: Dictionary = {}
 var player_level: int = 1
 
@@ -42,6 +43,8 @@ func get_quest(quest_id: String) -> Dictionary:
 	return quest_by_id.get(quest_id, {}).duplicate(true)
 
 func get_state(quest_id: String) -> String:
+	if claimed_ids.has(quest_id):
+		return "claimed"
 	if completed_ids.has(quest_id):
 		return "completed"
 	if active_ids.has(quest_id):
@@ -72,7 +75,7 @@ func _requirements_met(quest_id: String) -> bool:
 	if player_level < int(quest.get("required_level", 1)):
 		return false
 	for prerequisite in quest.get("prerequisite_quest_ids", []):
-		if not completed_ids.has(str(prerequisite)):
+		if not claimed_ids.has(str(prerequisite)):
 			return false
 	return true
 
@@ -102,10 +105,22 @@ func _complete_quest(quest_id: String) -> void:
 	var exp := int(quest.get("reward_exp", 0))
 	var currency := int(quest.get("reward_currency", 0))
 	var items: Array = quest.get("reward_item_ids", [])
-	quest_reward_ready.emit(quest_id, exp, currency, items)
 	GameEvents.quest_completed.emit(quest_id, exp, currency, items)
+	_save()
+
+func claim_quest(quest_id: String) -> bool:
+	if not completed_ids.has(quest_id) or claimed_ids.has(quest_id):
+		return false
+	var quest: Dictionary = quest_by_id.get(quest_id, {})
+	var exp := int(quest.get("reward_exp", 0))
+	var currency := int(quest.get("reward_currency", 0))
+	var items: Array = quest.get("reward_item_ids", [])
+	claimed_ids.append(quest_id)
+	quest_reward_ready.emit(quest_id, exp, currency, items)
+	quest_state_changed.emit(quest_id, "claimed")
 	_refresh_unlocks()
 	_save()
+	return true
 
 func _load_save() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -116,6 +131,7 @@ func _load_save() -> void:
 		return
 	active_ids.assign(parsed.get("active_quest_ids", []))
 	completed_ids.assign(parsed.get("completed_quest_ids", []))
+	claimed_ids.assign(parsed.get("claimed_quest_ids", parsed.get("completed_quest_ids", [])))
 	objective_progress = parsed.get("objective_progress", {})
 	for quest_id in active_ids.duplicate():
 		if not quest_by_id.has(quest_id):
@@ -124,4 +140,4 @@ func _load_save() -> void:
 func _save() -> void:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
-		file.store_string(JSON.stringify({"active_quest_ids":active_ids,"completed_quest_ids":completed_ids,"objective_progress":objective_progress}))
+		file.store_string(JSON.stringify({"active_quest_ids":active_ids,"completed_quest_ids":completed_ids,"claimed_quest_ids":claimed_ids,"objective_progress":objective_progress}))
