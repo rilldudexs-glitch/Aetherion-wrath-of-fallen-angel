@@ -390,7 +390,7 @@ func _load_save() -> void:
 	if saved_attributes is Dictionary:
 		for key in attributes:
 			attributes[key] = maxi(0, int(saved_attributes.get(key, 0)))
-	inventory = _sanitize_count_map(parsed.get("inventory", {}))
+	inventory = _sanitize_count_map(parsed.get("inventory", {}), true)
 	pending_claims = _sanitize_count_map(parsed.get("pending_claims", {}))
 	reward_sequence = maxi(0, int(parsed.get("reward_sequence", 0)))
 	var saved_rewards: Variant = parsed.get("applied_reward_ids", [])
@@ -412,14 +412,19 @@ func _read_save_payload(path: String) -> Variant:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return parsed if parsed is Dictionary else null
 
-func _sanitize_count_map(value: Variant) -> Dictionary:
+func _sanitize_count_map(value: Variant, enforce_stack_limit: bool = false) -> Dictionary:
 	var result: Dictionary = {}
 	if not value is Dictionary:
 		return result
 	for key in value:
 		var item_id := str(key)
+		if not item_catalog.has(item_id):
+			continue
 		var count := maxi(0, int(value[key]))
-		if count > 0 and item_catalog.has(item_id):
+		if enforce_stack_limit:
+			var stack_limit := maxi(1, int(item_catalog[item_id].get("stack_limit", 99)))
+			count = mini(count, stack_limit)
+		if count > 0:
 			result[item_id] = count
 	return result
 
