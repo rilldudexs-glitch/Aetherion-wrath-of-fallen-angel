@@ -594,7 +594,8 @@ func _sanitize_loadout_state(parsed: Dictionary) -> void:
 				refinement_ranks[item_id] = clampi(int(raw_refinements[key]), 0, 5)
 
 	var awakening_data := _get_awakening_data()
-	var awakening_max := (awakening_data.get("stages", []) as Array).size()
+	var awakening_stage_list: Array = awakening_data.get("stages", [])
+	var awakening_max := awakening_stage_list.size()
 	awakening_stages = {}
 	var raw_awakenings: Variant = parsed.get("awakening_stages", {})
 	if raw_awakenings is Dictionary:
