@@ -531,6 +531,126 @@ func unlock_skill(skill_id: String) -> bool:
 	loadout_changed.emit()
 	return true
 
+func _sanitize_loadout_state(parsed: Dictionary) -> void:
+	var clean_owned: Array[String] = []
+	var raw_owned: Variant = parsed.get("owned_equipment", ["gear_wayfarer_blade"])
+	if raw_owned is Array:
+		for value in raw_owned:
+			var item_id := str(value)
+			if equipment_catalog.has(item_id) and not clean_owned.has(item_id):
+				clean_owned.append(item_id)
+	if clean_owned.is_empty() and equipment_catalog.has("gear_wayfarer_blade"):
+		clean_owned.append("gear_wayfarer_blade")
+	owned_equipment = clean_owned
+
+	var valid_slots := ["weapon", "head", "body", "hands", "legs", "feet", "relic_a", "relic_b"]
+	var clean_equipped: Dictionary = {}
+	var used_equipment: Dictionary = {}
+	var raw_equipped: Variant = parsed.get("equipped", {"weapon": "gear_wayfarer_blade"})
+	if raw_equipped is Dictionary:
+		for slot_value in valid_slots:
+			var slot := str(slot_value)
+			var item_id := str(raw_equipped.get(slot, ""))
+			if item_id.is_empty() or not owned_equipment.has(item_id) or not equipment_catalog.has(item_id):
+				continue
+			var definition: Dictionary = equipment_catalog[item_id]
+			if str(definition.get("slot", "")) != slot or used_equipment.has(item_id):
+				continue
+			clean_equipped[slot] = item_id
+			used_equipment[item_id] = true
+	equipped = clean_equipped
+
+	var clean_skills: Array[String] = []
+	var raw_skills: Variant = parsed.get("unlocked_skills", ["skill_rising_arc"])
+	if raw_skills is Array:
+		for value in raw_skills:
+			var skill_id := str(value)
+			if skill_catalog.has(skill_id) and not clean_skills.has(skill_id):
+				clean_skills.append(skill_id)
+	if clean_skills.is_empty() and skill_catalog.has("skill_rising_arc"):
+		clean_skills.append("skill_rising_arc")
+	unlocked_skills = clean_skills
+
+	energy = clampi(int(parsed.get("energy", MAX_ENERGY)), 0, get_max_energy())
+
+	upgrade_ranks = {}
+	var raw_upgrades: Variant = parsed.get("upgrade_ranks", {})
+	if raw_upgrades is Dictionary:
+		for key in raw_upgrades:
+			var item_id := str(key)
+			if not owned_equipment.has(item_id):
+				continue
+			var gear: Dictionary = equipment_catalog[item_id]
+			var caps: Dictionary = equipment_progression_catalog.get("upgrade", {}).get("max_rank_by_rarity", {})
+			var cap := int(caps.get(str(gear.get("rarity", "common")), gear.get("upgrade_max", 0)))
+			upgrade_ranks[item_id] = clampi(int(raw_upgrades[key]), 0, maxi(0, cap))
+
+	refinement_ranks = {}
+	var raw_refinements: Variant = parsed.get("refinement_ranks", {})
+	if raw_refinements is Dictionary:
+		for key in raw_refinements:
+			var item_id := str(key)
+			if owned_equipment.has(item_id):
+				refinement_ranks[item_id] = clampi(int(raw_refinements[key]), 0, 5)
+
+	var awakening_data := _get_awakening_data()
+	var awakening_max := (awakening_data.get("stages", []) as Array).size()
+	awakening_stages = {}
+	var raw_awakenings: Variant = parsed.get("awakening_stages", {})
+	if raw_awakenings is Dictionary:
+		for key in raw_awakenings:
+			var item_id := str(key)
+			if owned_equipment.has(item_id) and equipment_catalog.has(item_id) and str(equipment_catalog[item_id].get("slot", "")) == "weapon":
+				awakening_stages[item_id] = clampi(int(raw_awakenings[key]), 0, awakening_max)
+
+	enchantment_ranks = {}
+	var raw_enchantments: Variant = parsed.get("enchantment_ranks", {})
+	if raw_enchantments is Dictionary:
+		for key in raw_enchantments:
+			var item_id := str(key)
+			if not owned_equipment.has(item_id) or not raw_enchantments[key] is Dictionary:
+				continue
+			var clean_enchants: Dictionary = {}
+			for enchant_key in raw_enchantments[key]:
+				var enchant_id := str(enchant_key)
+				if not enchantment_catalog.has(enchant_id):
+					continue
+				var max_rank := int(enchantment_catalog[enchant_id].get("max_rank", 1))
+				var rank := clampi(int(raw_enchantments[key][enchant_key]), 0, maxi(0, max_rank))
+				if rank > 0:
+					clean_enchants[enchant_id] = rank
+			if not clean_enchants.is_empty():
+				enchantment_ranks[item_id] = clean_enchants
+
+	socketed_gems = {}
+	var raw_sockets: Variant = parsed.get("socketed_gems", {})
+	var valid_gems: Array = equipment_progression_catalog.get("sockets", {}).get("gem_ids", [])
+	var socket_caps: Dictionary = equipment_progression_catalog.get("sockets", {}).get("max_sockets", {})
+	if raw_sockets is Dictionary:
+		for key in raw_sockets:
+			var item_id := str(key)
+			if not owned_equipment.has(item_id) or not equipment_catalog.has(item_id) or not raw_sockets[key] is Array:
+				continue
+			var gear: Dictionary = equipment_catalog[item_id]
+			var max_sockets := int(socket_caps.get(str(gear.get("rarity", "common")), 0))
+			if max_sockets <= 0:
+				continue
+			var clean_gems: Array[String] = []
+			var source_gems: Array = raw_sockets[key]
+			for index in range(mini(source_gems.size(), max_sockets)):
+				var gem_id := str(source_gems[index])
+				clean_gems.append(gem_id if valid_gems.has(gem_id) else "")
+			if not clean_gems.is_empty():
+				socketed_gems[item_id] = clean_gems
+
+	claimed_collection_rewards = []
+	var raw_claimed: Variant = parsed.get("claimed_collection_rewards", [])
+	if raw_claimed is Array:
+		for value in raw_claimed:
+			var collection_id := str(value)
+			if not collection_id.is_empty() and not claimed_collection_rewards.has(collection_id):
+				claimed_collection_rewards.append(collection_id)
+
 func _load_save() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		_save()
@@ -538,19 +658,8 @@ func _load_save() -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	if not parsed is Dictionary:
 		return
-	owned_equipment.assign(parsed.get("owned_equipment", ["gear_wayfarer_blade"]))
-	equipped = parsed.get("equipped", {"weapon": "gear_wayfarer_blade"})
-	unlocked_skills.assign(parsed.get("unlocked_skills", ["skill_rising_arc"]))
-	energy = clampi(int(parsed.get("energy", MAX_ENERGY)), 0, get_max_energy())
-	upgrade_ranks = parsed.get("upgrade_ranks", {})
-	enchantment_ranks = parsed.get("enchantment_ranks", {})
-	socketed_gems = parsed.get("socketed_gems", {})
-	refinement_ranks = parsed.get("refinement_ranks", {})
-	awakening_stages = parsed.get("awakening_stages", {})
-	claimed_collection_rewards.assign(parsed.get("claimed_collection_rewards", []))
-	for item_id in equipped.values():
-		if not equipment_catalog.has(str(item_id)):
-			equipped.erase(str(item_id))
+	_sanitize_loadout_state(parsed)
+	_save()
 
 func _save() -> void:
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
