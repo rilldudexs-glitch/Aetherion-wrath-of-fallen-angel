@@ -108,7 +108,7 @@ func try_cast_skill(skill_id: String) -> Dictionary:
 	skill_cooldowns[skill_id] = float(skill.get("cooldown_seconds", 1.0))
 	_save()
 	energy_changed.emit(energy, MAX_ENERGY)
-	return {"ok": true, "damage": 28 + ProgressionRuntime.get_melee_damage_bonus() * 1.5, "name": str(skill.get("display_name", skill_id))}
+	return {"ok": true, "role": str(skill.get("role", "focused")), "damage": 28 + ProgressionRuntime.get_melee_damage_bonus() * 1.5, "name": str(skill.get("display_name", skill_id))}
 
 func unlock_skill(skill_id: String) -> bool:
 	if not skill_catalog.has(skill_id) or unlocked_skills.has(skill_id):
