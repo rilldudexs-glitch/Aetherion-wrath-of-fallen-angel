@@ -20,7 +20,8 @@ var attack_requested := false
 var dodge_requested := false
 var attack_key_was_down := false
 var heavy_requested := false
-var skill_requested := false\nvar skill_key_was_down := false
+var skill_requested := false
+var skill_key_was_down := false
 var heavy_key_was_down := false
 var combo_step := 0
 var combo_window := 0.0
@@ -436,7 +437,8 @@ func _build_hud() -> void:
 	_add_action_button(layer, "DODGE", Vector2(-170, -140), _request_dodge)
 	_add_action_button(layer, "ATTACK", Vector2(-170, -75), _request_attack)
 	_add_action_button(layer, "HEAVY", Vector2(-310, -75), _request_heavy)
-	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)\n\t_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
+	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)
+\t_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
 	discover.position = Vector2(-170, -10)
@@ -479,7 +481,18 @@ func _build_inventory_panel(layer: CanvasLayer) -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.pressed.connect(_spend_attribute.bind(attribute_id))
 		attribute_row.add_child(button)
-	var gear_button := Button.new()\n\tgear_button.text = "EQUIP STARTER BLADE"\n\tgear_button.pressed.connect(_equip_starter_blade)\n\tcontent.add_child(gear_button)\n\tvar skill_button := Button.new()\n\tskill_button.text = "UNLOCK / CAST RISING ARC"\n\tskill_button.pressed.connect(_unlock_and_cast_rising_arc)\n\tcontent.add_child(skill_button)\n\tloadout_text = Label.new()\n\tloadout_text.text = LoadoutRuntime.get_equipment_summary()\n\tcontent.add_child(loadout_text)\n\tvar close_button := Button.new()
+	var gear_button := Button.new()
+\tgear_button.text = "EQUIP STARTER BLADE"
+\tgear_button.pressed.connect(_equip_starter_blade)
+\tcontent.add_child(gear_button)
+\tvar skill_button := Button.new()
+\tskill_button.text = "UNLOCK / CAST RISING ARC"
+\tskill_button.pressed.connect(_unlock_and_cast_rising_arc)
+\tcontent.add_child(skill_button)
+\tloadout_text = Label.new()
+\tloadout_text.text = LoadoutRuntime.get_equipment_summary()
+\tcontent.add_child(loadout_text)
+\tvar close_button := Button.new()
 	close_button.text = "CLOSE"
 	close_button.pressed.connect(_toggle_inventory_panel)
 	content.add_child(close_button)
@@ -496,7 +509,32 @@ func _refresh_inventory_panel() -> void:
 	if attribute_text != null:
 		attribute_text.text = ProgressionRuntime.get_attribute_summary()
 
-func _equip_starter_blade() -> void:\n\tLoadoutRuntime.equip("gear_wayfarer_blade")\n\t_refresh_inventory_panel()\n\nfunc _unlock_and_cast_rising_arc() -> void:\n\tLoadoutRuntime.unlock_skill("skill_rising_arc")\n\t_try_cast_skill()\n\t_refresh_inventory_panel()\n\nfunc _request_skill() -> void:\n\tskill_requested = true\n\nfunc _try_cast_skill() -> void:\n\tvar result: Dictionary = LoadoutRuntime.try_cast_skill("skill_rising_arc")\n\tif not bool(result.get("ok", false)):\n\t\tstatus_label.text = str(result.get("reason", "Skill gagal."))\n\t\treturn\n\t_apply_player_hit(float(result.get("damage", 28.0)), 5.5)\n\tstatus_label.text = "%s!  •  %.0f damage" % [str(result.get("name", "Skill")), float(result.get("damage", 28.0))]\n\nfunc _spend_attribute(attribute_id: String) -> void:
+func _equip_starter_blade() -> void:
+\tLoadoutRuntime.equip("gear_wayfarer_blade")
+\t_refresh_inventory_panel()\n\nfunc _unlock_and_cast_rising_arc() -> void:
+\tLoadoutRuntime.unlock_skill("skill_rising_arc")
+\t_try_cast_skill()
+\t_refresh_inventory_panel()\n\nfunc _request_skill() -> void:
+\tskill_requested = true\n\nfunc _try_cast_skill() -> void:
+\tvar result: Dictionary = LoadoutRuntime.try_cast_skill("skill_rising_arc")
+\tif not bool(result.get("ok", false)):
+\t\tstatus_label.text = str(result.get("reason", "Skill gagal."))
+\t\treturn
+\t_apply_player_hit(float(result.get("damage", 28.0)), 5.5)
+\tstatus_label.text = "%s!  •  %.0f damage" % [str(result.get("name", "Skill")), float(result.get("damage", 28.0))]\n\nfunc _unlock_and_cast_guarded_step() -> void:
+	LoadoutRuntime.unlock_skill("skill_guarded_step")
+	var result: Dictionary = LoadoutRuntime.try_cast_skill("skill_guarded_step")
+	if not bool(result.get("ok", false)):
+		status_label.text = str(result.get("reason", "Skill gagal."))
+		return
+	dodge_timer = 0.72
+	var retreat := -player.global_basis.z
+	player.velocity.x = retreat.x * 7.0
+	player.velocity.z = retreat.z * 7.0
+	status_label.text = "Guarded Step!  •  defensive reposition"
+	_refresh_inventory_panel()
+
+func _spend_attribute(attribute_id: String) -> void:
 	if ProgressionRuntime.spend_attribute(attribute_id):
 		_refresh_inventory_panel()
 
