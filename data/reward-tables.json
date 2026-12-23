@@ -552,6 +552,308 @@
       ],
       "weighted_optional_rewards": [],
       "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_watchfield",
+      "guaranteed_exp": 35,
+      "guaranteed_currency_min": 12,
+      "guaranteed_currency_max": 18,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_woven_fiber",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item_id": "material_verdant_amber",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "gem_verdant_core",
+          "weight": 0.08
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_lookout_hidden",
+      "guaranteed_exp": 70,
+      "guaranteed_currency_min": 25,
+      "guaranteed_currency_max": 40,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_verdant_amber",
+          "min": 3,
+          "max": 5
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "relic_sealed_map",
+          "weight": 0.4
+        },
+        {
+          "item_id": "gem_verdant_core",
+          "weight": 0.22
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_cinder",
+      "guaranteed_exp": 65,
+      "guaranteed_currency_min": 22,
+      "guaranteed_currency_max": 32,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_ash_fragment",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item_id": "material_cinder_ore",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "gem_ember_core",
+          "weight": 0.1
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_skyforge_hidden",
+      "guaranteed_exp": 110,
+      "guaranteed_currency_min": 40,
+      "guaranteed_currency_max": 65,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_cinder_ore",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "item_id": "material_skyglass",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "art_cinderforge_token",
+          "weight": 0.08
+        },
+        {
+          "item_id": "gem_sky_core",
+          "weight": 0.18
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_moonhaven",
+      "guaranteed_exp": 100,
+      "guaranteed_currency_min": 35,
+      "guaranteed_currency_max": 50,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_moonshard",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item_id": "material_lunar_dust",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "gem_sky_core",
+          "weight": 0.1
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_starfall_hidden",
+      "guaranteed_exp": 160,
+      "guaranteed_currency_min": 60,
+      "guaranteed_currency_max": 90,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_lunar_dust",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "item_id": "material_moonshard",
+          "min": 3,
+          "max": 5
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "art_lumenveil_token",
+          "weight": 0.05
+        },
+        {
+          "item_id": "relic_sealed_map",
+          "weight": 0.25
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_dungeon_shrine",
+      "guaranteed_exp": 45,
+      "guaranteed_currency_min": 15,
+      "guaranteed_currency_max": 22,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_woven_fiber",
+          "min": 3,
+          "max": 5
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "gem_verdant_core",
+          "weight": 0.12
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_dungeon_skyforge",
+      "guaranteed_exp": 95,
+      "guaranteed_currency_min": 35,
+      "guaranteed_currency_max": 50,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_ash_fragment",
+          "min": 3,
+          "max": 5
+        },
+        {
+          "item_id": "material_cinder_ore",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "gem_ember_core",
+          "weight": 0.12
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_dungeon_rootbound",
+      "guaranteed_exp": 75,
+      "guaranteed_currency_min": 28,
+      "guaranteed_currency_max": 40,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_verdant_amber",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item_id": "material_woven_fiber",
+          "min": 2,
+          "max": 4
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "art_stoneward_token",
+          "weight": 0.08
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_dungeon_emberwatch",
+      "guaranteed_exp": 125,
+      "guaranteed_currency_min": 45,
+      "guaranteed_currency_max": 65,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_cinder_ore",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item_id": "material_ash_fragment",
+          "min": 3,
+          "max": 5
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "art_cinderforge_token",
+          "weight": 0.1
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_dungeon_stormglass",
+      "guaranteed_exp": 180,
+      "guaranteed_currency_min": 70,
+      "guaranteed_currency_max": 95,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_skyglass",
+          "min": 2,
+          "max": 4
+        },
+        {
+          "item_id": "material_resonance_shard",
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "gem_sky_core",
+          "weight": 0.18
+        }
+      ],
+      "pity_group_id": null
+    },
+    {
+      "id": "reward_chest_dungeon_lunar",
+      "guaranteed_exp": 260,
+      "guaranteed_currency_min": 100,
+      "guaranteed_currency_max": 140,
+      "guaranteed_materials": [
+        {
+          "item_id": "material_moonshard",
+          "min": 4,
+          "max": 6
+        },
+        {
+          "item_id": "material_lunar_dust",
+          "min": 3,
+          "max": 5
+        }
+      ],
+      "weighted_optional_rewards": [
+        {
+          "item_id": "art_lumenveil_token",
+          "weight": 0.1
+        }
+      ],
+      "pity_group_id": null
     }
   ]
 }
