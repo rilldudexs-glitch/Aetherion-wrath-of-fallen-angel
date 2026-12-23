@@ -50,3 +50,7 @@ See [systems-adaptation-matrix.md](systems-adaptation-matrix.md) for the complet
 ## Important distinction
 
 The research archive contains a mixture of sourced facts, community reports, conflicting values, and earlier exploratory notes. None of those values automatically become Aetherion balance values. The adaptation documents define original rules; numeric tuning must be playtested in Aetherion.
+
+## Runtime implementation contract
+
+The next engineering layer is [Godot Runtime Foundation Contract](../runtime-foundation-contract.md). It defines service ownership, GDScript-facing APIs, transaction rules, save behavior, domain events, and acceptance tests for progression, inventory, equipment, and rewards. It is still a specification; runtime scripts must be implemented and tested separately.
