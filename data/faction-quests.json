@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "quests": [
+    {
+      "id": "fquest_hearthwarden_roadwatch",
+      "faction_id": "faction_hearthwardens",
+      "giver_npc_id": "npc_greenwake_envoy",
+      "required_reputation": 0,
+      "prerequisite_ids": [],
+      "objectives": [
+        {
+          "type": "complete_contract",
+          "target_id": "contract_watchfield_clearance",
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "reputation": 55,
+        "currency": 35,
+        "cosmetic_unlock_ids": []
+      },
+      "repeatable": false
+    },
+    {
+      "id": "fquest_hearthwarden_hidden_store",
+      "faction_id": "faction_hearthwardens",
+      "giver_npc_id": "npc_greenwake_envoy",
+      "required_reputation": 100,
+      "prerequisite_ids": [
+        "fquest_hearthwarden_roadwatch"
+      ],
+      "objectives": [
+        {
+          "type": "complete_secret",
+          "target_id": "secret_greenwake_rootcellar",
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "reputation": 90,
+        "currency": 55,
+        "cosmetic_unlock_ids": [
+          "cosmetic_hearthwarden_badge"
+        ]
+      },
+      "repeatable": false
+    },
+    {
+      "id": "fquest_embercompact_forge_patrol",
+      "faction_id": "faction_ember_compact",
+      "giver_npc_id": "npc_cinder_syndic",
+      "required_reputation": 0,
+      "prerequisite_ids": [],
+      "objectives": [
+        {
+          "type": "complete_world_event",
+          "target_id": "event_cinderfall_surge",
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "reputation": 70,
+        "currency": 60,
+        "cosmetic_unlock_ids": []
+      },
+      "repeatable": false
+    },
+    {
+      "id": "fquest_embercompact_echoes",
+      "faction_id": "faction_ember_compact",
+      "giver_npc_id": "npc_cinder_syndic",
+      "required_reputation": 120,
+      "prerequisite_ids": [
+        "fquest_embercompact_forge_patrol"
+      ],
+      "objectives": [
+        {
+          "type": "complete_secret",
+          "target_id": "secret_cinder_echo_chamber",
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "reputation": 100,
+        "currency": 80,
+        "cosmetic_unlock_ids": [
+          "cosmetic_ember_compact_badge"
+        ]
+      },
+      "repeatable": false
+    },
+    {
+      "id": "fquest_archive_starwell",
+      "faction_id": "faction_astral_archive",
+      "giver_npc_id": "npc_lunaris_astrologer",
+      "required_reputation": 0,
+      "prerequisite_ids": [],
+      "objectives": [
+        {
+          "type": "complete_secret",
+          "target_id": "secret_lunaris_starwell",
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "reputation": 85,
+        "currency": 90,
+        "cosmetic_unlock_ids": []
+      },
+      "repeatable": false
+    },
+    {
+      "id": "fquest_archive_archon_record",
+      "faction_id": "faction_astral_archive",
+      "giver_npc_id": "npc_lunaris_astrologer",
+      "required_reputation": 180,
+      "prerequisite_ids": [
+        "fquest_archive_starwell"
+      ],
+      "objectives": [
+        {
+          "type": "complete_activity",
+          "target_id": "activity_lunar_archon",
+          "count": 1
+        }
+      ],
+      "rewards": {
+        "reputation": 130,
+        "currency": 130,
+        "cosmetic_unlock_ids": [
+          "cosmetic_astral_archive_badge"
+        ]
+      },
+      "repeatable": false
+    }
+  ],
+  "rules": {
+    "objective_progress_persisted": true,
+    "validate_faction_and_quest_before_activation": true,
+    "invalid_or_duplicate_objective_events_ignored": true,
+    "claim_key_format": "faction_quest_id:save_slot_id"
+  }
+}
