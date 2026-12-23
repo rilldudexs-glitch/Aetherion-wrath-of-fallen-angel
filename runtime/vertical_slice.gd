@@ -18,6 +18,10 @@ var boss_phase_transitioned := false
 var boss_attack_pattern := 0
 var boss_pattern_timer := 0.0
 var boss_windup := 0.0
+var boss_phase_banner_timer := 0.0
+var enemy_strafe_timer := 0.0
+var enemy_strafe_sign := 1.0
+var enemy_attack_style := 0
 var boss_reward_claimed := false
 var dungeon_active := false
 var dungeon_wave := 0
@@ -384,6 +388,8 @@ func _update_player(delta: float) -> void:
 	weapon_swap_cooldown = maxf(0.0, weapon_swap_cooldown - delta)
 	enemy_stagger_timer = maxf(0.0, enemy_stagger_timer - delta)
 	boss_stagger_timer = maxf(0.0, boss_stagger_timer - delta)
+	boss_phase_banner_timer = maxf(0.0, boss_phase_banner_timer - delta)
+	enemy_strafe_timer = maxf(0.0, enemy_strafe_timer - delta)
 	var input_vector := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	input_vector += joystick_vector
 	input_vector = input_vector.limit_length(1.0)
@@ -649,8 +655,9 @@ func _advance_dungeon_wave() -> void:
 		enemy.global_position = Vector3(0, 1.0, -39.5)
 		enemy.visible = true
 		enemy.set_physics_process(true)
-		boss_pattern_timer = 1.2
+		boss_pattern_timer = 1.0
 		boss_windup = 0.0
+		boss_phase_banner_timer = 0.0
 		boss_hp_label.visible = true
 		status_label.text = "BOSS ROOM — SHRINE GUARDIAN"
 		_update_boss_hp_label()
@@ -663,6 +670,10 @@ func _advance_dungeon_wave() -> void:
 	status_label.text = "QUIET SHRINE — Wave %d / %d" % [dungeon_wave, dungeon_total_waves]
 
 func _update_boss_ai(delta: float) -> void:
+	if boss_phase == 1 and enemy_hp <= boss_max_hp * 0.66:
+		_enter_boss_phase(2)
+	elif boss_phase == 2 and enemy_hp <= boss_max_hp * 0.32:
+		_enter_boss_phase(3)
 	var offset := player.global_position - enemy.global_position
 	var distance := offset.length()
 	if distance > 0.05:
@@ -671,15 +682,17 @@ func _update_boss_ai(delta: float) -> void:
 	if boss_windup > 0.0:
 		boss_windup = maxf(0.0, boss_windup - delta)
 		if boss_windup <= 0.0:
-			var attack_range := 3.6 if boss_attack_pattern == 0 else 4.8
+			var attack_range := [3.6, 5.2, 6.4][boss_attack_pattern]
 			if guard_timer > 0.0 and distance <= ENEMY_ATTACK_RANGE + 0.3:
 				guard_timer = 0.0
 				boss_stagger_timer = 1.35
 				ultimate_meter = minf(100.0, ultimate_meter + 35.0)
 				status_label.text = "BOSS PARRIED! Major punish window."
 			elif distance <= attack_range and dodge_timer <= 0.0:
-				player_hp = maxf(0.0, player_hp - ProgressionRuntime.get_incoming_damage(18.0 if boss_phase == 1 else 24.0))
-				status_label.text = "Guardian hit! Dodge the next telegraph."
+				var base_damage := [18.0, 22.0, 27.0][boss_attack_pattern]
+				var phase_scale := 1.0 + float(boss_phase - 1) * 0.16
+				player_hp = maxf(0.0, player_hp - ProgressionRuntime.get_incoming_damage(base_damage * phase_scale))
+				status_label.text = "Guardian %s connected!" % ["slam", "sweep", "rush"][boss_attack_pattern]
 			elif perfect_dodge_ready:
 				perfect_dodge_ready = false
 				boss_stagger_timer = 0.55
@@ -688,24 +701,35 @@ func _update_boss_ai(delta: float) -> void:
 				status_label.text = "PERFECT DODGE! Guardian exposed — counter ready."
 			else:
 				status_label.text = "Guardian attack missed."
-			boss_pattern_timer = 1.0 if boss_phase == 1 else 0.72
+			boss_pattern_timer = [1.15, 0.92, 0.72][boss_phase - 1]
 	elif boss_pattern_timer <= 0.0 and boss_stagger_timer <= 0.0:
-		boss_attack_pattern = (boss_attack_pattern + 1) % 2
-		boss_windup = 0.9 if boss_phase == 1 else 0.68
-		status_label.text = "GUARDIAN WINDUP: %s — DODGE!" % ("HEAVY SLAM" if boss_attack_pattern == 0 else "WIDE SWEEP")
-	var desired_speed := 1.8 if boss_phase == 1 else 2.6
+		boss_attack_pattern = (boss_attack_pattern + 1) % 3
+		boss_windup = [0.92, 0.76, 0.62][boss_phase - 1]
+		status_label.text = "GUARDIAN PHASE %d: %s — DODGE!" % [boss_phase, ["HEAVY SLAM", "WIDE SWEEP", "RUSH STRIKE"][boss_attack_pattern]]
+	var desired_speed := [1.8, 2.35, 2.9][boss_phase - 1]
 	if boss_stagger_timer > 0.0:
 		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 16.0 * delta)
 		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 16.0 * delta)
 	elif distance > 2.5 and boss_windup <= 0.0:
 		var direction := offset.normalized()
-		enemy.velocity.x = direction.x * desired_speed
-		enemy.velocity.z = direction.z * desired_speed
+		var approach_speed := desired_speed * (1.45 if boss_attack_pattern == 2 else 1.0)
+		enemy.velocity.x = direction.x * approach_speed
+		enemy.velocity.z = direction.z * approach_speed
 	else:
 		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 10.0 * delta)
 		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 10.0 * delta)
 	enemy.velocity.y -= GRAVITY * delta
 	enemy.move_and_slide()
+	_update_boss_hp_label()
+
+func _enter_boss_phase(next_phase: int) -> void:
+	boss_phase = clampi(next_phase, 1, 3)
+	boss_phase_banner_timer = 2.0
+	boss_windup = 0.0
+	boss_pattern_timer = 1.35
+	boss_stagger_timer = 0.0
+	boss_attack_pattern = (boss_attack_pattern + 1) % 3
+	status_label.text = "GUARDIAN ENRAGED — PHASE %d" % boss_phase
 	_update_boss_hp_label()
 
 func _update_boss_hp_label() -> void:
@@ -800,14 +824,27 @@ func _update_enemy(delta: float) -> void:
 		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 5.0 * delta)
 	elif distance > ENEMY_ATTACK_RANGE and distance < 13.0 and enemy_recovery <= 0.0:
 		var direction := offset.normalized()
-		enemy.velocity.x = direction.x * 2.2
-		enemy.velocity.z = direction.z * 2.2
+		var approach := 2.2
+		if distance < 4.8:
+			if enemy_strafe_timer <= 0.0:
+				enemy_strafe_sign *= -1.0
+				enemy_strafe_timer = 1.1
+			var lateral := Vector3(-direction.z, 0.0, direction.x) * enemy_strafe_sign
+			var blend := clampf((4.8 - distance) / 2.6, 0.0, 0.55)
+			var tactical := (direction * (1.0 - blend) + lateral * blend).normalized()
+			enemy.velocity.x = tactical.x * approach
+			enemy.velocity.z = tactical.z * approach
+		else:
+			enemy.velocity.x = direction.x * approach
+			enemy.velocity.z = direction.z * approach
 	else:
 		enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 12.0 * delta)
 		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 12.0 * delta)
 	if enemy_windup <= 0.0 and enemy_recovery <= 0.0 and enemy_attack_timer <= 0.0 and distance <= ENEMY_ATTACK_RANGE:
-		enemy_windup = 0.65
-		enemy_attack_timer = 1.8
+		enemy_attack_style = (enemy_attack_style + 1) % 2
+		enemy_windup = 0.72 if enemy_attack_style == 0 else 0.48
+		enemy_attack_timer = 1.9 if enemy_attack_style == 0 else 2.15
+		status_label.text = "Field Stalker: %s" % ("heavy bite — parry or dodge" if enemy_attack_style == 0 else "quick claw — watch the timing")
 	enemy.velocity.y -= GRAVITY * delta
 	enemy.move_and_slide()
 
