@@ -37,6 +37,7 @@ var attribute_text: Label
 var loadout_text: Label
 var equipment_list_container: VBoxContainer
 var equipment_preview_text: Label
+var equipment_action_button: Button
 var inventory_panel_open := false
 var talk_button: Button
 var npc_panel: PanelContainer
@@ -1035,10 +1036,12 @@ func _preview_equipment(item_id: String) -> void:
 			var bonus: Dictionary = bonus_value
 			lines.append("- " + str(bonus.get("display", bonus.get("id", "Set bonus"))))
 	equipment_preview_text.text = "\n".join(lines)
-	var equip_button := Button.new()
-	equip_button.text = "EQUIP " + str(result.get("item_name", item_id)).to_upper()
-	equip_button.pressed.connect(_equip_from_inventory.bind(item_id))
-	equipment_list_container.add_child(equip_button)
+	if equipment_action_button != null and is_instance_valid(equipment_action_button):
+		equipment_action_button.queue_free()
+	equipment_action_button = Button.new()
+	equipment_action_button.text = "EQUIP " + str(result.get("item_name", item_id)).to_upper()
+	equipment_action_button.pressed.connect(_equip_from_inventory.bind(item_id))
+	equipment_list_container.add_child(equipment_action_button)
 
 func _equip_from_inventory(item_id: String) -> void:
 	if LoadoutRuntime.equip(item_id):
