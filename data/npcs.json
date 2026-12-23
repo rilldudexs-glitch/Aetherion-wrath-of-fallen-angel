@@ -104,6 +104,17 @@
         "service_vessel_upgrade"
       ],
       "character_profile_id": "character_npc_pavo"
+    },
+    {
+      "id": "npc_wayfarer_rival",
+      "region_id": "region_lunaris_reach",
+      "hub_id": "hub_moonhaven",
+      "display_name": "Kael Veyr, Wayfarer Rival",
+      "role": "story_rival",
+      "interaction_id": "dialog_kael_rival",
+      "quest_ids": [],
+      "service_ids": [],
+      "character_profile_id": "character_npc_kael"
     }
   ]
 }
