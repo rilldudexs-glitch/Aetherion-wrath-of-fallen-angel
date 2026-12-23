@@ -20,7 +20,7 @@ var attack_requested := false
 var dodge_requested := false
 var attack_key_was_down := false
 var heavy_requested := false
-var skill_requested := false
+var skill_requested := false\nvar skill_key_was_down := false
 var heavy_key_was_down := false
 var combo_step := 0
 var combo_window := 0.0
