@@ -391,7 +391,7 @@ func _start_dungeon() -> void:
 	enemy_defeated = false
 	enemy_hp = 60.0
 	enemy.scale = Vector3.ONE
-	enemy.global_position = Vector3(0, 1.0, -43.0)
+	enemy.global_position = Vector3(0, 1.0, -39.5)
 	enemy.visible = true
 	enemy.set_physics_process(true)
 	player.global_position = Vector3(0, 1.1, -29.0)
@@ -409,7 +409,7 @@ func _advance_dungeon_wave() -> void:
 		enemy_defeated = false
 		enemy_hp = boss_max_hp
 		enemy.scale = Vector3(1.45, 1.45, 1.45)
-		enemy.global_position = Vector3(0, 1.0, -43.0)
+		enemy.global_position = Vector3(0, 1.0, -39.5)
 		enemy.visible = true
 		enemy.set_physics_process(true)
 		boss_pattern_timer = 1.2
@@ -420,7 +420,7 @@ func _advance_dungeon_wave() -> void:
 		return
 	enemy_defeated = false
 	enemy_hp = 60.0 + float(dungeon_wave - 1) * 15.0
-	enemy.global_position = Vector3(0, 1.0, -43.0)
+	enemy.global_position = Vector3(0, 1.0, -39.5)
 	enemy.visible = true
 	enemy.set_physics_process(true)
 	status_label.text = "QUIET SHRINE — Wave %d / %d" % [dungeon_wave, dungeon_total_waves]
@@ -455,10 +455,12 @@ func _update_boss_ai(delta: float) -> void:
 		enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 10.0 * delta)
 	enemy.velocity.y -= GRAVITY * delta
 	enemy.move_and_slide()
-	_update_boss_hp_label()\n
+	_update_boss_hp_label()
+
 func _update_boss_hp_label() -> void:
 	if boss_hp_label != null:
-		boss_hp_label.text = "SHRINE GUARDIAN  •  PHASE %d  •  HP %d / %d" % [boss_phase, int(enemy_hp), int(boss_max_hp)]\n
+		boss_hp_label.text = "SHRINE GUARDIAN  •  PHASE %d  •  HP %d / %d" % [boss_phase, int(enemy_hp), int(boss_max_hp)]
+
 func _defeat_boss() -> void:
 	if boss_reward_claimed:
 		return
@@ -482,7 +484,8 @@ func _defeat_boss() -> void:
 	enemy.set_physics_process(true)
 	enemy_defeated = false
 	boss_phase = 1
-	boss_phase_transitioned = false\n
+	boss_phase_transitioned = false
+
 func _defeat_enemy() -> void:
 	if enemy_defeated:
 		return
