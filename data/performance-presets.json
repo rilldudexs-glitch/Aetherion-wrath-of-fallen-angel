@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "target_device_class": "low_end_android",
+  "profiles": {
+    "low": {
+      "renderer": "gl_compatibility",
+      "shadows": false,
+      "msaa_3d": "disabled",
+      "ssaa": "disabled",
+      "ambient_occlusion": false,
+      "glow": false,
+      "volumetric_fog": false,
+      "reflection_probes": false,
+      "maximum_transient_effects": 8,
+      "maximum_damage_labels": 8,
+      "ai_decision_hz": 5,
+      "maximum_active_enemies": 3,
+      "maximum_projectiles": 6
+    },
+    "balanced": {
+      "renderer": "gl_compatibility",
+      "shadows": false,
+      "msaa_3d": "2x",
+      "ssaa": "disabled",
+      "ambient_occlusion": false,
+      "glow": false,
+      "volumetric_fog": false,
+      "reflection_probes": false,
+      "maximum_transient_effects": 12,
+      "maximum_damage_labels": 10,
+      "ai_decision_hz": 8,
+      "maximum_active_enemies": 5,
+      "maximum_projectiles": 10
+    }
+  },
+  "defaults": {
+    "android": "low",
+    "desktop": "balanced"
+  },
+  "rules": [
+    "Prefer baked/simple lighting over dynamic shadow maps.",
+    "Avoid full-screen post-processing on low preset.",
+    "Reuse cached materials and limit transient nodes.",
+    "Keep AI decision work below physics tick frequency.",
+    "Do not spawn more than the configured transient effect budget."
+  ]
+}
