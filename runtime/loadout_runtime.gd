@@ -121,6 +121,8 @@ func unlock_skill(skill_id: String) -> bool:
 	var skill: Dictionary = skill_catalog[skill_id]
 	if ProgressionRuntime.level < int(skill.get("unlock_level", 1)):
 		return false
+	if MasteryRuntime.get_track_level("mastery_wayfarer") < int(skill.get("mastery_required", 0)):
+		return false
 	if ProgressionRuntime.skill_points < 1:
 		return false
 	for prerequisite_id in skill.get("prerequisite_skill_ids", []):
