@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "status": "prototype_design_data",
+  "system_id": "offline_island_navigation",
+  "design_rules": {
+    "offline_only": true,
+    "travel_mode": "port_to_port_scene_transition",
+    "no_real_time_ocean_simulation": true,
+    "combat_blocks_departure": true,
+    "activity_instance_blocks_departure": true,
+    "validate_unlock_before_cost": true,
+    "charge_only_after_destination_validation": true,
+    "arrival_uses_safe_anchor": true,
+    "travel_fade_seconds": 0.45
+  },
+  "vessel": {
+    "id": "vessel_wayfarer_skiff",
+    "display_name": "Wayfarer Skiff",
+    "available_by_default": true,
+    "visual_tier": "small_stylized_sailboat",
+    "upgrade_levels": [
+      {
+        "level": 0,
+        "name": "Patchwork Skiff",
+        "travel_fade_seconds": 0.45
+      },
+      {
+        "level": 1,
+        "name": "Reinforced Skiff",
+        "travel_fade_seconds": 0.4
+      },
+      {
+        "level": 2,
+        "name": "Starwind Cutter",
+        "travel_fade_seconds": 0.35
+      }
+    ],
+    "upgrades_are_visual_and_quality_of_life_only": true,
+    "no_stat_advantage_in_combat": true
+  },
+  "ports": [
+    {
+      "id": "port_hearthstead",
+      "region_id": "region_verdant_frontier",
+      "island_id": "island_greenwake",
+      "anchor_id": "anchor_hearthstead",
+      "safe": true
+    },
+    {
+      "id": "port_cinder_rest",
+      "region_id": "region_ashen_highlands",
+      "island_id": "island_cinderfall",
+      "anchor_id": "anchor_ashen_gate",
+      "safe": true
+    },
+    {
+      "id": "port_moonhaven",
+      "region_id": "region_lunaris_reach",
+      "island_id": "island_lunaris",
+      "anchor_id": "anchor_moonhaven",
+      "safe": true
+    }
+  ],
+  "routes": [
+    {
+      "id": "route_greenwake_cinderfall",
+      "from_port": "port_hearthstead",
+      "to_port": "port_cinder_rest",
+      "bidirectional": true,
+      "unlock": {
+        "region_id": "region_ashen_highlands",
+        "level": 8,
+        "quest_id": "quest_guardian_trial"
+      },
+      "fare_currency": 0,
+      "travel_duration_seconds": 3,
+      "arrival_anchor": "anchor_ashen_gate"
+    },
+    {
+      "id": "route_cinderfall_lunaris",
+      "from_port": "port_cinder_rest",
+      "to_port": "port_moonhaven",
+      "bidirectional": true,
+      "unlock": {
+        "region_id": "region_lunaris_reach",
+        "level": 20,
+        "quest_id": "quest_skyforge_echo"
+      },
+      "fare_currency": 0,
+      "travel_duration_seconds": 4,
+      "arrival_anchor": "anchor_moonhaven"
+    }
+  ],
+  "interaction": {
+    "open_route_board_range_m": 3,
+    "confirm_before_departure": true,
+    "show_locked_requirement": true,
+    "show_destination_level_band": true,
+    "allow_return_trip_after_unlock": true
+  },
+  "persistence": {
+    "save_unlocked_routes": true,
+    "save_vessel_upgrade_level": true,
+    "save_discovered_ports": true,
+    "save_completed_sailing_intros": true
+  }
+}
