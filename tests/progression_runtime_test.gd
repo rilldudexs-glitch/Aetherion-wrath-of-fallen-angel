@@ -45,6 +45,12 @@ func _run_tests() -> void:
 	_check(not known_item_id.is_empty() and int(runtime.inventory.get(known_item_id, 0)) == 2, "Backup recovery restores inventory counts.")
 	_check(not FileAccess.file_exists(SAVE_PATH + ".tmp"), "Completed save operations leave no temporary file behind.")
 
+	var stack_limit := int(runtime.item_catalog[known_item_id].get("stack_limit", 99))
+	var sanitized_inventory: Dictionary = runtime._sanitize_count_map({known_item_id: 999, "unknown_item": 5, "negative_item": -4}, true)
+	var sanitized_pending: Dictionary = runtime._sanitize_count_map({known_item_id: 999}, false)
+	_check(int(sanitized_inventory.get(known_item_id, 0)) == stack_limit and not sanitized_inventory.has("unknown_item"), "Loaded inventory counts are capped to catalog stack limits and unknown items are removed.")
+	_check(int(sanitized_pending.get(known_item_id, 0)) == 999, "Pending overflow claims retain amounts above a normal inventory stack limit.")
+
 	# Simulate a quest claim being retried after the progression save committed
 	# but before the separate quest-state save completed.
 	runtime.level = 1
