@@ -55,7 +55,7 @@
     },
     {
       "id": "weapon_ember_greatblade",
-      "equipment_id": null,
+      "equipment_id": "gear_emberwatch_edge",
       "family_id": "family_greatblade",
       "name": "Ember Greatblade",
       "level_requirement": 8,
@@ -75,7 +75,7 @@
     },
     {
       "id": "weapon_ridge_polearm",
-      "equipment_id": null,
+      "equipment_id": "gear_ridge_polearm",
       "family_id": "family_polearm",
       "name": "Ridge Polearm",
       "level_requirement": 12,
