@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "status": "prototype_runtime_data",
+  "rules": {
+    "one_branch_per_weapon": true,
+    "branch_choice_persists": true,
+    "branch_choice_can_be_reset": false,
+    "mastery_required_to_unlock": 5
+  },
+  "weapons": [
+    {
+      "weapon_id": "weapon_wayfarer_blade",
+      "branches": [
+        {
+          "id": "branch_wayfarer_vanguard",
+          "name": "Vanguard Edge",
+          "mastery_required": 5,
+          "passive": {
+            "effect": "light_damage",
+            "value": 0.06
+          },
+          "skill_modifier": {
+            "damage_bonus": 0.12,
+            "cooldown_multiplier": 1
+          }
+        },
+        {
+          "id": "branch_wayfarer_duelist",
+          "name": "Duelist Flow",
+          "mastery_required": 10,
+          "passive": {
+            "effect": "stamina_cost_reduction",
+            "value": 0.1
+          },
+          "skill_modifier": {
+            "damage_bonus": 0.05,
+            "cooldown_multiplier": 0.88
+          }
+        },
+        {
+          "id": "branch_wayfarer_breaker",
+          "name": "Breaker Arc",
+          "mastery_required": 20,
+          "passive": {
+            "effect": "break_power",
+            "value": 0.12
+          },
+          "skill_modifier": {
+            "damage_bonus": 0.1,
+            "cooldown_multiplier": 1.05
+          }
+        }
+      ]
+    },
+    {
+      "weapon_id": "weapon_ember_greatblade",
+      "branches": [
+        {
+          "id": "branch_ember_executioner",
+          "name": "Executioner",
+          "mastery_required": 5,
+          "passive": {
+            "effect": "heavy_damage",
+            "value": 0.1
+          },
+          "skill_modifier": {
+            "damage_bonus": 0.15,
+            "cooldown_multiplier": 1.08
+          }
+        },
+        {
+          "id": "branch_ember_demolisher",
+          "name": "Demolisher",
+          "mastery_required": 10,
+          "passive": {
+            "effect": "break_power",
+            "value": 0.15
+          },
+          "skill_modifier": {
+            "damage_bonus": 0.08,
+            "cooldown_multiplier": 1
+          }
+        },
+        {
+          "id": "branch_ember_bulwark",
+          "name": "Ashen Bulwark",
+          "mastery_required": 20,
+          "passive": {
+            "effect": "damage_reduction",
+            "value": 0.04
+          },
+          "skill_modifier": {
+            "damage_bonus": 0.08,
+            "cooldown_multiplier": 0.92
+          }
+        }
+      ]
+    },
+    {
+      "weapon_id": "weapon_ridge_polearm",
+      "branches": [
+        {
+          "id": "branch_ridge_lancer",
+          "name": "Sky Lancer",
+          "mastery_required": 5,
+          "passive": {
+            "effect": "skill_damage",
+            "value": 0.08
+          },
+          "skill_modifier": {
+            "damage_bonus": 0.1,
+            "cooldown_multiplier": 1
+          }
+        },
+        {
+          "id": "branch_ridge_tempest",
+          "name": "Tempest Reach",
+          "mastery_required": 10,
+          "passive": {
+            "effect": "counter_damage",
+            "value": 0.1
+          },
+          "skill_modifier": {
+            "damage_bonus": 0.08,
+            "cooldown_multiplier": 0.9
+          }
+        },
+        {
+          "id": "branch_ridge_sentinel",
+          "name": "Longguard",
+          "mastery_required": 20,
+          "passive": {
+            "effect": "reach_control",
+            "value": 0.1
+          },
+          "skill_modifier": {
+            "damage_bonus": 0.06,
+            "cooldown_multiplier": 0.95
+          }
+        }
+      ]
+    }
+  ]
+}
