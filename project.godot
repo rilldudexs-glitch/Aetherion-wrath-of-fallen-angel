@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Wayfarer Offline RPG Runtime"
-run/main_scene="res://scenes/runtime_test.tscn"
+run/main_scene="res://scenes/vertical_slice.tscn"
 
 [autoload]
 GameEvents="*res://runtime/game_events.gd"
