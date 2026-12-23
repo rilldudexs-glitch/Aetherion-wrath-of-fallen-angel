@@ -9,6 +9,7 @@ Status: early implementation scaffold; requires Godot 4.x import and device test
 - CutsceneController: presents campaign beats as lightweight subtitles with a visible skip button and keyboard skip input.
 - RuntimeBootstrap: checks required data files at startup.
 - scenes/runtime_test.tscn: temporary UI harness to simulate quest and region events.
+- scenes/vertical_slice.tscn and runtime/vertical_slice.gd: procedural 3D training field, capsule placeholder player, follow camera, keyboard movement, touch-direction buttons, and Old Watchfield discovery event.
 
 ## Wiring gameplay
 Call GameEvents.publish("defeat", enemy_id, 1) after a confirmed enemy defeat. Use interact, discover, activity, collect, or deliver as the event type for the matching validated gameplay action. Never publish on despawn, reset, or duplicate event callback.
@@ -19,6 +20,13 @@ Quest reward amounts are emitted via QuestRuntime.quest_reward_ready. Connect th
 
 ## Important limits
 - The runtime is a starter scaffold, not a finished game.
-- The test scene simulates events; it does not include the 3D player, world scenes, enemy AI, combat, or cutscene presentation.
+- The event test scene simulates events. The separate vertical slice adds a basic 3D player placeholder and graybox field, but still has no authored character, enemy AI, combat, or production world scenes.
 - Save files are local JSON in user://; production should migrate to the central versioned save service and add atomic temp-file replacement/checksum recovery.
 - Import and run with Godot 4.x. Android export templates, signing, performance profiling, and real-device tests remain outstanding.
+
+
+## 3D graybox vertical slice
+
+The project default scene is now `scenes/vertical_slice.tscn`. It creates its environment procedurally to avoid external asset dependencies and keep the first Android build small. The player is a capsule placeholder controlled with keyboard input or four touch-direction buttons. A DISCOVER button publishes the same `interact / landmark_old_watchfield` event used by `quest_frontier_intro`.
+
+The training field is deliberately small and uses simple meshes/collisions. This is a movement and event-wiring milestone only. It does not represent final art, final camera tuning, real combat, enemy behavior, or a complete playable quest loop. The implementation has not yet been imported or executed by Godot, so parser/runtime correctness and device performance are still unverified.
