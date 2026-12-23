@@ -1,0 +1,22 @@
+config_version=5
+
+[application]
+config/name="Wayfarer Offline RPG Runtime"
+run/main_scene="res://scenes/runtime_test.tscn"
+
+[autoload]
+GameEvents="*res://runtime/game_events.gd"
+QuestRuntime="*res://runtime/quest_runtime.gd"
+StoryRuntime="*res://runtime/story_runtime.gd"
+RuntimeBootstrap="*res://runtime/runtime_bootstrap.gd"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.055, 0.075, 0.095, 1)
+
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/stretch/mode="canvas_items"
