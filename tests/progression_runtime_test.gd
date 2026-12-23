@@ -9,7 +9,7 @@ func _initialize() -> void:
 
 func _run_tests() -> void:
 	_remove_save_files()
-	var runtime: Node = root.get_node_or_null("ProgressionRuntime")
+	var runtime: Variant = root.get_node_or_null("ProgressionRuntime")
 	if runtime == null:
 		_check(false, "ProgressionRuntime autoload is available to regression tests.")
 		quit(1)
