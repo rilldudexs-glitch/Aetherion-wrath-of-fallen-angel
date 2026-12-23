@@ -141,5 +141,68 @@
     "collectible_claim_persisted": true,
     "do_not_grant_reward_on_client_visual_only": true,
     "fast_travel_atomic": true
+  },
+  "treasure_chests": [
+    {
+      "id": "chest_watchfield_supply",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_old_watchfield",
+      "type": "regional",
+      "visibility": "visible",
+      "respawn": "daily",
+      "reward_table_id": "reward_chest_watchfield"
+    },
+    {
+      "id": "chest_lookout_hidden",
+      "region_id": "region_verdant_frontier",
+      "zone_id": "zone_lookout_ridge",
+      "type": "hidden",
+      "visibility": "hidden",
+      "respawn": "never",
+      "reward_table_id": "reward_chest_lookout_hidden"
+    },
+    {
+      "id": "chest_cinder_supply",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_cinder_bridge",
+      "type": "regional",
+      "visibility": "visible",
+      "respawn": "daily",
+      "reward_table_id": "reward_chest_cinder"
+    },
+    {
+      "id": "chest_skyforge_hidden",
+      "region_id": "region_ashen_highlands",
+      "zone_id": "zone_skyforge",
+      "type": "hidden",
+      "visibility": "hidden",
+      "respawn": "never",
+      "reward_table_id": "reward_chest_skyforge_hidden"
+    },
+    {
+      "id": "chest_moonhaven_supply",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_glasswood",
+      "type": "regional",
+      "visibility": "visible",
+      "respawn": "daily",
+      "reward_table_id": "reward_chest_moonhaven"
+    },
+    {
+      "id": "chest_starfall_hidden",
+      "region_id": "region_lunaris_reach",
+      "zone_id": "zone_starfall_cliffs",
+      "type": "hidden",
+      "visibility": "hidden",
+      "respawn": "never",
+      "reward_table_id": "reward_chest_starfall_hidden"
+    }
+  ],
+  "chest_rules": {
+    "interaction_radius_m": 2.5,
+    "hidden_chests_require_discovery": true,
+    "one_claim_per_respawn_cycle": true,
+    "daily_reset_timezone": "UTC",
+    "dungeon_chests_require_active_run_id": true
   }
 }
