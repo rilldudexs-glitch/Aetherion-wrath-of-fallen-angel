@@ -88,3 +88,8 @@ Mobile movement uses a circular virtual joystick supporting 360-degree input, wi
 ## Sailor Piece pattern adaptation
 
 Research patterns have been translated into original, offline-first Aetherion system contracts. See [Adaptation Workspace](docs/sailor-piece-adaptation/README.md), [Systems Adaptation Matrix](docs/sailor-piece-adaptation/systems-adaptation-matrix.md), and [Implementation Backlog](docs/sailor-piece-adaptation/implementation-backlog.md). These are design specifications, not a claim that every system is implemented in the runtime.
+
+
+### Combined combat, encounter, and mobile optimization batch
+
+The current vertical slice now includes capped damage/impact feedback, small camera shake, one-shot skill and counter synergies, three Field Stalker attack timings, an elite Quiet Shrine final wave, and a three-phase Shrine Guardian encounter. An offline Greenwake Field Patrol event can be started from the FIELD EVENT control after its prerequisite quest is claimed; Field Stalker defeats advance the event and its completion reward is keyed per run. New performance preset data targets low-end Android, and the graybox directional light has real-time shadows disabled. See [Combined Implementation Batch](docs/phase-1-8-implementation.md) for the exact scope and limitations. These changes are source-level implementations and still require Godot CI and Redmi 7 device validation.
