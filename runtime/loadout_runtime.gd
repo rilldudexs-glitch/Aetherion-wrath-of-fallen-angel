@@ -189,6 +189,15 @@ func awaken_weapon(item_id: String) -> Dictionary:
 	loadout_changed.emit()
 	return {"ok": true, "stage": int(quote.next_stage), "message": "Weapon awakening berhasil."}
 
+func get_awakening_skill_damage_multiplier(item_id: String) -> float:
+	var stage_index := int(awakening_stages.get(item_id, 0))
+	if stage_index <= 0:
+		return 1.0
+	var stages: Array = _get_awakening_data().get("stages", [])
+	if stage_index > stages.size():
+		return 1.0
+	return float(stages[stage_index - 1].get("bonus", {}).get("skill_damage_multiplier", 1.0))
+
 func get_weapon_awakening_passive(item_id: String) -> Dictionary:
 	if not awakening_catalog.has(item_id) or int(awakening_stages.get(item_id, 0)) <= 0:
 		return {"active": false}
