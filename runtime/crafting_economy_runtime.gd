@@ -86,9 +86,12 @@ func get_recipe_quote(recipe_id: String) -> Dictionary:
 		return {"ok": false, "reason": "Resep tidak ditemukan."}
 	var recipe: Dictionary = recipe_catalog[recipe_id]
 	var inputs: Array = recipe.get("inputs", recipe.get("ingredients", []))
-	var output: Dictionary = recipe.get("output", {})
-	if output.is_empty() and recipe.has("output"):
-		output = {"equipment_id": str(recipe.output), "count": 1}
+	var raw_output: Variant = recipe.get("output", {})
+	var output: Dictionary = {}
+	if raw_output is Dictionary:
+		output = raw_output
+	elif raw_output is String:
+		output = {"equipment_id": str(raw_output), "count": 1}
 	var requirements: Dictionary = recipe.get("requirements", {})
 	if ProgressionRuntime.level < int(requirements.get("player_level", 1)):
 		return {"ok": false, "reason": "Level belum memenuhi syarat resep."}
