@@ -82,18 +82,40 @@
   },
   "set_bonuses": [
     {
-      "id": "set_watchfield_2",
-      "set_id": "set_watchfield",
+      "id": "wayfarer_2",
+      "set_id": "set_wayfarer",
       "pieces": 2,
-      "effect": "max_health",
-      "value": 0.04
+      "effect": "stat_bonus",
+      "stat": "vitality",
+      "value": 3,
+      "display": "Vitality +3"
     },
     {
-      "id": "set_ashen_3",
-      "set_id": "set_ashen",
+      "id": "wayfarer_3",
+      "set_id": "set_wayfarer",
       "pieces": 3,
-      "effect": "fire_resistance",
-      "value": 0.08
+      "effect": "stat_bonus",
+      "stat": "defense",
+      "value": 5,
+      "display": "Defense +5"
+    },
+    {
+      "id": "emberwatch_2",
+      "set_id": "set_emberwatch",
+      "pieces": 2,
+      "effect": "stat_bonus",
+      "stat": "power",
+      "value": 4,
+      "display": "Power +4"
+    },
+    {
+      "id": "emberwatch_3",
+      "set_id": "set_emberwatch",
+      "pieces": 3,
+      "effect": "stat_bonus",
+      "stat": "technique",
+      "value": 5,
+      "display": "Technique +5"
     }
   ],
   "economy": {
