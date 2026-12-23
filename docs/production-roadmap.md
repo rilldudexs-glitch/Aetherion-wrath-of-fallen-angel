@@ -51,6 +51,7 @@ This roadmap covers the original offline 3D action RPG. Research references are 
 ## Phase 5 — Post-Release and Expansion
 **Goal:** expand the finished offline game without destabilizing the core campaign.
 - [x] Define offline endgame modes, collection categories, local records, and bounded difficulty scaling in `data/endgame.json`.
+- [x] Add a local endgame record runtime for highest floors, best clear times, medals, and clear flags with backup-aware persistence.
 - [ ] Implement Echo Tower checkpoint/resume and local highest-floor records.
 - [ ] Implement Resonance Rift timed trial and local best-time records.
 - [ ] Implement mastery-family challenges and medal records.
