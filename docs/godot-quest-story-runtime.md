@@ -29,11 +29,18 @@ Quest reward amounts are emitted via QuestRuntime.quest_reward_ready. Connect th
 
 The project default scene is now `scenes/vertical_slice.tscn`. It creates its environment procedurally to avoid external asset dependencies and keep the first Android build small. The player is a capsule placeholder controlled with keyboard input or four touch-direction buttons. A DISCOVER button publishes the same `interact / landmark_old_watchfield` event used by `quest_frontier_intro`.
 
-The training field is deliberately small and uses simple meshes/collisions. This is a movement and event-wiring milestone only. It does not represent final art, final camera tuning, real combat, enemy behavior, or a complete playable quest loop. The implementation has not yet been imported or executed by Godot, so parser/runtime correctness and device performance are still unverified.
+The training field is deliberately small and uses simple meshes/collisions. This is a small graybox milestone. It does not represent final art, final camera tuning, production combat, or a complete playable quest loop. The implementation has not yet been imported or executed by Godot, so parser/runtime correctness and device performance are still unverified.
 
 
 ## Combat and enemy graybox
 
-The vertical slice now creates a primitive humanoid player silhouette with a visible training blade and a single Field Stalker. The player can move, jump, dodge, and perform a short-range directional light attack. The Field Stalker approaches within a limited radius, telegraphs its attack before resolving damage, then enters recovery. Player HP and enemy HP are shown in the HUD. Defeating the enemy emits `GameEvents.publish("defeat", "enemy_field_stalker")`, which matches the first watchfield combat quest's objective target.
+The vertical slice now creates a primitive humanoid player silhouette with a visible training blade and a single Field Stalker. The player can move, jump, dodge, perform a three-step light combo, and use a separate heavy strike. Hits apply prototype knockback and brief enemy hit-stun. The Field Stalker approaches within a limited radius, telegraphs its attack before resolving damage, then enters recovery. Player HP and enemy HP are shown in the HUD. Defeating the enemy emits `GameEvents.publish("defeat", "enemy_field_stalker")`, which matches the first watchfield combat quest's objective target.
 
-This is not the final character rig, animation system, or full combat framework. Movement/attack motion is procedural placeholder animation; there are no imported models, skeletons, combo chains, lock-on, hitbox animation tracks, loot rewards, or production death/respawn flow. Balance and performance are untested in Godot and on Android.
+This is not the final character rig, animation system, or full combat framework. Movement/attack motion is procedural placeholder animation; there are no imported models, skeletons, lock-on, hitbox animation tracks, production loot tables, full inventory UI, or production death/respawn flow. The progression runtime grants quest rewards and a simple Field Stalker test reward, saving level, EXP, Silver Marks, and basic item stacks locally. Balance and performance are untested in Godot and on Android.
+
+
+## Combo and progression runtime
+
+`ProgressionRuntime` is registered as an autoload after `QuestRuntime`. It loads item stack limits from `data/items-materials.json`, persists progression in `user://progression_state.json`, and receives `quest_reward_ready`. The vertical slice grants a fixed prototype Field Stalker reward (12 EXP, 2–4 Silver Marks, one Woven Fiber) per defeat. Light attacks chain up to three hits; heavy attack is separate. The HUD reads live level/EXP/currency values.
+
+Known prototype limits: no inventory UI, equipment management, overflow claim queue, authored weighted drop-table execution, attribute spending, or full reward transaction journal. The code has not yet been compiled or run by Godot in this environment.
