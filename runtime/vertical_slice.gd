@@ -1055,10 +1055,10 @@ func _update_quest_tracker() -> void:
 		if state == "completed":
 			quest_tracker_label.text = "QUEST COMPLETE  •  Return to Mira in Hearthstead to claim your reward."
 			return
-	for quest_value in quest_ids:
-		var quest_id := str(quest_value)
-		var quest: Dictionary = QuestRuntime.get_quest(quest_id)
-		if str(quest.get("giver_npc_id", "")) == "npc_hub_guide" and QuestRuntime.get_state(quest_id) == "available":
+	for candidate_value in quest_ids:
+		var candidate_id := str(candidate_value)
+		var candidate_quest: Dictionary = QuestRuntime.get_quest(candidate_id)
+		if str(candidate_quest.get("giver_npc_id", "")) == "npc_hub_guide" and QuestRuntime.get_state(candidate_id) == "available":
 			quest_tracker_label.text = "NEXT TASK  •  Talk to Mira in Hearthstead."
 			return
 	quest_tracker_label.text = "QUEST  •  No active task. Return to Mira when you're ready."
