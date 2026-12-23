@@ -438,7 +438,7 @@ func _build_hud() -> void:
 	_add_action_button(layer, "ATTACK", Vector2(-170, -75), _request_attack)
 	_add_action_button(layer, "HEAVY", Vector2(-310, -75), _request_heavy)
 	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)
-\t_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
+	_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
 	discover.position = Vector2(-170, -10)
@@ -514,11 +514,15 @@ func _refresh_inventory_panel() -> void:
 		attribute_text.text = ProgressionRuntime.get_attribute_summary()
 
 func _equip_starter_blade() -> void:
-\tLoadoutRuntime.equip("gear_wayfarer_blade")
-\t_refresh_inventory_panel()\n\nfunc _unlock_and_cast_rising_arc() -> void:
-\tLoadoutRuntime.unlock_skill("skill_rising_arc")
-\t_try_cast_skill()
-\t_refresh_inventory_panel()\n\nfunc _request_skill() -> void:
+	LoadoutRuntime.equip("gear_wayfarer_blade")
+	_refresh_inventory_panel()
+
+func _unlock_and_cast_rising_arc() -> void:
+	LoadoutRuntime.unlock_skill("skill_rising_arc")
+	_try_cast_skill()
+	_refresh_inventory_panel()
+
+func _request_skill() -> void:
 	skill_requested = true
 
 func _try_cast_skill() -> void:
