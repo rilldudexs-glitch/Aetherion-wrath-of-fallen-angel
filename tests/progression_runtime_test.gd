@@ -45,6 +45,31 @@ func _run_tests() -> void:
 	_check(not known_item_id.is_empty() and int(runtime.inventory.get(known_item_id, 0)) == 2, "Backup recovery restores inventory counts.")
 	_check(not FileAccess.file_exists(SAVE_PATH + ".tmp"), "Completed save operations leave no temporary file behind.")
 
+	# Simulate a quest claim being retried after the progression save committed
+	# but before the separate quest-state save completed.
+	runtime.level = 1
+	runtime.current_exp = 0
+	runtime.total_exp = 0
+	runtime.currency = 0
+	runtime.attribute_points = 0
+	runtime.skill_points = 0
+	runtime.inventory = {}
+	runtime.pending_claims = {}
+	runtime.applied_reward_ids.clear()
+	var first_grant: bool = runtime.apply_quest_reward("regression_quest", 40, 25, [known_item_id])
+	_check(first_grant, "A new quest reward is granted once.")
+	var saved_currency := int(runtime.currency)
+	var saved_exp := int(runtime.total_exp)
+	var saved_item_count := int(runtime.inventory.get(known_item_id, 0))
+	runtime.currency = 0
+	runtime.total_exp = 0
+	runtime.inventory = {}
+	runtime.applied_reward_ids.clear()
+	runtime._load_save()
+	var retry_grant: bool = runtime.apply_quest_reward("regression_quest", 40, 25, [known_item_id])
+	_check(not retry_grant, "A quest reward retry is rejected after save recovery.")
+	_check(runtime.currency == saved_currency and runtime.total_exp == saved_exp and int(runtime.inventory.get(known_item_id, 0)) == saved_item_count, "A retried quest claim does not duplicate currency, EXP, or items.")
+
 	_remove_save_files()
 	if failures == 0:
 		print("PROGRESSION_RUNTIME_TESTS: PASS")
