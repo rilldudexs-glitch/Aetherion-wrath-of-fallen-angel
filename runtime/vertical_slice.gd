@@ -751,9 +751,14 @@ func _refresh_npc_panel() -> void:
 			var active_label := Label.new()
 			active_label.text = "ACTIVE  •  %s  (%d/%d)" % [quest_name, current, required]
 			npc_quest_list.add_child(active_label)
+		elif state == "completed":
+			var claim_button := Button.new()
+			claim_button.text = "CLAIM REWARD  •  " + quest_name
+			claim_button.pressed.connect(_claim_npc_quest.bind(quest_id))
+			npc_quest_list.add_child(claim_button)
 		else:
 			var done_label := Label.new()
-			done_label.text = "COMPLETED  •  " + quest_name
+			done_label.text = "CLAIMED  •  " + quest_name
 			npc_quest_list.add_child(done_label)
 	if visible_count == 0:
 		var empty_label := Label.new()
@@ -766,6 +771,14 @@ func _accept_npc_quest(quest_id: String) -> void:
 		npc_dialogue_label.text = "Good. Check your quest progress, then return when the task is complete."
 	else:
 		status_label.text = "Quest requirements are not met."
+	_refresh_npc_panel()
+
+func _claim_npc_quest(quest_id: String) -> void:
+	if QuestRuntime.claim_quest(quest_id):
+		status_label.text = "Quest reward claimed: %s" % quest_id.trim_prefix("quest_").replace("_", " ").capitalize()
+		npc_dialogue_label.text = "Well done. Your reward is yours. I'll have another task when you're ready."
+	else:
+		status_label.text = "There is no reward ready for this quest."
 	_refresh_npc_panel()
 
 func _on_quest_state_changed(_quest_id: String, _state: String) -> void:
