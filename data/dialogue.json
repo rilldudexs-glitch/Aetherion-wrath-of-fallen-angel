@@ -341,6 +341,65 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dialog_kael_rival",
+      "npc_id": "npc_wayfarer_rival",
+      "start_node": "kael_first_meet",
+      "conditions": [
+        "region_unlocked:region_lunaris_reach"
+      ],
+      "nodes": [
+        {
+          "id": "kael_first_meet",
+          "speaker": "npc",
+          "text": "You followed the same signal I did. Don't mistake that for us having the same goal. The islands are connected by more than old sailing charts.",
+          "options": [
+            {
+              "text": "Who are you?",
+              "next": "kael_identity"
+            },
+            {
+              "text": "What are you searching for?",
+              "next": "kael_motive"
+            },
+            {
+              "text": "We'll meet again.",
+              "action": "close"
+            }
+          ]
+        },
+        {
+          "id": "kael_identity",
+          "speaker": "npc",
+          "text": "Kael Veyr. I travel light, keep my own counsel, and dislike being treated like somebody's rival.",
+          "options": [
+            {
+              "text": "That sounds exactly like a rival.",
+              "next": "kael_motive"
+            },
+            {
+              "text": "Until next time.",
+              "action": "close"
+            }
+          ]
+        },
+        {
+          "id": "kael_motive",
+          "speaker": "npc",
+          "text": "The old chart describes a current beneath the islands. I need to know what broke it before someone turns its power into a weapon. If you reach the observatory first, read the records—not just the glowing parts.",
+          "options": [
+            {
+              "text": "I'll decide for myself.",
+              "action": "set_story_choice:choice_kael_trust=independent"
+            },
+            {
+              "text": "Maybe we can work together.",
+              "action": "set_story_choice:choice_kael_trust=cooperate"
+            }
+          ]
+        }
+      ]
     }
   ],
   "service_interactions": [
@@ -369,7 +428,8 @@
     "board_action_must_resolve_board_id": true,
     "allowed_extension_actions": [
       "open_faction_panel",
-      "open_faction_quest_board"
+      "open_faction_quest_board",
+      "set_story_choice"
     ]
   }
 }
