@@ -74,3 +74,8 @@ The vertical slice now includes an enclosed Quiet Shrine arena reachable from th
 ### Greenwake open-world starter area
 
 The graybox has been refocused around the open-world loop: Hearthstead starter village, a visible road leading toward Meadow Path and Old Watchfield, simple low-cost village houses and tree clusters, and a larger walkable ground footprint. The HUD reports the current broad zone (Hearthstead, Meadow Path, Old Watchfield, Stonewake approach, or Greenwake wilds). The Shrine Trial remains an optional activity control rather than the main world progression. This is still a single-scene prototype with placeholder geometry; the other islands, real NPC interactions, streaming, boats, and production assets are not implemented in the runtime yet. No Godot compile or Android device test has been performed.
+
+### First Hearthstead NPC and quest interaction
+
+Hearthstead now has Mira, the Frontier Guide, as a visible NPC with a proximity-gated TALK interaction. Her panel reads the existing quest catalog and shows available, active, and completed quests assigned to her. Players can accept eligible quests directly from her; quest progress and completion continue to use the existing offline QuestRuntime and reward pipeline. The first loop is intended to be: talk to Mira, accept the frontier introduction, discover Old Watchfield, then return for the next task. This is still a graybox NPC and simple UI interaction; authored dialogue, voiced lines, full quest journal/map markers, and Godot/device validation remain future work.
+
