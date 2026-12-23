@@ -65,6 +65,11 @@ var ultimate_meter := 0.0
 var combat_state_label: Label
 var skill_key_was_down := false
 var heavy_key_was_down := false
+var heavy_charge := 0.0
+var heavy_charge_ready := false
+var dodge_counter_timer := 0.0
+var weapon_swap_cooldown := 0.0
+var current_weapon_family := "blade"
 var combo_step := 0
 var combo_window := 0.0
 var enemy_hit_stun := 0.0
@@ -366,6 +371,8 @@ func _update_player(delta: float) -> void:
 	attack_anim = maxf(0.0, attack_anim - delta)
 	dodge_timer = maxf(0.0, dodge_timer - delta)
 	guard_timer = maxf(0.0, guard_timer - delta)
+	dodge_counter_timer = maxf(0.0, dodge_counter_timer - delta)
+	weapon_swap_cooldown = maxf(0.0, weapon_swap_cooldown - delta)
 	enemy_stagger_timer = maxf(0.0, enemy_stagger_timer - delta)
 	boss_stagger_timer = maxf(0.0, boss_stagger_timer - delta)
 	var input_vector := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
@@ -409,8 +416,19 @@ func _update_player(delta: float) -> void:
 	ultimate_key_was_down = ultimate_key_down
 	ultimate_requested = false
 	var heavy_key_down := Input.is_key_pressed(KEY_K)
-	if heavy_requested or (heavy_key_down and not heavy_key_was_down):
-		_try_heavy_attack()
+	if heavy_key_down:
+		heavy_charge = minf(1.25, heavy_charge + delta)
+		if heavy_charge >= 0.65 and not heavy_charge_ready:
+			heavy_charge_ready = true
+			status_label.text = "HEAVY CHARGED — release to strike"
+	elif heavy_key_was_down:
+		_try_heavy_attack(heavy_charge)
+		heavy_charge = 0.0
+		heavy_charge_ready = false
+	if heavy_requested:
+		_try_heavy_attack(0.0)
+		heavy_charge = 0.0
+		heavy_charge_ready = false
 	heavy_key_was_down = heavy_key_down
 	heavy_requested = false
 	player.move_and_slide()
@@ -441,45 +459,104 @@ func _start_dodge(direction: Vector3) -> void:
 		dodge_direction = -player.global_basis.z
 	player.velocity.x = dodge_direction.x * 10.0
 	player.velocity.z = dodge_direction.z * 10.0
+	dodge_counter_timer = 0.72
+
+func _get_weapon_profile() -> Dictionary:
+	var equipped_id := str(LoadoutRuntime.equipped.get("weapon", "gear_wayfarer_blade"))
+	match equipped_id:
+		"gear_emberwatch_edge":
+			return {"family": "greatblade", "chain": 2, "damage": [27.0, 39.0], "cooldown": 0.38, "window": 1.05, "reach": 2.75, "break": [18.0, 27.0], "heavy": 52.0, "heavy_break": 48.0, "heavy_reach": 3.0}
+		"gear_ridge_polearm":
+			return {"family": "polearm", "chain": 3, "damage": [19.0, 22.0, 34.0], "cooldown": 0.29, "window": 0.94, "reach": 3.15, "break": [11.0, 14.0, 23.0], "heavy": 39.0, "heavy_break": 32.0, "heavy_reach": 3.8}
+		_:
+			return {"family": "blade", "chain": 3, "damage": [20.0, 23.0, 30.0], "cooldown": 0.24, "window": 0.88, "reach": 2.35, "break": [9.0, 13.0, 18.0], "heavy": 36.0, "heavy_break": 28.0, "heavy_reach": 2.65}
 
 func _try_player_attack() -> void:
-	if attack_cooldown > 0.0:
+	if attack_cooldown > 0.0 or weapon_swap_cooldown > 0.0:
 		return
+	var profile := _get_weapon_profile()
+	var chain_length := int(profile.get("chain", 3))
 	if combo_window <= 0.0:
 		combo_step = 0
-	combo_step = mini(combo_step + 1, 3)
-	combo_window = 0.82
-	attack_cooldown = 0.24
-	attack_anim = 0.24
-	attack_anim_total = 0.24
+	combo_step = mini(combo_step + 1, chain_length)
+	combo_window = float(profile.get("window", 0.88))
+	attack_cooldown = float(profile.get("cooldown", 0.24))
+	attack_anim = 0.27 if str(profile.family) == "greatblade" else 0.24
+	attack_anim_total = attack_anim
 	attack_style = combo_step
 	var airborne := not player.is_on_floor()
-	var damage: float = [20.0, 23.0, 30.0][combo_step - 1]
+	var damage: float = float(profile.damage[combo_step - 1])
+	var break_power: float = float(profile.break[combo_step - 1])
+	var reach := float(profile.reach)
 	if airborne:
 		damage *= 1.25
+		break_power *= 1.15
+		reach += 0.2
 		attack_style = 5
+	var counter_bonus := 1.0
+	if dodge_counter_timer > 0.0:
+		counter_bonus = 1.35
+		dodge_counter_timer = 0.0
 	var mastery_bonus := MasteryRuntime.get_equipped_weapon_effect("light_damage")
 	var branch_passive := WeaponSkillRuntime.get_selected_branch_passive()
 	if str(branch_passive.get("effect", "")) == "light_damage":
 		mastery_bonus += float(branch_passive.get("value", 0.0))
-	_apply_player_hit(damage * (1.0 + mastery_bonus), 2.0 + float(combo_step) * 0.35, 9.0 + float(combo_step) * 4.0)
-	status_label.text = "Combo %d / 3  •  %d damage" % [combo_step, int(damage)]
+	_apply_player_hit(damage * (1.0 + mastery_bonus) * counter_bonus, 2.0 + float(combo_step) * 0.35, break_power * counter_bonus, reach)
+	if combo_step == chain_length and not airborne and str(profile.family) != "greatblade":
+		if enemy != null and not enemy_defeated and enemy.global_position.distance_to(player.global_position) <= reach + 0.3:
+			enemy.velocity.y = maxf(enemy.velocity.y, 3.0)
+			enemy_hit_stun = maxf(enemy_hit_stun, 0.38)
+	status_label.text = "%s combo %d/%d%s" % [str(profile.family).capitalize(), combo_step, chain_length, " • dodge counter" if counter_bonus > 1.0 else ""]
 
-func _try_heavy_attack() -> void:
-	if attack_cooldown > 0.0:
+func _try_heavy_attack(charge_seconds: float = 0.0) -> void:
+	if attack_cooldown > 0.0 or weapon_swap_cooldown > 0.0:
 		return
 	combo_step = 0
 	combo_window = 0.0
-	attack_cooldown = 0.78
-	attack_anim = 0.42
-	attack_anim_total = 0.42
+	var profile := _get_weapon_profile()
+	var charge_scale := 1.0 + clampf(charge_seconds / 1.25, 0.0, 1.0) * 0.65
+	attack_cooldown = 0.88 if charge_seconds >= 0.65 else 0.72
+	attack_anim = 0.48
+	attack_anim_total = 0.48
 	attack_style = 4
 	var heavy_bonus := MasteryRuntime.get_equipped_weapon_effect("heavy_damage")
 	var branch_passive := WeaponSkillRuntime.get_selected_branch_passive()
 	if str(branch_passive.get("effect", "")) == "heavy_damage":
 		heavy_bonus += float(branch_passive.get("value", 0.0))
-	_apply_player_hit(36.0 * (1.0 + heavy_bonus), 4.8, 28.0)
-	status_label.text = "Heavy strike  •  mastery enhanced"
+	var damage := float(profile.heavy) * charge_scale
+	var break_power := float(profile.heavy_break) * charge_scale
+	var counter_scale := 1.0
+	if dodge_counter_timer > 0.0:
+		counter_scale = 1.2
+		dodge_counter_timer = 0.0
+	_apply_player_hit(damage * (1.0 + heavy_bonus) * counter_scale, 4.8, break_power * counter_scale, float(profile.heavy_reach))
+	status_label.text = "%s heavy%s" % [str(profile.family).capitalize(), " • charged" if charge_seconds >= 0.65 else ""]
+ 
+func _cycle_weapon() -> void:
+	if attack_anim > 0.0 or dodge_timer > 0.0 or weapon_swap_cooldown > 0.0:
+		status_label.text = "Weapon swap: finish current action first."
+		return
+	var candidates: Array[String] = []
+	for item_value in LoadoutRuntime.owned_equipment:
+		var item_id := str(item_value)
+		var definition: Dictionary = LoadoutRuntime.equipment_catalog.get(item_id, {})
+		if str(definition.get("slot", "")) == "weapon" and ProgressionRuntime.level >= int(definition.get("level_requirement", 1)):
+			candidates.append(item_id)
+	candidates.sort()
+	if candidates.size() < 2:
+		status_label.text = "No second weapon owned yet."
+		return
+	var current := str(LoadoutRuntime.equipped.get("weapon", ""))
+	var index := candidates.find(current)
+	var next_id := candidates[(index + 1) % candidates.size()]
+	if LoadoutRuntime.equip(next_id):
+		weapon_swap_cooldown = 0.32
+		attack_anim = 0.22
+		attack_anim_total = 0.22
+		attack_style = 6
+		combo_step = 0
+		combo_window = 0.0
+		status_label.text = "Weapon equipped: %s" % str(LoadoutRuntime.equipment_catalog[next_id].get("name", next_id))
 
 func _apply_player_hit(damage: float, knockback: float, break_power: float = 10.0, reach: float = PLAYER_ATTACK_RANGE, includes_melee_bonus: bool = false) -> void:
 	if enemy_defeated:
@@ -779,7 +856,7 @@ func _build_hud() -> void:
 	health_label.add_theme_font_size_override("font_size", 16)
 	layer.add_child(health_label)
 	status_label = Label.new()
-	status_label.text = "Move • Attack J • Heavy K • Dodge Shift • Parry G • Ultimate L"
+	status_label.text = "Move • Attack J • Hold K heavy • Dodge Shift • Parry G • Ultimate L • Swap button"
 	status_label.position = Vector2(20, 88)
 	status_label.add_theme_font_size_override("font_size", 14)
 	layer.add_child(status_label)
@@ -803,6 +880,7 @@ func _build_hud() -> void:
 	_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
 	_add_action_button(layer, "PARRY", Vector2(-450, -140), _request_parry)
 	_add_action_button(layer, "ULTIMATE", Vector2(-450, -205), _request_ultimate)
+	_add_action_button(layer, "SWAP", Vector2(-450, -75), _cycle_weapon)
 	_add_action_button(layer, "SHRINE TRIAL", Vector2(-470, -75), _start_dungeon)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
