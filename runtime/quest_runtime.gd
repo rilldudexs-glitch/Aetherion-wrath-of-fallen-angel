@@ -123,21 +123,88 @@ func claim_quest(quest_id: String) -> bool:
 	return true
 
 func _load_save() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
-		return
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var parsed: Variant = _read_save_payload(SAVE_PATH)
+	if not parsed is Dictionary and FileAccess.file_exists(SAVE_PATH + ".bak"):
+		parsed = _read_save_payload(SAVE_PATH + ".bak")
+		if parsed is Dictionary:
+			push_warning("Quest save recovered from backup.")
 	if not parsed is Dictionary:
-		push_warning("Quest save invalid; starting with fresh quest progress.")
+		if FileAccess.file_exists(SAVE_PATH) or FileAccess.file_exists(SAVE_PATH + ".bak"):
+			push_warning("Quest save and backup are invalid; starting with fresh quest progress.")
 		return
-	active_ids.assign(parsed.get("active_quest_ids", []))
-	completed_ids.assign(parsed.get("completed_quest_ids", []))
-	claimed_ids.assign(parsed.get("claimed_quest_ids", parsed.get("completed_quest_ids", [])))
-	objective_progress = parsed.get("objective_progress", {})
-	for quest_id in active_ids.duplicate():
-		if not quest_by_id.has(quest_id):
-			active_ids.erase(quest_id)
+
+	active_ids = _sanitize_quest_ids(parsed.get("active_quest_ids", []))
+	completed_ids = _sanitize_quest_ids(parsed.get("completed_quest_ids", []))
+	claimed_ids = _sanitize_quest_ids(parsed.get("claimed_quest_ids", parsed.get("completed_quest_ids", [])))
+	for quest_id in claimed_ids:
+		if not completed_ids.has(quest_id):
+			completed_ids.append(quest_id)
+	for quest_id in completed_ids:
+		active_ids.erase(quest_id)
+
+	objective_progress.clear()
+	var saved_progress: Variant = parsed.get("objective_progress", {})
+	if saved_progress is Dictionary:
+		for key in saved_progress:
+			var quest_id := str(key)
+			if not active_ids.has(quest_id):
+				continue
+			var quest: Dictionary = quest_by_id.get(quest_id, {})
+			var required := maxi(1, int(quest.get("target_count", 1)))
+			objective_progress[quest_id] = clampi(int(saved_progress[key]), 0, required)
+
+func _read_save_payload(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else null
+
+func _sanitize_quest_ids(value: Variant) -> Array[String]:
+	var result: Array[String] = []
+	if not value is Array:
+		return result
+	for entry in value:
+		var quest_id := str(entry)
+		if quest_by_id.has(quest_id) and not result.has(quest_id):
+			result.append(quest_id)
+	return result
 
 func _save() -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify({"active_quest_ids":active_ids,"completed_quest_ids":completed_ids,"claimed_quest_ids":claimed_ids,"objective_progress":objective_progress}))
+	var payload := JSON.stringify({
+		"active_quest_ids": active_ids,
+		"completed_quest_ids": completed_ids,
+		"claimed_quest_ids": claimed_ids,
+		"objective_progress": objective_progress
+	})
+	var temp_path := SAVE_PATH + ".tmp"
+	var file := FileAccess.open(temp_path, FileAccess.WRITE)
+	if file == null:
+		push_error("Could not open temporary quest save.")
+		return
+	file.store_string(payload)
+	file.flush()
+	var write_error: Error = file.get_error()
+	file = null
+	if write_error != OK or not _read_save_payload(temp_path) is Dictionary:
+		push_error("Temporary quest save failed verification.")
+		return
+
+	var save_absolute := ProjectSettings.globalize_path(SAVE_PATH)
+	var temp_absolute := ProjectSettings.globalize_path(temp_path)
+	var backup_absolute := ProjectSettings.globalize_path(SAVE_PATH + ".bak")
+	if FileAccess.file_exists(backup_absolute):
+		var remove_error := DirAccess.remove_absolute(backup_absolute)
+		if remove_error != OK:
+			push_error("Could not rotate quest save backup.")
+			return
+	var had_previous := FileAccess.file_exists(save_absolute)
+	if had_previous:
+		var backup_error := DirAccess.rename_absolute(save_absolute, backup_absolute)
+		if backup_error != OK:
+			push_error("Could not preserve previous quest save.")
+			return
+	var replace_error := DirAccess.rename_absolute(temp_absolute, save_absolute)
+	if replace_error != OK:
+		if had_previous:
+			DirAccess.rename_absolute(backup_absolute, save_absolute)
+		push_error("Could not replace quest save.")
