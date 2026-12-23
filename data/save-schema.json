@@ -31,7 +31,8 @@
     "sea_travel_state",
     "world_secret_state",
     "faction_state",
-    "faction_quest_state"
+    "faction_quest_state",
+    "story_campaign_state"
   ],
   "player": {
     "fields": [
@@ -209,5 +210,19 @@
       "objective_progress",
       "claimed_reward_keys"
     ]
+  },
+  "story_campaign_state": {
+    "fields": [
+      "active_chapter_id",
+      "completed_chapter_ids",
+      "story_flags",
+      "story_choice_values",
+      "seen_cutscene_ids",
+      "rival_relationship_state",
+      "ending_variant_id",
+      "campaign_completion_flag"
+    ],
+    "persistence": "local_save",
+    "choice_policy": "choices alter dialogue and ending presentation only; never permanently block main progression"
   }
 }
