@@ -550,7 +550,7 @@ func _defeat_boss() -> void:
 	boss_hp_label.visible = false
 	boss_active = false
 	ProgressionRuntime.award_boss_clear("boss_shrine_guardian")
-	MasteryRuntime.award_boss_clear("boss_shrine_guardian", "boss_shrine_guardian:" + str(ProgressionRuntime.reward_sequence) + ":" + str(Time.get_ticks_msec()))
+	MasteryRuntime.award_boss_clear("boss_shrine_guardian")
 	status_label.text = "Shrine Guardian defeated! First-clear rewards claimed."
 	await get_tree().create_timer(4.0).timeout
 	if dungeon_active:
