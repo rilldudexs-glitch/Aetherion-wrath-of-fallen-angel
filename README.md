@@ -44,3 +44,8 @@ The 3D vertical slice now includes a simple procedural humanoid placeholder with
 ### Combo combat and offline rewards update
 
 The graybox now has a three-step light combo (20 / 23 / 30 prototype damage), a separate heavy strike, enemy hit-stun/knockback, and keyboard/touch heavy-attack input. A new `ProgressionRuntime` receives quest rewards and grants Field Stalker test rewards (EXP, Silver Marks, and Woven Fiber), tracks level/EXP/currency/basic item stacks, and persists them locally in `user://progression_state.json`. The HUD displays level, EXP progress, and currency. These are early prototype systems: there is no full inventory screen, equipment UI, balanced drop table roll, or attribute allocation yet. The updated scripts have not been compiled or run in Godot in this environment.
+
+
+### Inventory, attributes, and data-driven loot
+
+The prototype now loads enemy-to-reward-table mappings from `data/enemies.json` and reward definitions from `data/reward-tables.json`. Enemy defeats grant the configured EXP, randomized currency range, guaranteed material ranges, and optional weighted item rolls. The inventory panel lists owned items and supports claiming overflow items from a pending-claims queue. Each level-up grants three attribute points; the BAG panel lets the player spend them on Vitality, Power, Technique, or Endurance. Progression, inventory, pending claims, and attributes are saved locally. This remains a prototype UI and reward implementation; transaction recovery, full inventory slot limits, gear/equipment screens, and Godot runtime validation remain outstanding.
