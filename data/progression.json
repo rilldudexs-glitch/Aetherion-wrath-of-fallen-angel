@@ -13,7 +13,9 @@
     "level_up": {
       "restore_health": true,
       "restore_energy": true,
-      "grant_attribute_points": 3
+      "grant_attribute_points": 3,
+      "grant_skill_points": 1,
+      "note": "Award once per level in the same progression transaction as attribute points."
     }
   },
   "attributes": [
