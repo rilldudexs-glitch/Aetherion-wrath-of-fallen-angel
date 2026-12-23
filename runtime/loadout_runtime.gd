@@ -217,7 +217,7 @@ func get_equipment_collection_summary() -> Dictionary:
 	return {"collections": result, "owned_total": owned_equipment.size(), "catalog_total": equipment_catalog.size()}
 
 func claim_equipment_collection_reward(collection_id: String) -> Dictionary:
-	var collections := _read_json("res://data/equipment-collections.json").get("collections", [])
+	var collections: Array = _read_json("res://data/equipment-collections.json").get("collections", [])
 	for collection in collections:
 		if str(collection.get("id", "")) != collection_id:
 			continue
