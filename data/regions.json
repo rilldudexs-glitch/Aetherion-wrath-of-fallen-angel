@@ -63,7 +63,12 @@
       ],
       "hub_id": "hub_moonhaven",
       "quest_ids": [
-        "quest_skyforge_echo"
+        "quest_skyforge_echo",
+        "quest_lunaris_chart",
+        "quest_glasswood_trace",
+        "quest_starfall_rival",
+        "quest_lunar_sanctum",
+        "quest_archon_final"
       ],
       "activity_ids": [
         "activity_lunar_archon"
