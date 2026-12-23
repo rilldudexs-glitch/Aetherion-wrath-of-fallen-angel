@@ -13,6 +13,9 @@ var boss_attack_pattern := 0
 var boss_pattern_timer := 0.0
 var boss_windup := 0.0
 var boss_reward_claimed := false
+var dungeon_active := false
+var dungeon_wave := 0
+var dungeon_total_waves := 3
 var player_arm: Node3D
 var enemy_arm: Node3D
 var sword: MeshInstance3D
@@ -98,6 +101,16 @@ func _build_world() -> void:
 	_add_block(Vector3(-10, 1.2, -7), Vector3(3, 2.4, 3), Color(0.52, 0.39, 0.25))
 	_add_block(Vector3(10, 0.8, -9), Vector3(4, 1.6, 4), Color(0.48, 0.48, 0.43))
 	_add_marker(Vector3(0, 0.1, -20), "OLD WATCHFIELD")
+	_add_dungeon_arena()
+
+func _add_dungeon_arena() -> void:
+	_add_block(Vector3(0, 0.1, -38), Vector3(20, 0.2, 28), Color(0.24, 0.25, 0.29))
+	_add_block(Vector3(-10, 2.5, -38), Vector3(1, 5, 28), Color(0.31, 0.32, 0.37))
+	_add_block(Vector3(10, 2.5, -38), Vector3(1, 5, 28), Color(0.31, 0.32, 0.37))
+	_add_block(Vector3(0, 2.5, -52), Vector3(20, 5, 1), Color(0.31, 0.32, 0.37))
+	_add_block(Vector3(-6, 0.8, -48), Vector3(2, 1.6, 2), Color(0.42, 0.39, 0.31))
+	_add_block(Vector3(6, 0.8, -48), Vector3(2, 1.6, 2), Color(0.42, 0.39, 0.31))
+	_add_marker(Vector3(0, 0.15, -27), "QUIET SHRINE — DUNGEON")
 
 func _material(tint: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -349,9 +362,114 @@ func _apply_player_hit(damage: float, knockback: float) -> void:
 		enemy.velocity = -facing * knockback
 		enemy_hit_stun = 0.28
 		if enemy_hp <= 0.0:
-			_defeat_enemy()
+			if boss_active:
+				_defeat_boss()
+			else:
+				_defeat_enemy()
 
-func _start_boss_trial() -> void:\n\tif boss_active:\n\t\tstatus_label.text = "The Shrine Guardian trial is already active."\n\t\treturn\n\tboss_active = true\n\tboss_phase = 1\n\tboss_phase_transitioned = false\n\tboss_reward_claimed = false\n\tenemy_defeated = false\n\tenemy_hp = boss_max_hp\n\tenemy.global_position = Vector3(2.5, 1.0, -5.0)\n\tenemy.scale = Vector3(1.45, 1.45, 1.45)\n\tenemy.visible = true\n\tenemy.set_physics_process(true)\n\tboss_pattern_timer = 1.2\n\tboss_windup = 0.0\n\tboss_hp_label.visible = true\n\tstatus_label.text = "SHRINE GUARDIAN — Trial started!"\n\t_update_boss_hp_label()\n\nfunc _update_boss_ai(delta: float) -> void:\n\tvar offset := player.global_position - enemy.global_position\n\tvar distance := offset.length()\n\tif distance > 0.05:\n\t\tenemy.rotation.y = atan2(-offset.normalized().x, -offset.normalized().z)\n\tboss_pattern_timer = maxf(0.0, boss_pattern_timer - delta)\n\tif boss_windup > 0.0:\n\t\tboss_windup = maxf(0.0, boss_windup - delta)\n\t\tif boss_windup <= 0.0:\n\t\t\tvar attack_range := 3.6 if boss_attack_pattern == 0 else 4.8\n\t\t\tif distance <= attack_range and dodge_timer <= 0.0:\n\t\t\t\tplayer_hp = maxf(0.0, player_hp - (18.0 if boss_phase == 1 else 24.0))\n\t\t\t\tstatus_label.text = "Guardian hit! Dodge the next telegraph."\n\t\t\telse:\n\t\t\t\tstatus_label.text = "Guardian attack missed."\n\t\t\tboss_pattern_timer = 1.0 if boss_phase == 1 else 0.72\n\telif boss_pattern_timer <= 0.0:\n\t\tboss_attack_pattern = (boss_attack_pattern + 1) % 2\n\t\tboss_windup = 0.9 if boss_phase == 1 else 0.68\n\t\tstatus_label.text = "GUARDIAN WINDUP: %s — DODGE!" % ("HEAVY SLAM" if boss_attack_pattern == 0 else "WIDE SWEEP")\n\tvar desired_speed := 1.8 if boss_phase == 1 else 2.6\n\tif distance > 2.5 and boss_windup <= 0.0:\n\t\tvar direction := offset.normalized()\n\t\tenemy.velocity.x = direction.x * desired_speed\n\t\tenemy.velocity.z = direction.z * desired_speed\n\telse:\n\t\tenemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 10.0 * delta)\n\t\tenemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 10.0 * delta)\n\tenemy.velocity.y -= GRAVITY * delta\n\tenemy.move_and_slide()\n\t_update_boss_hp_label()\n\nfunc _update_boss_hp_label() -> void:\n\tif boss_hp_label != null:\n\t\tboss_hp_label.text = "SHRINE GUARDIAN  •  PHASE %d  •  HP %d / %d" % [boss_phase, int(enemy_hp), int(boss_max_hp)]\n\nfunc _defeat_boss() -> void:\n\tif boss_reward_claimed:\n\t\treturn\n\tboss_reward_claimed = true\n\tenemy_defeated = true\n\tenemy.visible = false\n\tenemy.set_physics_process(false)\n\tboss_hp_label.visible = false\n\tboss_active = false\n\tProgressionRuntime.award_boss_clear("boss_shrine_guardian")\n\tstatus_label.text = "Shrine Guardian defeated! First-clear rewards claimed."\n\tawait get_tree().create_timer(5.0).timeout\n\tenemy.scale = Vector3.ONE\n\tenemy_hp = 60.0\n\tenemy.global_position = Vector3(2.5, 1.0, -5.0)\n\tenemy.visible = true\n\tenemy.set_physics_process(true)\n\tenemy_defeated = false\n\tboss_phase = 1\n\tboss_phase_transitioned = false\n\nfunc _defeat_enemy() -> void:
+func _start_dungeon() -> void:
+	if dungeon_active or boss_active:
+		status_label.text = "You are already inside the dungeon."
+		return
+	dungeon_active = true
+	dungeon_wave = 1
+	boss_active = false
+	boss_phase = 1
+	boss_phase_transitioned = false
+	boss_reward_claimed = false
+	enemy_defeated = false
+	enemy_hp = 60.0
+	enemy.scale = Vector3.ONE
+	enemy.global_position = Vector3(0, 1.0, -43.0)
+	enemy.visible = true
+	enemy.set_physics_process(true)
+	player.global_position = Vector3(0, 1.1, -29.0)
+	player.velocity = Vector3.ZERO
+	status_label.text = "QUIET SHRINE — Wave 1 / 3"
+
+func _advance_dungeon_wave() -> void:
+	if not dungeon_active:
+		return
+	dungeon_wave += 1
+	if dungeon_wave > dungeon_total_waves:
+		boss_active = true
+		boss_phase = 1
+		boss_phase_transitioned = false
+		enemy_defeated = false
+		enemy_hp = boss_max_hp
+		enemy.scale = Vector3(1.45, 1.45, 1.45)
+		enemy.global_position = Vector3(0, 1.0, -43.0)
+		enemy.visible = true
+		enemy.set_physics_process(true)
+		boss_pattern_timer = 1.2
+		boss_windup = 0.0
+		boss_hp_label.visible = true
+		status_label.text = "BOSS ROOM — SHRINE GUARDIAN"
+		_update_boss_hp_label()
+		return
+	enemy_defeated = false
+	enemy_hp = 60.0 + float(dungeon_wave - 1) * 15.0
+	enemy.global_position = Vector3(0, 1.0, -43.0)
+	enemy.visible = true
+	enemy.set_physics_process(true)
+	status_label.text = "QUIET SHRINE — Wave %d / %d" % [dungeon_wave, dungeon_total_waves]
+
+func _update_boss_ai(delta: float) -> void:
+	var offset := player.global_position - enemy.global_position
+	var distance := offset.length()
+	if distance > 0.05:
+	\tenemy.rotation.y = atan2(-offset.normalized().x, -offset.normalized().z)
+	boss_pattern_timer = maxf(0.0, boss_pattern_timer - delta)
+	if boss_windup > 0.0:
+	\tboss_windup = maxf(0.0, boss_windup - delta)
+	\tif boss_windup <= 0.0:
+	\t\tvar attack_range := 3.6 if boss_attack_pattern == 0 else 4.8
+	\t\tif distance <= attack_range and dodge_timer <= 0.0:
+	\t\t\tplayer_hp = maxf(0.0, player_hp - (18.0 if boss_phase == 1 else 24.0))
+	\t\t\tstatus_label.text = "Guardian hit! Dodge the next telegraph."
+	\t\telse:
+	\t\t\tstatus_label.text = "Guardian attack missed."
+	\t\tboss_pattern_timer = 1.0 if boss_phase == 1 else 0.72
+	elif boss_pattern_timer <= 0.0:
+	\tboss_attack_pattern = (boss_attack_pattern + 1) % 2
+	\tboss_windup = 0.9 if boss_phase == 1 else 0.68
+	\tstatus_label.text = "GUARDIAN WINDUP: %s — DODGE!" % ("HEAVY SLAM" if boss_attack_pattern == 0 else "WIDE SWEEP")
+	var desired_speed := 1.8 if boss_phase == 1 else 2.6
+	if distance > 2.5 and boss_windup <= 0.0:
+	\tvar direction := offset.normalized()
+	\tenemy.velocity.x = direction.x * desired_speed
+	\tenemy.velocity.z = direction.z * desired_speed
+	else:
+	\tenemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 10.0 * delta)
+	\tenemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 10.0 * delta)
+	enemy.velocity.y -= GRAVITY * delta
+	enemy.move_and_slide()
+	_update_boss_hp_label()\n\nfunc _update_boss_hp_label() -> void:
+	if boss_hp_label != null:
+	\tboss_hp_label.text = "SHRINE GUARDIAN  •  PHASE %d  •  HP %d / %d" % [boss_phase, int(enemy_hp), int(boss_max_hp)]\n\nfunc _defeat_boss() -> void:
+	if boss_reward_claimed:
+	\treturn
+	boss_reward_claimed = true
+	enemy_defeated = true
+	enemy.visible = false
+	enemy.set_physics_process(false)
+	boss_hp_label.visible = false
+	boss_active = false
+	ProgressionRuntime.award_boss_clear("boss_shrine_guardian")
+	status_label.text = "Shrine Guardian defeated! First-clear rewards claimed."
+	await get_tree().create_timer(4.0).timeout
+	if dungeon_active:
+		dungeon_active = false
+		player.global_position = Vector3(0, 1.1, 3)
+		status_label.text = "Quiet Shrine cleared! Returned to Greenwake."
+	enemy.scale = Vector3.ONE
+	enemy_hp = 60.0
+	enemy.global_position = Vector3(2.5, 1.0, -5.0)
+	enemy.visible = true
+	enemy.set_physics_process(true)
+	enemy_defeated = false
+	boss_phase = 1
+	boss_phase_transitioned = false\n\nfunc _defeat_enemy() -> void:
 	if enemy_defeated:
 		return
 	enemy_defeated = true
@@ -360,6 +478,10 @@ func _start_boss_trial() -> void:\n\tif boss_active:\n\t\tstatus_label.text = "T
 	GameEvents.publish("defeat", "enemy_field_stalker")
 	ProgressionRuntime.award_enemy_defeat("enemy_field_stalker")
 	status_label.text = "Field Stalker defeated! Loot added to inventory."
+	if dungeon_active:
+		await get_tree().create_timer(1.3).timeout
+		_advance_dungeon_wave()
+		return
 	await get_tree().create_timer(3.0).timeout
 	enemy_hp = 60.0
 	enemy.global_position = Vector3(2.5, 1.0, -5.0)
@@ -371,6 +493,9 @@ func _start_boss_trial() -> void:\n\tif boss_active:\n\t\tstatus_label.text = "T
 
 func _update_enemy(delta: float) -> void:
 	if enemy_defeated or player_hp <= 0.0:
+		return
+	if boss_active:
+		_update_boss_ai(delta)
 		return
 	enemy_recovery = maxf(0.0, enemy_recovery - delta)
 	enemy_hit_stun = maxf(0.0, enemy_hit_stun - delta)
@@ -428,7 +553,12 @@ func _build_hud() -> void:
 	title.position = Vector2(20, 14)
 	title.add_theme_font_size_override("font_size", 19)
 	layer.add_child(title)
-	boss_hp_label = Label.new()\n\tboss_hp_label.position = Vector2(20, 94)\n\tboss_hp_label.add_theme_font_size_override("font_size", 16)\n\tboss_hp_label.visible = false\n\tlayer.add_child(boss_hp_label)\n\thealth_label = Label.new()
+	boss_hp_label = Label.new()
+	boss_hp_label.position = Vector2(20, 94)
+	boss_hp_label.add_theme_font_size_override("font_size", 16)
+	boss_hp_label.visible = false
+	layer.add_child(boss_hp_label)
+	health_label = Label.new()
 	health_label.position = Vector2(20, 43)
 	health_label.add_theme_font_size_override("font_size", 16)
 	layer.add_child(health_label)
@@ -447,7 +577,8 @@ func _build_hud() -> void:
 	_add_action_button(layer, "ATTACK", Vector2(-170, -75), _request_attack)
 	_add_action_button(layer, "HEAVY", Vector2(-310, -75), _request_heavy)
 	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)
-	_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)\n\t_add_action_button(layer, "BOSS TRIAL", Vector2(-470, -75), _start_boss_trial)
+	_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
+	_add_action_button(layer, "ENTER DUNGEON", Vector2(-470, -75), _start_dungeon)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
 	discover.position = Vector2(-170, -10)
@@ -614,4 +745,4 @@ func _discover_watchfield() -> void:
 	status_label.text = "Old Watchfield discovery event sent to QuestRuntime."
 
 func _update_hud() -> void:
-	health_label.text = "HP  %d / %d     FIELD STALKER  %d / 60     LV.%d  EXP %d/%d  SILVER %d" % [roundi(player_hp), ProgressionRuntime.get_max_health(), roundi(enemy_hp), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
+	health_label.text = "HP  %d / %d     %s  %d     LV.%d  EXP %d/%d  SILVER %d" % [roundi(player_hp), ProgressionRuntime.get_max_health(), "BOSS" if boss_active else ("DUNGEON WAVE" if dungeon_active else "FIELD STALKER"), roundi(enemy_hp), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
