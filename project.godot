@@ -13,6 +13,7 @@ MasteryRuntime="*res://runtime/mastery_runtime.gd"
 StoryRuntime="*res://runtime/story_runtime.gd"
 CutsceneController="*res://runtime/cutscene_controller.gd"
 RuntimeBootstrap="*res://runtime/runtime_bootstrap.gd"
+ExplorationLootRuntime="*res://runtime/exploration_loot_runtime.gd"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
