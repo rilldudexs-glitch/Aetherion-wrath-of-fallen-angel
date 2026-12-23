@@ -14,7 +14,14 @@
         }
       ],
       "weighted_optional_rewards": [],
-      "pity_group_id": null
+      "pity_group_id": null,
+      "equipment_drop_chance": 0.06,
+      "equipment_drop_pool": [
+        {
+          "item_id": "gear_watchfield_coat",
+          "weight": 100
+        }
+      ]
     },
     {
       "id": "reward_ridge_scout",
@@ -29,7 +36,18 @@
         }
       ],
       "weighted_optional_rewards": [],
-      "pity_group_id": null
+      "pity_group_id": null,
+      "equipment_drop_chance": 0.09,
+      "equipment_drop_pool": [
+        {
+          "item_id": "gear_watchfield_coat",
+          "weight": 65
+        },
+        {
+          "item_id": "gear_guardian_token",
+          "weight": 35
+        }
+      ]
     },
     {
       "id": "reward_ash_guard",
@@ -44,7 +62,18 @@
         }
       ],
       "weighted_optional_rewards": [],
-      "pity_group_id": null
+      "pity_group_id": null,
+      "equipment_drop_chance": 0.12,
+      "equipment_drop_pool": [
+        {
+          "item_id": "gear_guardian_token",
+          "weight": 70
+        },
+        {
+          "item_id": "gear_rootbound_wrap",
+          "weight": 30
+        }
+      ]
     },
     {
       "id": "reward_shrine_guardian_first_clear",
@@ -79,7 +108,14 @@
         }
       ],
       "weighted_optional_rewards": [],
-      "pity_group_id": null
+      "pity_group_id": null,
+      "equipment_drop_chance": 0.08,
+      "equipment_drop_pool": [
+        {
+          "item_id": "gear_guardian_token",
+          "weight": 100
+        }
+      ]
     },
     {
       "id": "reward_skyforge_sentinel_first_clear",
