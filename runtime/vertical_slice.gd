@@ -26,6 +26,7 @@ var enemy_hit_stun := 0.0
 var dodge_key_was_down := false
 var jump_requested := false
 var player_hp := 100.0
+var cached_max_health := 100
 var enemy_hp := 60.0
 var attack_cooldown := 0.0
 var attack_anim := 0.0
@@ -331,7 +332,8 @@ func _apply_player_hit(damage: float, knockback: float) -> void:
 	var distance := offset.length()
 	var facing := -player.global_basis.z
 	if distance <= PLAYER_ATTACK_RANGE + 0.15 and distance > 0.01 and facing.dot(offset.normalized()) > 0.1:
-		enemy_hp = maxf(0.0, enemy_hp - damage)
+		var final_damage := damage + ProgressionRuntime.get_melee_damage_bonus()
+		enemy_hp = maxf(0.0, enemy_hp - final_damage)
 		enemy.velocity = -facing * knockback
 		enemy_hit_stun = 0.28
 		if enemy_hp <= 0.0:
@@ -406,6 +408,9 @@ func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	ProgressionRuntime.progression_changed.connect(_on_progression_changed)
+	ProgressionRuntime.attributes_changed.connect(_on_attributes_changed)
+	cached_max_health = ProgressionRuntime.get_max_health()
+	player_hp = float(cached_max_health)
 	var title := Label.new()
 	title.text = "WAYFARER  /  GREENWAKE TRAINING FIELD"
 	title.position = Vector2(20, 14)
@@ -501,6 +506,12 @@ func _claim_pending_items() -> void:
 func _on_progression_changed(_level: int, _current: int, _next: int, _currency: int) -> void:
 	_refresh_inventory_panel()
 
+func _on_attributes_changed(_points_left: int) -> void:
+	var updated_max := ProgressionRuntime.get_max_health()
+	player_hp = clampf(player_hp + float(updated_max - cached_max_health), 0.0, float(updated_max))
+	cached_max_health = updated_max
+	_refresh_inventory_panel()
+
 func _add_touch_button(layer: CanvasLayer, caption: String, offset: Vector2, direction: String) -> void:
 	var button := Button.new()
 	button.text = caption
@@ -542,4 +553,4 @@ func _discover_watchfield() -> void:
 	status_label.text = "Old Watchfield discovery event sent to QuestRuntime."
 
 func _update_hud() -> void:
-	health_label.text = "HP  %d / 100     FIELD STALKER  %d / 60     LV.%d  EXP %d/%d  SILVER %d" % [roundi(player_hp), roundi(enemy_hp), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
+	health_label.text = "HP  %d / %d     FIELD STALKER  %d / 60     LV.%d  EXP %d/%d  SILVER %d" % [roundi(player_hp), ProgressionRuntime.get_max_health(), roundi(enemy_hp), ProgressionRuntime.level, ProgressionRuntime.current_exp, ProgressionRuntime.exp_to_next_level(), ProgressionRuntime.currency]
