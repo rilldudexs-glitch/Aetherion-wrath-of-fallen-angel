@@ -570,7 +570,7 @@ func _update_boss_ai(delta: float) -> void:
 		boss_windup = maxf(0.0, boss_windup - delta)
 		if boss_windup <= 0.0:
 			var attack_range := 3.6 if boss_attack_pattern == 0 else 4.8
-			if guard_timer > 0.0:
+			if guard_timer > 0.0 and distance <= ENEMY_ATTACK_RANGE + 0.3:
 				guard_timer = 0.0
 				boss_stagger_timer = 1.35
 				ultimate_meter = minf(100.0, ultimate_meter + 35.0)
@@ -586,7 +586,7 @@ func _update_boss_ai(delta: float) -> void:
 			else:
 				status_label.text = "Guardian attack missed."
 			boss_pattern_timer = 1.0 if boss_phase == 1 else 0.72
-	elif boss_pattern_timer <= 0.0:
+	elif boss_pattern_timer <= 0.0 and boss_stagger_timer <= 0.0:
 		boss_attack_pattern = (boss_attack_pattern + 1) % 2
 		boss_windup = 0.9 if boss_phase == 1 else 0.68
 		status_label.text = "GUARDIAN WINDUP: %s — DODGE!" % ("HEAVY SLAM" if boss_attack_pattern == 0 else "WIDE SWEEP")
@@ -674,7 +674,7 @@ func _update_enemy(delta: float) -> void:
 	if enemy_windup > 0.0:
 		enemy_windup = maxf(0.0, enemy_windup - delta)
 		if enemy_windup == 0.0:
-			if guard_timer > 0.0:
+			if guard_timer > 0.0 and distance <= attack_range:
 				guard_timer = 0.0
 				enemy_stagger_timer = 1.25
 				enemy_recovery = 0.9
@@ -736,6 +736,10 @@ func _update_visual_animation() -> void:
 					player_arm.rotation = Vector3(-1.0 + attack_phase * 0.25, 0.25, 0.95 * sin(attack_phase * PI))
 				3:
 					player_arm.rotation = Vector3(-1.65 + attack_phase * 0.4, 0.0, 0.15)
+				5:
+					player_arm.rotation = Vector3(-2.1 + attack_phase * 0.25, 0.0, 0.2)
+				6:
+					player_arm.rotation = Vector3(-2.4 + attack_phase * 0.8, 0.0, -0.35)
 				_:
 					player_arm.rotation = Vector3(-1.8 + attack_phase * 0.55, 0.0, 0.0)
 		else:
