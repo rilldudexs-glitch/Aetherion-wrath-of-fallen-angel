@@ -8,6 +8,7 @@ signal attributes_changed(points_left: int)
 const SAVE_PATH := "user://progression_state.json"
 const ITEMS_PATH := "res://data/items-materials.json"
 const ENEMIES_PATH := "res://data/enemies.json"
+const BOSSES_PATH := "res://data/bosses.json"
 const REWARDS_PATH := "res://data/reward-tables.json"
 const MAX_LEVEL := 30
 var level: int = 1
@@ -21,6 +22,7 @@ var inventory: Dictionary = {}
 var pending_claims: Dictionary = {}
 var item_catalog: Dictionary = {}
 var enemy_reward_table: Dictionary = {}
+var boss_catalog: Dictionary = {}
 var reward_catalog: Dictionary = {}
 var reward_sequence: int = 0
 var applied_reward_ids: Array[String] = []
@@ -182,15 +184,15 @@ func award_enemy_defeat(enemy_id: String) -> void:
 	_save()
 
 func award_boss_clear(boss_id: String) -> void:
-	var boss_tables := {
-		"boss_shrine_guardian": ["reward_shrine_guardian_first_clear", "reward_shrine_guardian_repeat", "gear_guardian_token"]
-	}
-	if not boss_tables.has(boss_id):
+	if not boss_catalog.has(boss_id):
 		push_warning("Unknown boss reward: " + boss_id)
 		return
-	var definition: Array = boss_tables[boss_id]
+	var definition: Dictionary = boss_catalog[boss_id]
 	var first_clear := not cleared_bosses.has(boss_id)
-	var table_id := str(definition[0] if first_clear else definition[1])
+	var table_id := str(definition.get("reward_table_id", "") if first_clear else definition.get("repeat_reward_table_id", ""))
+	if table_id.is_empty() or not reward_catalog.has(table_id):
+		push_warning("Missing reward table for boss: " + boss_id)
+		return
 	if not first_clear:
 		reward_sequence += 1
 	var reward_id := "boss:%s:%s" % [boss_id, "first" if first_clear else "repeat:%d" % reward_sequence]
@@ -200,8 +202,11 @@ func award_boss_clear(boss_id: String) -> void:
 		cleared_bosses.append(boss_id)
 	_award_reward_table(table_id, reward_id)
 	if first_clear:
-		LoadoutRuntime.own_equipment(str(definition[2]))
+		var guaranteed_equipment := str(definition.get("first_clear_equipment_id", ""))
+		if not guaranteed_equipment.is_empty() and not LoadoutRuntime.own_equipment(guaranteed_equipment):
+			push_warning("Boss first-clear equipment is missing: " + guaranteed_equipment)
 	_save()
+
 
 func _award_reward_table(table_id: String, reward_id: String) -> void:
 	if not reward_catalog.has(table_id) or applied_reward_ids.has(reward_id):
@@ -309,6 +314,12 @@ func _load_rewards() -> void:
 			for entry in reward_data.get("reward_tables", []):
 				if entry is Dictionary and entry.has("id"):
 					reward_catalog[str(entry.id)] = entry
+	if FileAccess.file_exists(BOSSES_PATH):
+		var boss_data = JSON.parse_string(FileAccess.get_file_as_string(BOSSES_PATH))
+		if boss_data is Dictionary:
+			for entry in boss_data.get("bosses", []):
+				if entry is Dictionary and entry.has("id"):
+					boss_catalog[str(entry.id)] = entry
 	if FileAccess.file_exists(ENEMIES_PATH):
 		var enemy_data = JSON.parse_string(FileAccess.get_file_as_string(ENEMIES_PATH))
 		if enemy_data is Dictionary:
