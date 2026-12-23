@@ -167,3 +167,21 @@ func _save() -> void:
 			"applied_event_ids": applied_event_ids,
 			"boss_event_sequence": boss_event_sequence
 		}))
+
+func get_effect_bonus(track_id: String, effect_id: String) -> float:
+	if not track_catalog.has(track_id):
+		return 0.0
+	var level := get_track_level(track_id)
+	var total := 0.0
+	for bonus in track_catalog[track_id].get("bonuses", []):
+		if bonus is Dictionary and str(bonus.get("effect", "")) == effect_id and level >= int(bonus.get("level", 999)):
+			total += float(bonus.get("value", 0.0))
+	return total
+
+func get_equipped_weapon_track_id() -> String:
+	var equipment_id := str(LoadoutRuntime.equipped.get("weapon", ""))
+	var family_id := str(weapon_family_by_equipment.get(equipment_id, ""))
+	return "" if family_id.is_empty() else "mastery_" + family_id.trim_prefix("family_")
+
+func get_equipped_weapon_effect(effect_id: String) -> float:
+	return get_effect_bonus(get_equipped_weapon_track_id(), effect_id)
