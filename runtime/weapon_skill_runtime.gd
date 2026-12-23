@@ -84,6 +84,6 @@ func cast_equipped_skill() -> Dictionary:
 	var mastery_bonus := MasteryRuntime.get_equipped_weapon_effect("weapon_skill_damage") + MasteryRuntime.get_equipped_weapon_effect("skill_damage")
 	var weapon_equipment := str(LoadoutRuntime.equipped.get("weapon",""))
 	var awakening_multiplier := LoadoutRuntime.get_awakening_skill_damage_multiplier(weapon_equipment)
-	var damage := float(ProgressionRuntime.get_melee_damage_bonus() + LoadoutRuntime.get_equipment_stat("power")) * float(quote.damage_scale) * (1.0 + mastery_bonus + float(quote.branch_bonus)) * awakening_multiplier
+	var damage := ProgressionRuntime.get_melee_damage_bonus() * float(quote.damage_scale) * (1.0 + mastery_bonus + float(quote.branch_bonus)) * awakening_multiplier
 	weapon_skill_cast.emit(str(quote.weapon_id),skill_id,damage)
 	return {"ok":true,"name":str(quote.name),"damage":damage,"skill_id":skill_id,"weapon_id":str(quote.weapon_id)}
