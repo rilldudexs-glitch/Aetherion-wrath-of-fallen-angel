@@ -5,6 +5,14 @@ var camera: Camera3D
 var enemy: CharacterBody3D
 var player_visual: Node3D
 var enemy_visual: Node3D
+var boss_hp_label: Label
+var boss_active := false
+var boss_phase := 1
+var boss_phase_transitioned := false
+var boss_attack_pattern := 0
+var boss_pattern_timer := 0.0
+var boss_windup := 0.0
+var boss_reward_claimed := false
 var player_arm: Node3D
 var enemy_arm: Node3D
 var sword: MeshInstance3D
@@ -31,6 +39,7 @@ var jump_requested := false
 var player_hp := 100.0
 var cached_max_health := 100
 var enemy_hp := 60.0
+var boss_max_hp := 420.0
 var attack_cooldown := 0.0
 var attack_anim := 0.0
 var dodge_timer := 0.0
@@ -215,7 +224,7 @@ func _build_player() -> void:
 
 func _build_enemy() -> void:
 	enemy = CharacterBody3D.new()
-	enemy.name = "FieldStalker"
+	enemy.name = "ShrineGuardian"
 	enemy.position = Vector3(2.5, 1.0, -5.0)
 	var collider := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -342,7 +351,7 @@ func _apply_player_hit(damage: float, knockback: float) -> void:
 		if enemy_hp <= 0.0:
 			_defeat_enemy()
 
-func _defeat_enemy() -> void:
+func _start_boss_trial() -> void:\n\tif boss_active or not enemy_defeated:\n\t\tstatus_label.text = "Defeat the Field Stalker first, then start the trial."\n\t\treturn\n\tboss_active = true\n\tboss_phase = 1\n\tboss_phase_transitioned = false\n\tboss_reward_claimed = false\n\tenemy_defeated = false\n\tenemy_hp = boss_max_hp\n\tenemy.global_position = Vector3(2.5, 1.0, -5.0)\n\tenemy.scale = Vector3(1.45, 1.45, 1.45)\n\tenemy.visible = true\n\tenemy.set_physics_process(true)\n\tboss_pattern_timer = 1.2\n\tboss_windup = 0.0\n\tboss_hp_label.visible = true\n\tstatus_label.text = "SHRINE GUARDIAN — Trial started!"\n\t_update_boss_hp_label()\n\nfunc _update_boss_ai(delta: float) -> void:\n\tvar offset := player.global_position - enemy.global_position\n\tvar distance := offset.length()\n\tif distance > 0.05:\n\t\tenemy.rotation.y = atan2(-offset.normalized().x, -offset.normalized().z)\n\tboss_pattern_timer = maxf(0.0, boss_pattern_timer - delta)\n\tif boss_windup > 0.0:\n\t\tboss_windup = maxf(0.0, boss_windup - delta)\n\t\tif boss_windup <= 0.0:\n\t\t\tvar attack_range := 3.6 if boss_attack_pattern == 0 else 4.8\n\t\t\tif distance <= attack_range and dodge_timer <= 0.0:\n\t\t\t\tplayer_hp = maxf(0.0, player_hp - (18.0 if boss_phase == 1 else 24.0))\n\t\t\t\tstatus_label.text = "Guardian hit! Dodge the next telegraph."\n\t\t\telse:\n\t\t\t\tstatus_label.text = "Guardian attack missed."\n\t\t\tboss_pattern_timer = 1.0 if boss_phase == 1 else 0.72\n\telif boss_pattern_timer <= 0.0:\n\t\tboss_attack_pattern = (boss_attack_pattern + 1) % 2\n\t\tboss_windup = 0.9 if boss_phase == 1 else 0.68\n\t\tstatus_label.text = "GUARDIAN WINDUP: %s — DODGE!" % ("HEAVY SLAM" if boss_attack_pattern == 0 else "WIDE SWEEP")\n\tvar desired_speed := 1.8 if boss_phase == 1 else 2.6\n\tif distance > 2.5 and boss_windup <= 0.0:\n\t\tvar direction := offset.normalized()\n\t\tenemy.velocity.x = direction.x * desired_speed\n\t\tenemy.velocity.z = direction.z * desired_speed\n\telse:\n\t\tenemy.velocity.x = move_toward(enemy.velocity.x, 0.0, 10.0 * delta)\n\t\tenemy.velocity.z = move_toward(enemy.velocity.z, 0.0, 10.0 * delta)\n\tenemy.velocity.y -= GRAVITY * delta\n\tenemy.move_and_slide()\n\t_update_boss_hp_label()\n\nfunc _update_boss_hp_label() -> void:\n\tif boss_hp_label != null:\n\t\tboss_hp_label.text = "SHRINE GUARDIAN  •  PHASE %d  •  HP %d / %d" % [boss_phase, int(enemy_hp), int(boss_max_hp)]\n\nfunc _defeat_boss() -> void:\n\tif boss_reward_claimed:\n\t\treturn\n\tboss_reward_claimed = true\n\tenemy_defeated = true\n\tenemy.visible = false\n\tenemy.set_physics_process(false)\n\tboss_hp_label.visible = false\n\tboss_active = false\n\tProgressionRuntime.award_boss_clear("boss_shrine_guardian")\n\tstatus_label.text = "Shrine Guardian defeated! First-clear rewards claimed."\n\tawait get_tree().create_timer(5.0).timeout\n\tenemy.scale = Vector3.ONE\n\tenemy_hp = 60.0\n\tenemy.global_position = Vector3(2.5, 1.0, -5.0)\n\tenemy.visible = true\n\tenemy.set_physics_process(true)\n\tenemy_defeated = false\n\tboss_phase = 1\n\tboss_phase_transitioned = false\n\nfunc _defeat_enemy() -> void:
 	if enemy_defeated:
 		return
 	enemy_defeated = true
@@ -419,7 +428,7 @@ func _build_hud() -> void:
 	title.position = Vector2(20, 14)
 	title.add_theme_font_size_override("font_size", 19)
 	layer.add_child(title)
-	health_label = Label.new()
+	boss_hp_label = Label.new()\n\tboss_hp_label.position = Vector2(20, 94)\n\tboss_hp_label.add_theme_font_size_override("font_size", 16)\n\tboss_hp_label.visible = false\n\tlayer.add_child(boss_hp_label)\n\thealth_label = Label.new()
 	health_label.position = Vector2(20, 43)
 	health_label.add_theme_font_size_override("font_size", 16)
 	layer.add_child(health_label)
@@ -438,7 +447,7 @@ func _build_hud() -> void:
 	_add_action_button(layer, "ATTACK", Vector2(-170, -75), _request_attack)
 	_add_action_button(layer, "HEAVY", Vector2(-310, -75), _request_heavy)
 	_add_action_button(layer, "BAG", Vector2(-310, -140), _toggle_inventory_panel)
-	_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)
+	_add_action_button(layer, "SKILL", Vector2(-310, -205), _request_skill)\n\t_add_action_button(layer, "BOSS TRIAL", Vector2(-470, -75), _start_boss_trial)
 	var discover := Button.new()
 	discover.text = "DISCOVER"
 	discover.position = Vector2(-170, -10)
