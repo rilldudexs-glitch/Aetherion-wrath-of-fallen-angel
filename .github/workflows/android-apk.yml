@@ -83,7 +83,7 @@ jobs:
       - name: Export debug APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/Wayfarer-debug.apk
+          godot --headless --path . --export-debug "Android" build/Wayfarer-debug.apk --verbose
 
       - name: Verify APK exists
         run: test -s build/Wayfarer-debug.apk
