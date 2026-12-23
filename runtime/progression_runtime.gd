@@ -159,6 +159,7 @@ func award_enemy_defeat(enemy_id: String) -> void:
 		applied_reward_ids.pop_front()
 	var reward: Dictionary = reward_catalog[table_id]
 	add_exp(int(reward.get("guaranteed_exp", 0)), reward_id)
+	var equipment_message := _roll_equipment_drop(reward)
 	var min_currency := int(reward.get("guaranteed_currency_min", 0))
 	var max_currency := maxi(min_currency, int(reward.get("guaranteed_currency_max", min_currency)))
 	add_currency(randi_range(min_currency, max_currency))
@@ -167,6 +168,7 @@ func award_enemy_defeat(enemy_id: String) -> void:
 			var minimum := int(drop.get("min", 0))
 			var maximum := maxi(minimum, int(drop.get("max", minimum)))
 			add_item(str(drop.get("item_id", "")), randi_range(minimum, maximum))
+	var equipment_message := _roll_equipment_drop(reward)
 	var optional_drops: Array = reward.get("weighted_optional_rewards", [])
 	var total_weight := 0.0
 	for drop in optional_drops:
@@ -227,6 +229,35 @@ func _award_reward_table(table_id: String, reward_id: String) -> void:
 			if roll <= 0.0:
 				add_item(str(drop.get("item_id", "")), 1)
 				break
+
+func _roll_equipment_drop(reward: Dictionary) -> String:
+	var chance := clampf(float(reward.get("equipment_drop_chance", 0.0)), 0.0, 1.0)
+	if chance <= 0.0 or randf() > chance:
+		return ""
+	var pool: Array = reward.get("equipment_drop_pool", [])
+	var total_weight := 0.0
+	for entry in pool:
+		if entry is Dictionary and LoadoutRuntime.equipment_catalog.has(str(entry.get("item_id", ""))):
+			total_weight += maxf(0.0, float(entry.get("weight", 0.0)))
+	if total_weight <= 0.0:
+		return ""
+	var roll := randf() * total_weight
+	for entry in pool:
+		if not entry is Dictionary:
+			continue
+		var item_id := str(entry.get("item_id", ""))
+		if not LoadoutRuntime.equipment_catalog.has(item_id):
+			continue
+		roll -= maxf(0.0, float(entry.get("weight", 0.0)))
+		if roll <= 0.0:
+			if LoadoutRuntime.owned_equipment.has(item_id):
+				var rarity := str(LoadoutRuntime.equipment_catalog[item_id].get("rarity", "common"))
+				var salvage := {"common": 8, "uncommon": 14, "rare": 25, "epic": 50, "mythic": 100}
+				add_currency(int(salvage.get(rarity, 8)))
+				return "Duplicate %s converted to Silver Marks." % rarity.capitalize()
+			LoadoutRuntime.own_equipment(item_id)
+			return str(LoadoutRuntime.equipment_catalog[item_id].get("name", item_id)) + " acquired!"
+	return ""
 
 func _on_quest_reward_ready(_quest_id: String, exp_amount: int, currency_amount: int, item_ids: Array) -> void:
 	add_exp(exp_amount, "quest")
