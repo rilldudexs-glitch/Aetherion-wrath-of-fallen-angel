@@ -19,6 +19,7 @@ This repository now contains two separate tracks:
 - [Offline Adaptation and Technical Architecture](docs/offline-adaptation.md)
 - [Data Model and Balancing Framework](docs/data-model.md)
 - [Production Roadmap](docs/production-roadmap.md)
+- [Post-Release Expansion Plan](docs/phase-5-expansion.md)
 - [Vertical Slice Specification](docs/vertical-slice-spec.md)
 - [Sailor Piece Research Archive](docs/sailor-piece-database/README.md)
 
@@ -93,3 +94,8 @@ Research patterns have been translated into original, offline-first Aetherion sy
 ### Combined combat, encounter, and mobile optimization batch
 
 The current vertical slice now includes capped damage/impact feedback, small camera shake, one-shot skill and counter synergies, three Field Stalker attack timings, an elite Quiet Shrine final wave, and a three-phase Shrine Guardian encounter. An offline Greenwake Field Patrol event can be started from the FIELD EVENT control after its prerequisite quest is claimed; Field Stalker defeats advance the event and its completion reward is keyed per run. New performance preset data targets low-end Android, and the graybox directional light has real-time shadows disabled. See [Combined Implementation Batch](docs/phase-1-8-implementation.md) for the exact scope and limitations. These changes are source-level implementations and still require Godot CI and Redmi 7 device validation.
+
+
+### Six-phase production roadmap
+
+The roadmap now runs from Phase 0 (pre-production) through Phase 5 (post-release expansion). The Phase 5 design reuses the existing offline endgame catalog for Echo Tower, Resonance Rift, mastery challenges, hidden-boss remnant content, and local collection records. These remain design/data foundations until their gameplay runtimes and save integration are implemented and tested. See [Post-Release Expansion Plan](docs/phase-5-expansion.md).
